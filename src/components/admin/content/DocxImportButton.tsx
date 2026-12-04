@@ -4,20 +4,27 @@ import React, { useRef, useState } from "react";
 import { FileUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { showConfirm } from "@/components/shared/CustomDialog";
-import { convertDocx, type DocxImportResult } from "@/utils/docxImport";
+import {
+  convertDocx,
+  type DocxImportResult,
+  type DocxTitleSource,
+} from "@/utils/docxImport";
 
 /**
- * "Import from Word" for the manual editor: converts a .docx in the browser
- * and hands the HTML (plus the TOPIC line as a title) to `onImport`. Asks
- * before replacing anything already typed into the editor.
+ * "Import from Word" for the manual and transcript editors: converts a .docx
+ * in the browser and hands the HTML (plus a title found in it) to
+ * `onImport`. Asks before replacing anything already typed into the editor.
  */
 export function DocxImportButton({
   hasContent,
   onImport,
+  titleFrom = "topic",
 }: {
   /** Whether the editor already holds text that an import would replace. */
   hasContent: boolean;
   onImport: (result: DocxImportResult) => void;
+  /** Manuals: the TOPIC line. Transcripts: that, or the opening heading. */
+  titleFrom?: DocxTitleSource;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -37,11 +44,13 @@ export function DocxImportButton({
 
     setBusy(true);
     try {
-      const result = await convertDocx(file);
+      const result = await convertDocx(file, titleFrom);
       onImport(result);
       toast.success(`Imported “${file.name}”`, {
         description: [
-          result.title ? "Title filled from the TOPIC line." : null,
+          result.title
+            ? "Title taken from the document (unless you'd typed one)."
+            : null,
           result.skippedImages
             ? `${result.skippedImages} image${result.skippedImages === 1 ? "" : "s"} not imported.`
             : null,

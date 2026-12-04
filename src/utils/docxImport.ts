@@ -1,6 +1,7 @@
 /**
- * Word (.docx) → editor HTML, for importing a Sunday School manual into the
- * admin RichTextEditor instead of retyping or pasting it.
+ * Word (.docx) → editor HTML, for importing a Sunday School manual or a
+ * message transcript into the admin RichTextEditor instead of retyping or
+ * pasting it.
  *
  * A .docx stores real structure (headings, paragraphs, bold/italic, lists,
  * tables), which mammoth converts to clean semantic HTML — no fonts, colours
@@ -9,13 +10,19 @@
  * and inlining them would bloat the post) and counted so the admin is told.
  */
 
-/** Largest file accepted — a text manual is typically well under 1 MB. */
+/** Largest file accepted — a text document is typically well under 1 MB. */
 export const MAX_DOCX_BYTES = 15 * 1024 * 1024;
+
+/**
+ * Where the title comes from: a manual's "TOPIC: …" line, or (transcripts)
+ * that line if present, otherwise the heading the document opens with.
+ */
+export type DocxTitleSource = "topic" | "heading";
 
 export interface DocxImportResult {
   /** Body HTML, ready for the editor. */
   html: string;
-  /** The manual's TOPIC line, if the document has one. */
+  /** The title found in the document, if any. */
   title?: string;
   /** Images in the document that were not imported. */
   skippedImages: number;
@@ -77,8 +84,24 @@ export function extractManualTitle(html: string): string | undefined {
   return undefined;
 }
 
+/**
+ * The heading a document opens with (Word's Title style or Heading 1–3), as
+ * a title, and the body without it so the title isn't shown twice.
+ */
+export function extractLeadingHeading(
+  html: string,
+): { title: string; html: string } | undefined {
+  const m = /^\s*<(h[1-3])>([\s\S]*?)<\/\1>/i.exec(html);
+  const title = m ? textOf(m[2]) : "";
+  if (!m || !title) return undefined;
+  return { title, html: html.slice(m[0].length).trim() };
+}
+
 /** Convert a .docx file. Throws an Error with a user-facing message. */
-export async function convertDocx(file: File): Promise<DocxImportResult> {
+export async function convertDocx(
+  file: File,
+  titleFrom: DocxTitleSource = "topic",
+): Promise<DocxImportResult> {
   if (!/\.docx$/i.test(file.name)) {
     throw new Error(
       /\.doc$/i.test(file.name)
@@ -87,7 +110,7 @@ export async function convertDocx(file: File): Promise<DocxImportResult> {
     );
   }
   if (file.size > MAX_DOCX_BYTES) {
-    throw new Error("That file is over 15 MB — is it a text manual?");
+    throw new Error("That file is over 15 MB — is it a text document?");
   }
 
   // Loaded on demand so the admin bundle only pays for it when importing.
@@ -114,5 +137,12 @@ export async function convertDocx(file: File): Promise<DocxImportResult> {
   if (!textOf(html)) {
     throw new Error("No text found in that document.");
   }
-  return { html, title: extractManualTitle(html), skippedImages };
+  const topic = extractManualTitle(html);
+  if (titleFrom === "heading" && !topic) {
+    const heading = extractLeadingHeading(html);
+    if (heading && textOf(heading.html)) {
+      return { html: heading.html, title: heading.title, skippedImages };
+    }
+  }
+  return { html, title: topic, skippedImages };
 }

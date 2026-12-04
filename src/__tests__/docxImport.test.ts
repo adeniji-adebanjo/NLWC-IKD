@@ -4,6 +4,7 @@ import {
   convertDocx,
   cleanImportedHtml,
   extractManualTitle,
+  extractLeadingHeading,
 } from "@/utils/docxImport";
 import { htmlToGutenbergBlocks } from "@/lib/gutenberg";
 
@@ -80,6 +81,33 @@ describe("convertDocx", () => {
     expect(blocks).not.toContain("<!-- wp:html -->");
   });
 
+  it("takes a transcript's title from its opening heading", async () => {
+    const transcript = [
+      para(run("Walking in the Spirit"), "Title"),
+      para(run("Good morning, church. Let us open our Bibles…")),
+    ].join("");
+    const file = await makeDocx(transcript, "transcript.docx");
+
+    const result = await convertDocx(file, "heading");
+    expect(result.title).toBe("Walking in the Spirit");
+    // Removed from the body, so the page doesn't show it twice.
+    expect(result.html).toBe(
+      "<p>Good morning, church. Let us open our Bibles…</p>",
+    );
+
+    // Manuals don't do this: no TOPIC line, no title, heading kept.
+    const asManual = await convertDocx(file);
+    expect(asManual.title).toBeUndefined();
+    expect(asManual.html).toContain("<h2>Walking in the Spirit</h2>");
+  });
+
+  it("prefers a TOPIC line for transcripts too", async () => {
+    const result = await convertDocx(await makeDocx(MANUAL), "heading");
+    expect(result.title).toBe(
+      "The Usefulness of Salvation & the New Man – Part 3",
+    );
+  });
+
   it("rejects legacy .doc files with a how-to-fix message", async () => {
     const doc = new File(["x"], "manual.doc");
     await expect(convertDocx(doc)).rejects.toThrow(/Save As/);
@@ -99,6 +127,16 @@ describe("cleanImportedHtml", () => {
         '<h2><a id="_Toc1"></a>Intro</h2><p></p><p><img src="" /></p><p>Body</p>',
       ),
     ).toBe("<h2>Intro</h2><p>Body</p>");
+  });
+});
+
+describe("extractLeadingHeading", () => {
+  it("only uses a heading at the very start", () => {
+    expect(extractLeadingHeading("<p>Intro</p><h1>Later</h1>")).toBeUndefined();
+    expect(extractLeadingHeading("<h1>Title</h1><p>Body</p>")).toEqual({
+      title: "Title",
+      html: "<p>Body</p>",
+    });
   });
 });
 
