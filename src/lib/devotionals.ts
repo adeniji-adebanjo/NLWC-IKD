@@ -159,31 +159,123 @@ export async function getAllDevotionals(): Promise<Devotional[]> {
 // Admin Mutations
 // ──────────────────────────────────────────────
 
-/** Upload PDF and create a Firestore document */
-export async function createDevotional(
-  input: DevotionalInput,
-  onProgress?: (progress: number) => void,
+/** The error message in a failed response, JSON or not (Vercel's are text). */
+async function errorFrom(
+  response: Response,
+  fallback: string,
 ): Promise<string> {
-  const formData = new FormData();
-  formData.append("file", input.file);
-  formData.append("title", input.title); // Send title for better filename control
+  const text = await response.text().catch(() => "");
+  try {
+    const body = JSON.parse(text) as { error?: string };
+    if (body.error) return body.error;
+  } catch {
+    // Not JSON.
+  }
+  if (response.status === 413 || /PAYLOAD_TOO_LARGE/.test(text)) {
+    return "That file is too large to upload.";
+  }
+  return `${fallback} (${response.status})`;
+}
 
-  onProgress?.(20);
+/** Thrown when the browser can't reach S3 at all (CORS, offline). */
+class DirectUploadBlocked extends Error {}
 
+/** PUT a file to a presigned S3 URL, reporting progress (0–1). */
+function putToS3(
+  uploadUrl: string,
+  headers: Record<string, string>,
+  file: File,
+  onFraction: (f: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", uploadUrl);
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onFraction(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) return resolve();
+      const code = /<Code>([^<]+)<\/Code>/.exec(xhr.responseText)?.[1];
+      reject(
+        new Error(
+          `Upload to storage failed (${xhr.status}${code ? ` ${code}` : ""})`,
+        ),
+      );
+    };
+    // Status 0: the request never got an answer the page may read.
+    xhr.onerror = () =>
+      reject(new DirectUploadBlocked("Couldn't reach storage"));
+    xhr.send(file);
+  });
+}
+
+/**
+ * Store a devotional PDF in S3 and return { url, publicId }. The browser
+ * uploads it straight to S3 with a link from /api/devotionals/upload-url,
+ * so any size works (Vercel refuses requests over 4.5 MB). If the browser
+ * can't reach S3 (e.g. localhost isn't in the bucket's CORS rules), it
+ * falls back to uploading through /api/devotionals/upload.
+ */
+async function uploadDevotionalFile(
+  file: File,
+  { title, publicId }: { title?: string; publicId?: string },
+  onProgress?: (progress: number) => void,
+): Promise<{ url: string; publicId: string }> {
+  onProgress?.(10);
   const authHeader = await getAuthorizationHeader();
 
+  const linkRes = await fetch("/api/devotionals/upload-url", {
+    method: "POST",
+    headers: { Authorization: authHeader, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      fileName: file.name,
+      title: title ?? "",
+      publicId: publicId ?? "",
+      size: file.size,
+    }),
+  });
+  if (!linkRes.ok) throw new Error(await errorFrom(linkRes, "Upload failed"));
+  const link = (await linkRes.json()) as {
+    uploadUrl: string;
+    headers: Record<string, string>;
+    url: string;
+    publicId: string;
+  };
+
+  try {
+    await putToS3(link.uploadUrl, link.headers, file, (f) =>
+      onProgress?.(10 + Math.round(f * 70)),
+    );
+    return { url: link.url, publicId: link.publicId };
+  } catch (err) {
+    if (!(err instanceof DirectUploadBlocked)) throw err;
+  }
+
+  // Fallback: through our server (fine locally; on Vercel only up to 4.5 MB).
+  const formData = new FormData();
+  formData.append("file", file);
+  if (title) formData.append("title", title);
+  if (publicId) formData.append("publicId", publicId);
   const response = await fetch("/api/devotionals/upload", {
     method: "POST",
     headers: { Authorization: authHeader },
     body: formData,
   });
+  if (!response.ok) throw new Error(await errorFrom(response, "Upload failed"));
+  return response.json();
+}
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Upload failed");
-  }
-
-  const { url, publicId } = await response.json();
+/** Upload PDF and create a Firestore document */
+export async function createDevotional(
+  input: DevotionalInput,
+  onProgress?: (progress: number) => void,
+): Promise<string> {
+  const { url, publicId } = await uploadDevotionalFile(
+    input.file,
+    { title: input.title },
+    onProgress,
+  );
   onProgress?.(80);
 
   try {
@@ -225,26 +317,12 @@ export async function replaceDevotionalPdf(
   const devotional = await getDevotionalById(id);
   if (!devotional) throw new Error("Devotional not found");
 
-  const formData = new FormData();
-  formData.append("file", newFile);
-  formData.append("publicId", devotional.storagePath); // Use same public ID to overwrite
-
-  onProgress?.(20);
-
-  const authHeader = await getAuthorizationHeader();
-
-  const response = await fetch("/api/devotionals/upload", {
-    method: "POST",
-    headers: { Authorization: authHeader },
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Replacement failed");
-  }
-
-  const { url, publicId } = await response.json();
+  // Same S3 key, so the file is overwritten in place.
+  const { url, publicId } = await uploadDevotionalFile(
+    newFile,
+    { publicId: devotional.storagePath },
+    onProgress,
+  );
   onProgress?.(80);
 
   // publicId changes when an old Cloudinary devotional is replaced (it moves

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeKey, objectUrl, signRequest } from "@/lib/s3.server";
+import { encodeKey, objectUrl, presignPut, signRequest } from "@/lib/s3.server";
 import {
   isS3DevotionalKey,
   newDevotionalKey,
@@ -65,5 +65,49 @@ describe("devotional files in S3", () => {
       now,
     });
     expect(c.Authorization).not.toBe(a.Authorization);
+  });
+
+  it("presigns a browser upload pinned to type, ACL and size", () => {
+    const config = {
+      accessKeyId: "AKIDEXAMPLE",
+      secretAccessKey: "secret",
+      region: "us-east-2",
+      bucket: "b",
+    };
+    const now = new Date("2026-11-21T10:00:00Z");
+    const { url, headers } = presignPut(config, "Daily_Devotionals/a b.pdf", {
+      contentType: "application/pdf",
+      publicRead: true,
+      contentLength: 1234,
+      now,
+    });
+    const u = new URL(url);
+    expect(u.origin + u.pathname).toBe(
+      "https://b.s3.us-east-2.amazonaws.com/Daily_Devotionals/a%20b.pdf",
+    );
+    expect(u.searchParams.get("X-Amz-Credential")).toBe(
+      "AKIDEXAMPLE/20261121/us-east-2/s3/aws4_request",
+    );
+    expect(u.searchParams.get("X-Amz-Expires")).toBe("900");
+    expect(u.searchParams.get("X-Amz-SignedHeaders")).toBe(
+      "cache-control;content-length;content-type;host;x-amz-acl",
+    );
+    expect(u.searchParams.get("X-Amz-Signature")).toMatch(/^[0-9a-f]{64}$/);
+    // What the browser sends; it sets Content-Length itself.
+    expect(headers).toEqual({
+      "cache-control": "public, max-age=86400",
+      "content-type": "application/pdf",
+      "x-amz-acl": "public-read",
+    });
+    // A different size is a different signature.
+    const other = presignPut(config, "Daily_Devotionals/a b.pdf", {
+      contentType: "application/pdf",
+      publicRead: true,
+      contentLength: 1235,
+      now,
+    });
+    expect(new URL(other.url).searchParams.get("X-Amz-Signature")).not.toBe(
+      u.searchParams.get("X-Amz-Signature"),
+    );
   });
 });
