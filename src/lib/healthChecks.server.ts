@@ -6,7 +6,7 @@
 // shows up here before an admin finds it by failing to upload.
 import nodemailer from "nodemailer";
 import { Redis } from "@upstash/redis";
-import { getAdminDb } from "./firebase-admin";
+import { getAdminAuth, getAdminDb } from "./firebase-admin";
 import {
   corsAllowsPut,
   deleteObject,
@@ -58,6 +58,50 @@ async function firestore(): Promise<string> {
   await ref.set({ at: new Date() });
   await ref.delete();
   return `read ${snap.size} devotional, wrote and deleted a test document`;
+}
+
+/**
+ * Live chat posting: visitors are signed in anonymously before they post
+ * (liveChatService.chatUid). Fails if Firebase Authentication refuses it:
+ * the Anonymous provider off, or "Enable create (sign-up)" unticked under
+ * Authentication → Settings → User actions (ADMIN_ONLY_OPERATION). The test
+ * user is deleted again.
+ */
+async function chatSignIn(): Promise<string> {
+  requireEnv("NEXT_PUBLIC_FIREBASE_API_KEY");
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${env("NEXT_PUBLIC_FIREBASE_API_KEY")}`,
+    {
+      method: "POST",
+      // The browser key may be limited to the site's pages.
+      headers: {
+        "Content-Type": "application/json",
+        Referer: `${SITE_ORIGIN}/`,
+      },
+      body: JSON.stringify({ returnSecureToken: true }),
+      signal: timeout(15_000),
+    },
+  );
+  const body = (await res.json().catch(() => ({}))) as {
+    localId?: string;
+    error?: { message?: string };
+  };
+  if (!res.ok || !body.localId) {
+    const code = body.error?.message ?? String(res.status);
+    const hint =
+      code === "ADMIN_ONLY_OPERATION"
+        ? ": tick 'Enable create (sign-up)' in Firebase → Authentication → Settings → User actions"
+        : code === "OPERATION_NOT_ALLOWED"
+          ? ": enable the Anonymous provider in Firebase → Authentication → Sign-in method"
+          : "";
+    throw new Error(
+      `anonymous sign-in refused (${code})${hint}; nobody can post in the live chat`,
+    );
+  }
+  await getAdminAuth()
+    .deleteUser(body.localId)
+    .catch(() => {});
+  return "anonymous sign-in works (test user removed)";
 }
 
 /**
@@ -216,6 +260,7 @@ async function otherSettings(): Promise<string> {
 
 const CHECKS: [string, () => Promise<string>][] = [
   ["Firestore (Firebase Admin)", firestore],
+  ["Live chat sign-in", chatSignIn],
   ["Devotional uploads (S3)", s3Uploads],
   ["WordPress login", wordpress],
   ["Cloudinary", cloudinary],
