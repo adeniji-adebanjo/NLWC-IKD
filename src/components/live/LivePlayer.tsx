@@ -337,6 +337,8 @@ function LiveChat() {
       } else if (result.reason === "too-fast") {
         // Keep the text so they can send it in a moment.
         setSendError("Please wait a few seconds between messages.");
+      } else if (result.reason === "unavailable") {
+        setSendError("Chat is unavailable right now. Please try again later.");
       } else if (result.reason === "failed") {
         setSendError("Couldn't send. Check your connection and try again.");
       }

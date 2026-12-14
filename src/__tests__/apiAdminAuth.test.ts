@@ -34,6 +34,7 @@ const ADMIN_ROUTES: [string, Method][] = [
   ["admin/audit-log", "GET"],
   ["admin/audit-log", "POST"],
   ["devotionals/upload", "POST"],
+  ["devotionals/upload-url", "POST"],
   ["devotionals/delete", "DELETE"],
   ["fellowship", "POST"],
   ["fellowship", "PUT"],

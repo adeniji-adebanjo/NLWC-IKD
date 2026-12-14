@@ -133,7 +133,7 @@ async function chatUid(): Promise<string> {
 
 export type SendChatResult =
   | { ok: true; message: ChatMessage }
-  | { ok: false; reason: "too-fast" | "invalid" | "failed" };
+  | { ok: false; reason: "too-fast" | "invalid" | "unavailable" | "failed" };
 
 /**
  * Send a chat message. The message and the sender's throttle stamp are
@@ -172,6 +172,18 @@ export async function sendChatMessage(
     // permission-denied here is almost always the 3-second limit.
     const code = (error as { code?: string }).code;
     if (code === "permission-denied") return { ok: false, reason: "too-fast" };
+    // Firebase refused the anonymous sign-in (sign-ups or the Anonymous
+    // provider switched off in the console): not the visitor's connection.
+    if (
+      code === "auth/admin-restricted-operation" ||
+      code === "auth/operation-not-allowed"
+    ) {
+      console.error(
+        "Live chat: anonymous sign-in is disabled in Firebase Authentication:",
+        code,
+      );
+      return { ok: false, reason: "unavailable" };
+    }
     console.warn("Failed to send chat message:", error);
     return { ok: false, reason: "failed" };
   }

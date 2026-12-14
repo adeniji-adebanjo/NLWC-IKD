@@ -1006,12 +1006,13 @@ export default function AdminChurchContentPage() {
                     </>
                   )}
 
-                  {activeTab === "manual" && (
+                  {(activeTab === "manual" || activeTab === "transcript") && (
                     <div className="flex items-center justify-between gap-3 -mb-2">
                       <p className="text-xs text-gray-400">
-                        Have the manual in Word? Import it instead of retyping.
+                        Have the {activeTab} in Word? Import it instead of retyping.
                       </p>
                       <DocxImportButton
+                        titleFrom={activeTab === "transcript" ? "heading" : "topic"}
                         hasContent={hasText(textForm.watch("content"))}
                         onImport={({ html, title }) => {
                           textForm.setValue("content", html, {
@@ -1159,9 +1160,10 @@ export default function AdminChurchContentPage() {
                   />
                 )}
 
-                {activeTab === "manual" && (
+                {(activeTab === "manual" || activeTab === "transcript") && (
                   <div className="flex justify-end -mb-2">
                     <DocxImportButton
+                      titleFrom={activeTab === "transcript" ? "heading" : "topic"}
                       hasContent={hasText(edit.content)}
                       onImport={({ html, title }) =>
                         patchEdit({

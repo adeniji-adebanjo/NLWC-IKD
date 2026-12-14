@@ -1,5 +1,6 @@
-// Server-only: minimal Amazon S3 client (PUT / DELETE / HEAD) with AWS
-// Signature Version 4, using Node's crypto, so no AWS SDK dependency.
+// Server-only: minimal Amazon S3 client (PUT / DELETE / HEAD, presigned
+// uploads, bucket CORS) with AWS Signature Version 4, using Node's crypto,
+// so no AWS SDK dependency.
 //
 // Config: S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_REGION (default
 // us-east-2) and S3_BUCKET (default nlwc-ikorodu). Not the standard AWS_*
@@ -18,7 +19,9 @@ export interface S3Config {
 
 export function s3Config(): S3Config | null {
   const env = (name: string) =>
-    process.env[`S3_${name}`]?.trim() || process.env[`AWS_${name}`]?.trim() || "";
+    process.env[`S3_${name}`]?.trim() ||
+    process.env[`AWS_${name}`]?.trim() ||
+    "";
   const accessKeyId = env("ACCESS_KEY_ID");
   const secretAccessKey = env("SECRET_ACCESS_KEY");
   if (!accessKeyId || !secretAccessKey) return null;
@@ -27,8 +30,14 @@ export function s3Config(): S3Config | null {
     secretAccessKey,
     // The bucket is in Ohio. Its own setting, so a general AWS_REGION meant
     // for something else can never send uploads to the wrong region.
-    region: process.env.S3_REGION?.trim() || process.env.AWS_S3_REGION?.trim() || "us-east-2",
-    bucket: process.env.S3_BUCKET?.trim() || process.env.AWS_S3_BUCKET?.trim() || "nlwc-ikorodu",
+    region:
+      process.env.S3_REGION?.trim() ||
+      process.env.AWS_S3_REGION?.trim() ||
+      "us-east-2",
+    bucket:
+      process.env.S3_BUCKET?.trim() ||
+      process.env.AWS_S3_BUCKET?.trim() ||
+      "nlwc-ikorodu",
   };
 }
 
@@ -58,6 +67,34 @@ export function objectUrl(
   return `https://${config.bucket}.s3.${config.region}.amazonaws.com/${encodeKey(key)}`;
 }
 
+const hostOf = (config: Pick<S3Config, "bucket" | "region">) =>
+  `${config.bucket}.s3.${config.region}.amazonaws.com`;
+
+/** RFC 3986 encoding of one query-string component. */
+const encodeRfc3986 = (s: string) =>
+  encodeURIComponent(s).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
+/** SigV4 canonical query string: encoded, sorted by name. */
+function canonicalQuery(query: Record<string, string>): string {
+  return Object.keys(query)
+    .sort()
+    .map((k) => `${encodeRfc3986(k)}=${encodeRfc3986(query[k])}`)
+    .join("&");
+}
+
+function signingKey(config: S3Config, date: string): Buffer {
+  return hmac(
+    hmac(
+      hmac(hmac(`AWS4${config.secretAccessKey}`, date), config.region),
+      "s3",
+    ),
+    "aws4_request",
+  );
+}
+
 /** SigV4 headers for one request (exported for tests). */
 export function signRequest(
   config: S3Config,
@@ -66,10 +103,16 @@ export function signRequest(
   {
     body,
     headers = {},
+    query = {},
     now = new Date(),
-  }: { body?: Buffer; headers?: Record<string, string>; now?: Date } = {},
+  }: {
+    body?: Buffer;
+    headers?: Record<string, string>;
+    query?: Record<string, string>;
+    now?: Date;
+  } = {},
 ): Record<string, string> {
-  const host = `${config.bucket}.s3.${config.region}.amazonaws.com`;
+  const host = hostOf(config);
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, ""); // YYYYMMDDTHHMMSSZ
   const date = amzDate.slice(0, 8);
   const payloadHash = sha256(body ?? "");
@@ -88,7 +131,7 @@ export function signRequest(
   const canonicalRequest = [
     method,
     `/${encodeKey(key)}`,
-    "",
+    canonicalQuery(query),
     canonicalHeaders,
     signedHeaders,
     payloadHash,
@@ -101,14 +144,7 @@ export function signRequest(
     scope,
     sha256(canonicalRequest),
   ].join("\n");
-  const signingKey = hmac(
-    hmac(
-      hmac(hmac(`AWS4${config.secretAccessKey}`, date), config.region),
-      "s3",
-    ),
-    "aws4_request",
-  );
-  const signature = createHmac("sha256", signingKey)
+  const signature = createHmac("sha256", signingKey(config, date))
     .update(stringToSign)
     .digest("hex");
 
@@ -123,17 +159,142 @@ export function signRequest(
 
 async function s3Request(
   config: S3Config,
-  method: "PUT" | "DELETE" | "HEAD",
+  method: "GET" | "PUT" | "DELETE" | "HEAD",
   key: string,
-  opts: { body?: Buffer; headers?: Record<string, string> } = {},
+  opts: {
+    body?: Buffer;
+    headers?: Record<string, string>;
+    query?: Record<string, string>;
+  } = {},
 ): Promise<Response> {
   const headers = signRequest(config, method, key, opts);
-  return fetch(objectUrl(config, key), {
+  const qs = opts.query ? canonicalQuery(opts.query) : "";
+  return fetch(objectUrl(config, key) + (qs ? `?${qs}` : ""), {
     method,
     headers,
     body: opts.body ? new Uint8Array(opts.body) : undefined,
     signal: AbortSignal.timeout(60_000),
   });
+}
+
+/**
+ * A presigned PUT: a URL the browser can upload one object to directly, for
+ * `expiresIn` seconds, without our server (and its request-size limit) in
+ * the way. The browser must send exactly `headers` with the upload, as they
+ * are part of the signature.
+ */
+export function presignPut(
+  config: S3Config,
+  key: string,
+  {
+    contentType,
+    publicRead = false,
+    cacheControl = "public, max-age=86400",
+    expiresIn = 900,
+    contentLength,
+    now = new Date(),
+  }: {
+    contentType: string;
+    publicRead?: boolean;
+    cacheControl?: string;
+    expiresIn?: number;
+    /** Pins the upload to this many bytes (the browser sends it itself). */
+    contentLength?: number;
+    now?: Date;
+  },
+): { url: string; headers: Record<string, string> } {
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const date = amzDate.slice(0, 8);
+  const scope = `${date}/${config.region}/s3/aws4_request`;
+
+  const headers: Record<string, string> = {
+    "cache-control": cacheControl,
+    "content-type": contentType,
+  };
+  if (publicRead) headers["x-amz-acl"] = "public-read";
+  const all: Record<string, string> = { ...headers, host: hostOf(config) };
+  if (contentLength !== undefined)
+    all["content-length"] = String(contentLength);
+  const names = Object.keys(all).sort();
+  const signedHeaders = names.join(";");
+
+  const query: Record<string, string> = {
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": `${config.accessKeyId}/${scope}`,
+    "X-Amz-Date": amzDate,
+    "X-Amz-Expires": String(expiresIn),
+    "X-Amz-SignedHeaders": signedHeaders,
+  };
+  const canonicalRequest = [
+    "PUT",
+    `/${encodeKey(key)}`,
+    canonicalQuery(query),
+    names.map((n) => `${n}:${all[n]}\n`).join(""),
+    signedHeaders,
+    "UNSIGNED-PAYLOAD",
+  ].join("\n");
+  const stringToSign = [
+    "AWS4-HMAC-SHA256",
+    amzDate,
+    scope,
+    sha256(canonicalRequest),
+  ].join("\n");
+  const signature = createHmac("sha256", signingKey(config, date))
+    .update(stringToSign)
+    .digest("hex");
+
+  return {
+    url: `${objectUrl(config, key)}?${canonicalQuery(query)}&X-Amz-Signature=${signature}`,
+    headers,
+  };
+}
+
+/** The bucket's CORS rules (XML), or null when it has none. */
+export async function getBucketCors(config: S3Config): Promise<string | null> {
+  const res = await s3Request(config, "GET", "", { query: { cors: "" } });
+  if (res.status === 404) return null; // NoSuchCORSConfiguration
+  if (!res.ok) throw await failure(res, "S3 get CORS");
+  return res.text();
+}
+
+/** Replace the bucket's CORS rules (needs s3:PutBucketCORS). */
+export async function putBucketCors(
+  config: S3Config,
+  xml: string,
+): Promise<void> {
+  const body = Buffer.from(xml);
+  const res = await s3Request(config, "PUT", "", {
+    body,
+    query: { cors: "" },
+    headers: {
+      "content-type": "application/xml",
+      "content-md5": createHash("md5").update(body).digest("base64"),
+    },
+  });
+  if (!res.ok) throw await failure(res, "S3 put CORS");
+}
+
+/**
+ * Whether a browser on `origin` may PUT to `key` (the CORS preflight a real
+ * upload sends first). Unsigned, like the browser's.
+ */
+export async function corsAllowsPut(
+  config: Pick<S3Config, "bucket" | "region">,
+  key: string,
+  origin: string,
+  requestHeaders = "content-type,cache-control,x-amz-acl",
+): Promise<boolean> {
+  const res = await fetch(objectUrl(config, key), {
+    method: "OPTIONS",
+    headers: {
+      Origin: origin,
+      "Access-Control-Request-Method": "PUT",
+      "Access-Control-Request-Headers": requestHeaders,
+    },
+    signal: AbortSignal.timeout(15_000),
+  });
+  const allowed = res.headers.get("access-control-allow-origin");
+  return res.ok && (allowed === "*" || allowed === origin);
 }
 
 async function failure(res: Response, what: string): Promise<Error> {
