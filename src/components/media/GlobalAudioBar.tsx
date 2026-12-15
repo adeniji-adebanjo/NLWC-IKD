@@ -98,7 +98,7 @@ export default function GlobalAudioBar({
       animate={{ y: 0 }}
       exit={{ y: 80 }}
       transition={{ type: "spring", damping: 28, stiffness: 320 }}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-gray-900/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-ink pb-[env(safe-area-inset-bottom)]"
     >
       {/* Progress line — scrubbable on desktop, indicator only on mobile */}
       <div
@@ -107,7 +107,7 @@ export default function GlobalAudioBar({
         role="presentation"
       >
         <div
-          className="h-full bg-linear-to-r from-primary to-amber-500 transition-all duration-200"
+          className="h-full bg-primary transition-all duration-200"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -120,7 +120,7 @@ export default function GlobalAudioBar({
           className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
           aria-label="Open full player"
         >
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-white/5">
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-sm border border-white/10 bg-white/5">
             {thumbnailUrl ? (
               <Image
                 src={thumbnailUrl}
@@ -131,7 +131,10 @@ export default function GlobalAudioBar({
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
-                <Headphones className="h-5 w-5 text-white/30" />
+                <Headphones
+                  className="h-5 w-5 text-primary/70"
+                  strokeWidth={1.5}
+                />
               </div>
             )}
           </div>
@@ -142,9 +145,9 @@ export default function GlobalAudioBar({
             <MarqueeText
               text={title}
               active={isPlaying}
-              className="text-sm font-semibold text-white"
+              className="font-display text-base leading-tight text-white"
             />
-            <p className="truncate text-[11px] text-white/50">
+            <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
               {speaker || "NLWC Ikorodu"}
             </p>
           </div>
@@ -160,8 +163,8 @@ export default function GlobalAudioBar({
             onClick={onToggleShuffle}
             className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
               isShuffled
-                ? "bg-primary/20 text-primary"
-                : "text-white/50 hover:text-white"
+                ? "bg-primary/15 text-primary"
+                : "text-white/50 hover:text-primary"
             }`}
             aria-label={isShuffled ? "Disable shuffle" : "Enable shuffle"}
           >
@@ -170,7 +173,7 @@ export default function GlobalAudioBar({
 
           <button
             onClick={() => onSeekBy(-15)}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-primary"
             aria-label="Rewind 15 seconds"
           >
             <SkipBack className="h-4 w-4" />
@@ -179,7 +182,7 @@ export default function GlobalAudioBar({
 
         <button
           onClick={onToggle}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-r from-primary to-amber-500 text-white shadow-lg shadow-primary/25 active:scale-95"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white ring-4 ring-primary/15 transition-colors hover:bg-white hover:text-ink active:scale-95"
           aria-label={isPlaying ? "Pause" : "Play"}
         >
           {isPlaying ? (
@@ -192,7 +195,7 @@ export default function GlobalAudioBar({
         <div className="hidden shrink-0 items-center gap-1 sm:flex">
           <button
             onClick={() => onSeekBy(15)}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-primary"
             aria-label="Forward 15 seconds"
           >
             <SkipForward className="h-4 w-4" />
@@ -202,8 +205,8 @@ export default function GlobalAudioBar({
             onClick={onToggleRepeat}
             className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
               repeatMode === "one"
-                ? "bg-primary/20 text-primary"
-                : "text-white/50 hover:text-white"
+                ? "bg-primary/15 text-primary"
+                : "text-white/50 hover:text-primary"
             }`}
             aria-label={repeatMode === "one" ? "Disable repeat" : "Repeat"}
           >
@@ -212,7 +215,7 @@ export default function GlobalAudioBar({
 
           <button
             onClick={onCycleSpeed}
-            className="flex h-8 min-w-11 items-center justify-center rounded-full px-2 text-xs font-bold text-white/60 transition-colors hover:text-white"
+            className="flex h-8 min-w-11 items-center justify-center rounded-full border border-white/15 px-2 font-display text-sm italic text-white/70 tabular-nums lining-nums transition-colors hover:border-primary hover:text-primary"
             aria-label={`Playback speed ${playbackRate}x`}
           >
             {playbackRate}x
@@ -220,7 +223,7 @@ export default function GlobalAudioBar({
 
           <button
             onClick={onToggleMute}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-primary"
             aria-label={isMuted ? "Unmute" : "Mute"}
           >
             {isMuted ? (
@@ -230,14 +233,14 @@ export default function GlobalAudioBar({
             )}
           </button>
 
-          <span className="px-2 text-[11px] tabular-nums text-white/40">
+          <span className="px-2 font-display text-sm tabular-nums lining-nums text-white/50">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
         </div>
 
         <button
           onClick={onClose}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/40 transition-colors hover:text-white active:scale-95"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/40 transition-colors hover:text-red-400 active:scale-95"
           aria-label="Close player"
         >
           <X className="h-4 w-4" />
