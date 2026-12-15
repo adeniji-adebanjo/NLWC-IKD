@@ -39,27 +39,38 @@ export default function SermonsPage() {
       />
 
       {/* Quiz Banner */}
-      <div className="bg-primary/5 border-b border-primary/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-center sm:text-left">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center justify-center sm:justify-start gap-2">
-              <BrainCircuit className="w-6 h-6 text-primary" />
-              Test Your Knowledge
-            </h2>
-            <p className="text-gray-600 mt-1">
-              Take a quiz based on our recent audio messages.
-            </p>
+      <div className="bg-ink text-white">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <BrainCircuit
+              className="hidden sm:block w-8 h-8 text-primary shrink-0"
+              strokeWidth={1.5}
+            />
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl leading-tight">
+                Test Your <em className="italic text-primary">Knowledge</em>
+              </h2>
+              <p className="mt-1 text-sm text-white/60">
+                Take a quiz based on our recent audio messages.
+              </p>
+            </div>
           </div>
           <Link
             href="/sermons/quiz"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-primary to-amber-500 text-white font-bold shadow-lg shadow-primary/20 hover:shadow-xl hover:scale-105 transition-all w-full sm:w-auto justify-center whitespace-nowrap"
+            className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-white hover:text-ink transition-colors w-full sm:w-auto whitespace-nowrap"
           >
             Start Quiz
+            <span
+              aria-hidden
+              className="transition-transform group-hover:translate-x-1"
+            >
+              &rarr;
+            </span>
           </Link>
         </div>
       </div>
 
-      <SectionContainer>
+      <SectionContainer className="bg-paper pt-10 sm:pt-16">
         <Suspense fallback={null}>
           <SermonsPageContent />
         </Suspense>

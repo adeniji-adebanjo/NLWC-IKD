@@ -190,7 +190,7 @@ export default function QuizPageClient() {
           title="Bible Quiz"
           subtitle="Test your knowledge from services and messages"
         />
-        <SectionContainer>
+        <SectionContainer className="bg-paper">
           <div className="flex justify-center py-20">
             <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
@@ -213,7 +213,7 @@ export default function QuizPageClient() {
           backgroundImage="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=2073&auto=format&fit=crop"
         />
 
-        <SectionContainer>
+        <SectionContainer className="bg-paper">
           <div className="py-8 space-y-12">
             {/* Username prompt for new users */}
             {needsUsername ? (

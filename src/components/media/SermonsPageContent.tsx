@@ -420,26 +420,26 @@ export default function SermonsPageContent() {
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               transition={{ type: "spring", damping: 25, stiffness: 400 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden"
+              className="w-full max-w-md bg-paper rounded-sm shadow-2xl overflow-hidden"
             >
               {/* Header */}
-              <div className="relative bg-linear-to-r from-primary to-amber-500 p-6 text-white">
+              <div className="relative bg-ink p-6 text-white border-b-2 border-primary">
                 <button
                   onClick={handleDismissResume}
-                  className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                  className="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 flex items-center justify-center transition-colors"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4" />
                 </button>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                    <Headphones className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-full border border-primary/60 text-primary flex items-center justify-center shrink-0">
+                    <Headphones className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <p className="text-white/80 text-xs font-medium uppercase tracking-wider">
+                    <p className="text-primary text-[11px] font-semibold uppercase tracking-[0.25em]">
                       Resume Listening
                     </p>
-                    <h3 className="font-bold text-sm sm:text-base leading-snug line-clamp-2">
+                    <h3 className="mt-1 font-display text-xl sm:text-2xl leading-snug line-clamp-2">
                       {resumePrompt.sermon.title}
                     </h3>
                   </div>
@@ -447,7 +447,7 @@ export default function SermonsPageContent() {
 
                 {/* Progress Indicator */}
                 <div className="mt-2">
-                  <div className="flex justify-between text-xs text-white/70 mb-1.5">
+                  <div className="flex justify-between text-xs text-white/60 mb-1.5 tabular-nums">
                     <span>
                       Listened:{" "}
                       {formatProgressTime(
@@ -463,14 +463,14 @@ export default function SermonsPageContent() {
                       </span>
                     )}
                   </div>
-                  <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+                  <div className="h-0.5 bg-white/15 overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{
                         width: `${resumePrompt.savedProgress.duration > 0 ? (resumePrompt.savedProgress.currentTime / resumePrompt.savedProgress.duration) * 100 : 0}%`,
                       }}
                       transition={{ duration: 0.8, ease: "easeOut" }}
-                      className="h-full bg-white rounded-full"
+                      className="h-full bg-primary"
                     />
                   </div>
                 </div>
@@ -480,7 +480,7 @@ export default function SermonsPageContent() {
               <div className="p-5 space-y-3">
                 <button
                   onClick={handleResume}
-                  className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
+                  className="w-full flex items-center justify-center gap-3 h-13 rounded-full bg-primary text-white font-semibold text-sm hover:bg-ink transition-colors active:scale-[0.98]"
                   id="resume-playback"
                 >
                   <FastForward className="w-5 h-5" />
@@ -489,7 +489,7 @@ export default function SermonsPageContent() {
                 </button>
                 <button
                   onClick={handleStartOver}
-                  className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 transition-all active:scale-[0.98]"
+                  className="w-full flex items-center justify-center gap-3 h-13 rounded-full border border-ink/15 text-ink/75 font-semibold text-sm hover:border-ink hover:text-ink transition-colors active:scale-[0.98]"
                   id="start-over"
                 >
                   <RotateCcw className="w-5 h-5" />
@@ -507,14 +507,17 @@ export default function SermonsPageContent() {
         <div className="flex items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search
+              className="absolute left-0 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/40"
+              strokeWidth={1.5}
+            />
             <input
               type="text"
               aria-label="Search audio messages"
               placeholder="Search messages by title or speaker..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-12 sm:h-14 pl-12 pr-4 rounded-xl sm:rounded-2xl border border-gray-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-gray-900 shadow-sm placeholder:text-gray-400 text-sm sm:text-base"
+              className="w-full h-12 sm:h-14 pl-8 pr-2 border-0 border-b-2 border-ink/15 bg-transparent focus:outline-none focus:border-primary transition-colors text-ink placeholder:text-ink/40 font-display text-lg sm:text-2xl"
               id="sermon-search"
             />
           </div>
@@ -522,17 +525,17 @@ export default function SermonsPageContent() {
           {/* Filter Toggle */}
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className={`relative h-12 sm:h-14 px-4 sm:px-5 rounded-xl sm:rounded-2xl border font-semibold text-sm transition-all flex items-center gap-2 shrink-0 ${
+            className={`relative h-11 sm:h-12 px-4 sm:px-5 rounded-full border text-xs font-semibold uppercase tracking-[0.15em] transition-colors flex items-center gap-2 shrink-0 ${
               showFilters || activeFilterCount > 0
-                ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
-                : "bg-white text-gray-600 border-gray-200 hover:border-primary hover:text-primary"
+                ? "bg-ink text-white border-ink"
+                : "bg-transparent text-ink/70 border-ink/15 hover:border-ink hover:text-ink"
             }`}
             id="filter-toggle"
           >
             <Filter className="w-4 h-4" />
             <span className="hidden sm:inline">Filters</span>
             {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-white text-primary text-xs font-bold flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}
@@ -541,7 +544,7 @@ export default function SermonsPageContent() {
           {/* Sort Toggle */}
           <button
             onClick={() => setSortOrder((o) => (o === "DESC" ? "ASC" : "DESC"))}
-            className="h-12 sm:h-14 px-4 rounded-xl sm:rounded-2xl border border-gray-200 bg-white text-gray-600 hover:border-primary hover:text-primary transition-all flex items-center gap-2 shrink-0"
+            className="h-11 sm:h-12 px-4 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink transition-colors flex items-center gap-2 shrink-0"
             title={sortOrder === "DESC" ? "Newest first" : "Oldest first"}
             id="sort-toggle"
           >
@@ -550,7 +553,7 @@ export default function SermonsPageContent() {
             ) : (
               <SortAsc className="w-4 h-4" />
             )}
-            <span className="hidden sm:inline text-sm font-semibold">
+            <span className="hidden sm:inline text-xs font-semibold uppercase tracking-[0.15em]">
               {sortOrder === "DESC" ? "Newest" : "Oldest"}
             </span>
           </button>
@@ -566,7 +569,7 @@ export default function SermonsPageContent() {
               transition={{ duration: 0.25 }}
               className="overflow-hidden"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 sm:p-5 bg-gray-50/80 rounded-2xl border border-gray-100">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 sm:p-5 bg-white rounded-sm border border-ink/10">
                 {/* Speaker Filter */}
                 <FilterDropdown
                   icon={<User className="w-4 h-4" />}
@@ -620,7 +623,7 @@ export default function SermonsPageContent() {
                   <div className="sm:col-span-3 flex justify-end">
                     <button
                       onClick={clearAllFilters}
-                      className="text-sm text-primary font-semibold hover:underline"
+                      className="text-xs font-semibold uppercase tracking-[0.15em] text-primary hover:text-ink transition-colors"
                     >
                       Clear all filters
                     </button>
@@ -634,7 +637,7 @@ export default function SermonsPageContent() {
         {/* Active Filter Tags */}
         {activeFilterCount > 0 && !showFilters && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/45">
               Filtered by:
             </span>
             {selectedSpeaker && (
@@ -669,12 +672,12 @@ export default function SermonsPageContent() {
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-20">
           <div className="relative">
-            <div className="w-16 h-16 rounded-full bg-linear-to-tr from-primary to-amber-500 flex items-center justify-center animate-pulse">
-              <Headphones className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 rounded-full border border-primary/40 flex items-center justify-center animate-pulse">
+              <Headphones className="w-7 h-7 text-primary" strokeWidth={1.5} />
             </div>
             <Loader2 className="w-6 h-6 text-primary animate-spin absolute -bottom-1 -right-1" />
           </div>
-          <p className="text-muted-foreground font-medium text-lg mt-6">
+          <p className="font-display italic text-ink/60 text-xl mt-6">
             Loading messages...
           </p>
         </div>
@@ -683,10 +686,10 @@ export default function SermonsPageContent() {
       {/* ===== ERROR STATE ===== */}
       {error && !isLoading && (
         <div className="flex flex-col items-center justify-center py-20 text-center px-4">
-          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6 shadow-inner">
-            <Headphones className="w-10 h-10 text-red-500" />
+          <div className="w-16 h-16 rounded-full border border-red-300 flex items-center justify-center mb-6">
+            <Headphones className="w-7 h-7 text-red-500" strokeWidth={1.5} />
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">
+          <h3 className="font-display text-3xl text-ink mb-2">
             Failed to load messages
           </h3>
           <p className="text-muted-foreground max-w-xs">{error}</p>
@@ -705,10 +708,13 @@ export default function SermonsPageContent() {
           >
             {sermons.length === 0 ? (
               <div className="py-20 text-center">
-                <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Headphones className="w-10 h-10 text-gray-300" />
+                <div className="w-16 h-16 rounded-full border border-ink/10 flex items-center justify-center mx-auto mb-6">
+                  <Headphones
+                    className="w-7 h-7 text-ink/30"
+                    strokeWidth={1.5}
+                  />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                <h3 className="font-display text-3xl text-ink mb-2">
                   No messages found
                 </h3>
                 <p className="text-muted-foreground mb-6">
@@ -719,7 +725,7 @@ export default function SermonsPageContent() {
                 {(debouncedSearch || activeFilterCount > 0) && (
                   <button
                     onClick={clearAllFilters}
-                    className="px-6 py-3 rounded-full bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors"
+                    className="px-6 py-3 rounded-full border border-ink/15 text-xs font-semibold uppercase tracking-[0.15em] text-ink hover:border-primary hover:text-primary transition-colors"
                   >
                     Clear all filters
                   </button>
@@ -761,14 +767,14 @@ export default function SermonsPageContent() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               aria-label="Previous Page"
               id="pagination-prev"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 px-2">
               {Array.from(
                 { length: Math.min(pagination.totalPages, 5) },
                 (_, i) => {
@@ -787,10 +793,11 @@ export default function SermonsPageContent() {
                     <button
                       key={pageNum}
                       onClick={() => setPage(pageNum)}
-                      className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl font-bold transition-all shadow-sm text-sm sm:text-base ${
+                      aria-current={page === pageNum ? "page" : undefined}
+                      className={`w-9 h-10 sm:w-11 sm:h-11 font-display text-xl sm:text-2xl tabular-nums lining-nums border-b-2 transition-colors ${
                         page === pageNum
-                          ? "bg-primary text-white scale-105 sm:scale-110 shadow-lg shadow-primary/20"
-                          : "bg-white border border-gray-200 text-gray-600 hover:border-primary hover:text-primary"
+                          ? "border-primary text-primary italic"
+                          : "border-transparent text-ink/55 hover:text-ink"
                       }`}
                     >
                       {pageNum}
@@ -805,7 +812,7 @@ export default function SermonsPageContent() {
                 setPage((p) => Math.min(pagination.totalPages, p + 1))
               }
               disabled={page === pagination.totalPages}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               aria-label="Next Page"
               id="pagination-next"
             >
@@ -813,7 +820,7 @@ export default function SermonsPageContent() {
             </button>
           </div>
 
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/45">
             Page {page} of {pagination.totalPages} •{" "}
             {pagination.total.toLocaleString()} messages
           </p>
@@ -852,7 +859,7 @@ function FilterDropdown({
 }) {
   return (
     <div className="relative">
-      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
         {icon}
       </div>
       <select
@@ -861,7 +868,7 @@ function FilterDropdown({
           onChange(e.target.value ? Number(e.target.value) : undefined)
         }
         disabled={isLoading}
-        className="w-full h-11 pl-10 pr-8 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 appearance-none cursor-pointer hover:border-primary focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all disabled:opacity-50"
+        className="w-full h-11 pl-10 pr-8 rounded-sm border border-ink/15 bg-paper text-sm text-ink appearance-none cursor-pointer hover:border-ink focus:border-primary focus:outline-none transition-colors disabled:opacity-50"
         id={id}
       >
         <option value="">All {label}s</option>
@@ -871,7 +878,7 @@ function FilterDropdown({
           </option>
         ))}
       </select>
-      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/40 pointer-events-none" />
     </div>
   );
 }
@@ -884,12 +891,12 @@ function FilterTag({
   onRemove: () => void;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+    <span className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full border border-primary/40 text-primary text-xs font-semibold">
       {label}
       <button
         aria-label={`Remove ${label} filter`}
         onClick={onRemove}
-        className="w-4 h-4 rounded-full bg-primary/20 hover:bg-primary/30 flex items-center justify-center transition-colors"
+        className="w-5 h-5 rounded-full hover:bg-primary hover:text-white flex items-center justify-center transition-colors"
       >
         <X className="w-2.5 h-2.5" />
       </button>
@@ -944,20 +951,23 @@ function SermonCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.04 }}
-      className={`group flex h-full flex-col rounded-2xl p-4 transition-all duration-300 sm:p-5 ${
-        isActive
-          ? "bg-primary/[0.04] ring-2 ring-primary shadow-lg shadow-primary/10"
-          : "bg-white ring-1 ring-gray-200/70 hover:ring-primary/40 hover:shadow-lg hover:shadow-gray-900/5"
+      className={`group relative flex h-full flex-col rounded-sm border bg-white p-4 transition-colors duration-300 sm:p-5 ${
+        isActive ? "border-primary" : "border-ink/10 hover:border-ink/30"
       }`}
     >
+      {/* Orange rule along the top: full width while playing, a short
+          stub on hover otherwise. */}
+      <span
+        aria-hidden
+        className={`absolute -top-px left-0 h-0.5 bg-primary transition-all duration-500 ${
+          isActive ? "w-full" : "w-0 group-hover:w-12"
+        }`}
+      />
+
       {/* ===== Artwork + text ===== */}
       <div className="flex items-start gap-4">
         {/* Artwork — the whole square is the play/pause target */}
-        <div
-          className={`relative h-22 w-22 shrink-0 overflow-hidden rounded-xl bg-gray-100 transition-all duration-300 sm:h-24 sm:w-24 ${
-            isActive ? "ring-2 ring-primary/60" : "ring-1 ring-gray-200/80"
-          }`}
-        >
+        <div className="relative h-22 w-22 shrink-0 overflow-hidden rounded-sm bg-ink sm:h-24 sm:w-24">
           {sermon.thumbnailUrl ? (
             <Image
               src={sermon.thumbnailUrl}
@@ -973,22 +983,22 @@ function SermonCard({
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary/25 to-amber-100">
-              <Headphones className="h-7 w-7 text-primary/45" />
+            <div className="flex h-full w-full items-center justify-center bg-ink">
+              <Headphones className="h-7 w-7 text-primary" strokeWidth={1.5} />
             </div>
           )}
 
           <button
             onClick={isPlaying ? onPause : onPlay}
             disabled={isLoadingDetail}
-            className={`absolute inset-0 flex items-center justify-center bg-black/40 transition-opacity duration-300 ${
+            className={`absolute inset-0 flex items-center justify-center bg-ink/45 transition-opacity duration-300 ${
               isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
             }`}
             aria-label={isPlaying ? "Pause" : "Play"}
           >
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-full shadow-md transition-colors ${
-                isActive ? "bg-primary text-white" : "bg-white/95 text-gray-900"
+                isActive ? "bg-primary text-white" : "bg-white/95 text-ink"
               }`}
             >
               {isLoadingDetail ? (
@@ -1003,7 +1013,7 @@ function SermonCard({
 
           {/* Duration */}
           {sermon.duration && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/65 py-0.5 text-[10px] font-medium text-white">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-ink/75 py-0.5 text-[10px] font-medium tabular-nums text-white">
               <Clock className="h-2.5 w-2.5" />
               {sermon.duration}
             </div>
@@ -1013,32 +1023,38 @@ function SermonCard({
         {/* Text column */}
         <div className="min-w-0 flex-1">
           {sermon.series && (
-            <span className="mb-1.5 inline-flex max-w-full items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-              <Music className="h-2.5 w-2.5 shrink-0" />
+            <span className="mb-1.5 flex max-w-full items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+              <span aria-hidden className="h-px w-4 shrink-0 bg-primary" />
               <span className="truncate">{sermon.series}</span>
             </span>
           )}
 
           <h3
-            className={`line-clamp-2 text-[15px] font-bold leading-snug transition-colors sm:text-base ${
+            className={`line-clamp-2 font-display text-xl font-medium leading-tight transition-colors ${
               isActive
-                ? "text-primary"
-                : "text-gray-900 group-hover:text-primary"
+                ? "italic text-primary"
+                : "text-ink group-hover:text-primary"
             }`}
           >
             {sermon.title}
           </h3>
 
-          <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+          <div className="mt-2 space-y-1 text-xs text-ink/55">
             {sermon.speaker && (
               <span className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                <User
+                  className="h-3.5 w-3.5 shrink-0 text-primary"
+                  strokeWidth={1.5}
+                />
                 <span className="truncate">{sermon.speaker}</span>
               </span>
             )}
             {sermon.date && (
               <span className="flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                <Calendar
+                  className="h-3.5 w-3.5 shrink-0 text-primary"
+                  strokeWidth={1.5}
+                />
                 <span className="truncate">{sermon.date}</span>
               </span>
             )}
@@ -1050,7 +1066,7 @@ function SermonCard({
           collapsed to spaces: stored descriptions are often several short
           metadata lines, which would eat the two-line clamp immediately. */}
       {cardDescription && (
-        <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-ink/55">
           {cardDescription}
         </p>
       )}
@@ -1064,14 +1080,14 @@ function SermonCard({
       <div aria-hidden className="grow" />
 
       {/* ===== Action bar ===== */}
-      <div className="mt-4 flex items-center gap-2 border-t border-gray-100 pt-3">
+      <div className="mt-4 flex items-center gap-2 border-t border-dashed border-ink/15 pt-3">
         <button
           onClick={isPlaying ? onPause : onPlay}
           disabled={isLoadingDetail}
-          className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
+          className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
             isActive
-              ? "bg-primary text-white shadow-md shadow-primary/25"
-              : "bg-gray-100 text-gray-800 hover:bg-primary hover:text-white"
+              ? "bg-primary text-white"
+              : "bg-ink text-white hover:bg-primary"
           }`}
           id={`play-sermon-${sermon.id}`}
         >
@@ -1121,7 +1137,7 @@ function SermonCard({
               onClick={() =>
                 onTranscriptClick(matchedSlug, sermon.title, sermon.speaker)
               }
-              className="flex items-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium text-gray-500 transition-all hover:bg-primary/10 hover:text-primary"
+              className="flex items-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium text-ink/55 transition-colors hover:text-primary"
               title="Read Transcript"
               id={`transcript-sermon-${sermon.id}`}
             >
@@ -1131,7 +1147,7 @@ function SermonCard({
           ) : (
             <Link
               href={transcriptHref}
-              className="flex items-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium text-gray-500 transition-all hover:bg-primary/10 hover:text-primary"
+              className="flex items-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium text-ink/55 transition-colors hover:text-primary"
               title="View All Transcripts"
               id={`transcript-sermon-${sermon.id}`}
             >
@@ -1142,7 +1158,7 @@ function SermonCard({
 
           <Link
             href={`/sermons/audio/${sermon.id}`}
-            className="flex items-center rounded-full p-2 text-gray-400 transition-all hover:bg-primary/10 hover:text-primary"
+            className="flex items-center rounded-full p-2 text-ink/45 transition-colors hover:text-primary"
             title="Shareable link"
             aria-label="Share this message"
           >
@@ -1154,7 +1170,7 @@ function SermonCard({
               href={sermon.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center rounded-full p-2 text-gray-400 transition-all hover:bg-primary/10 hover:text-primary"
+              className="flex items-center rounded-full p-2 text-ink/45 transition-colors hover:text-primary"
               aria-label="Download"
             >
               <Download className="h-4 w-4" />
