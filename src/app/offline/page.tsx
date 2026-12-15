@@ -32,7 +32,7 @@ export default function OfflinePage() {
   useEffect(() => {
     setShowAnimation(true);
     setIsOnline(navigator.onLine);
-    
+
     // Retrieve the previous page from sessionStorage
     const stored = sessionStorage.getItem("previousPage");
     if (stored) {
@@ -47,7 +47,9 @@ export default function OfflinePage() {
       connectivityCheckInterval = setInterval(async () => {
         const isConnected = await verifyConnectivity();
         if (isConnected) {
-          logDebug(`Connection restored - navigating to ${previousPage || previousPage}`);
+          logDebug(
+            `Connection restored - navigating to ${previousPage || previousPage}`,
+          );
           setIsOnline(true);
           if (connectivityCheckInterval) {
             clearInterval(connectivityCheckInterval);
@@ -119,43 +121,28 @@ export default function OfflinePage() {
   };
 
   return (
-    <div className="min-h-screen relative flex flex-col items-center justify-center px-4 overflow-hidden bg-gradient-to-b from-gray-50 to-white">
-      {/* Background Decorative Elements */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            rotate: [0, 90, 0],
-          }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-24 -left-24 w-96 h-96 bg-red-500/20 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.3, 1],
-            rotate: [0, -90, 0],
-          }}
-          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-          className="absolute -bottom-24 -right-24 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl"
-        />
-      </div>
+    <div className="min-h-screen relative flex flex-col items-center justify-center px-5 py-20 overflow-hidden bg-paper">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-0 h-24 w-px -translate-x-1/2 bg-primary/60"
+      />
 
-      <div className="relative z-10 flex flex-col items-center max-w-2xl">
-        {/* Animated Icon */}
+      <div className="relative z-10 flex w-full max-w-xl flex-col items-center">
+        {/* Icon */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={showAnimation ? { y: 0, opacity: 1 } : {}}
           transition={{ duration: 0.6, type: "spring" }}
           className="mb-8"
         >
-          <div className="relative w-28 h-28 rounded-3xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-2xl shadow-red-500/30">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border border-ink/15 bg-white">
             <motion.div
               animate={{
-                y: [0, -8, 0],
+                y: [0, -4, 0],
               }}
               transition={{ duration: 2, repeat: Infinity }}
             >
-              <WifiOff className="w-14 h-14 text-white" />
+              <WifiOff className="h-8 w-8 text-primary" strokeWidth={1.5} />
             </motion.div>
           </div>
         </motion.div>
@@ -165,14 +152,16 @@ export default function OfflinePage() {
           initial={{ scale: 0.8, opacity: 0 }}
           animate={showAnimation ? { scale: 1, opacity: 1 } : {}}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="text-center mb-4"
+          className="text-center mb-5"
         >
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-2">
-            No Connection
-          </h1>
-          <div className="text-xl md:text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-600">
+          <div className="mb-4 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
+            <span className="h-px w-8 bg-primary" />
             Internet Offline
+            <span className="h-px w-8 bg-primary" />
           </div>
+          <h1 className="font-display text-5xl md:text-6xl leading-[1.05] text-ink">
+            No <em className="italic text-primary">Connection</em>
+          </h1>
         </motion.div>
 
         {/* Description */}
@@ -182,14 +171,13 @@ export default function OfflinePage() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-center mb-8"
         >
-          <p className="text-lg text-gray-600 mb-4">
+          <p className="mx-auto max-w-md text-base leading-relaxed text-ink/65 mb-4">
             It looks like you&apos;ve lost your internet connection. Please
             check your network and try again.
           </p>
-          <p className="text-sm text-gray-500 flex items-center justify-center gap-2">
-            <HelpCircle className="w-4 h-4" />
-            Connection Status:{" "}
-            <span className="font-semibold text-red-600">Offline</span>
+          <p className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/45">
+            <HelpCircle className="h-3.5 w-3.5" />
+            Connection Status: <span className="text-red-600">Offline</span>
           </p>
         </motion.div>
 
@@ -200,8 +188,8 @@ export default function OfflinePage() {
           transition={{ duration: 0.8, delay: 0.5 }}
           className="mb-10"
         >
-          <div className="px-6 py-4 rounded-2xl bg-red-50 border-2 border-red-200 flex items-center gap-3">
-            <div className="flex gap-2">
+          <div className="flex items-center gap-3 rounded-full border border-ink/15 bg-white px-5 py-2.5">
+            <div className="flex gap-1.5">
               {[0, 1, 2].map((i) => (
                 <motion.div
                   key={i}
@@ -211,11 +199,11 @@ export default function OfflinePage() {
                     delay: i * 0.2,
                     repeat: Infinity,
                   }}
-                  className="w-3 h-3 bg-red-500 rounded-full"
+                  className="h-2 w-2 rounded-full bg-red-500"
                 />
               ))}
             </div>
-            <span className="text-red-700 font-medium">
+            <span className="font-display text-base italic text-ink">
               {isOnline
                 ? "✓ Connection Restored!"
                 : "Waiting for connection..."}
@@ -228,27 +216,39 @@ export default function OfflinePage() {
           initial={{ opacity: 0, y: 10 }}
           animate={showAnimation ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.6 }}
-          className="w-full mb-10 p-6 rounded-2xl bg-blue-50 border border-blue-200"
+          className="relative w-full mb-10 rounded-sm border border-ink/10 bg-white p-6 sm:p-8"
         >
-          <h3 className="font-semibold text-blue-900 mb-4 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5" />
+          <span
+            aria-hidden
+            className="absolute left-0 top-0 h-0.5 w-16 bg-primary"
+          />
+          <h3 className="mb-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
+            <span className="h-px w-8 bg-primary" />
             Troubleshooting Steps
           </h3>
-          <ul className="space-y-3 text-blue-900 text-sm">
-            <li className="flex gap-3">
-              <span className="font-bold text-blue-600 flex-shrink-0">1.</span>
+          <ul className="divide-y divide-ink/10 text-sm text-ink/75">
+            <li className="flex gap-4 py-3">
+              <span className="shrink-0 font-display text-lg italic leading-none text-primary lining-nums">
+                1.
+              </span>
               <span>Check your WiFi or mobile data connection</span>
             </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-blue-600 flex-shrink-0">2.</span>
+            <li className="flex gap-4 py-3">
+              <span className="shrink-0 font-display text-lg italic leading-none text-primary lining-nums">
+                2.
+              </span>
               <span>Turn off Airplane mode if it&apos;s enabled</span>
             </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-blue-600 flex-shrink-0">3.</span>
+            <li className="flex gap-4 py-3">
+              <span className="shrink-0 font-display text-lg italic leading-none text-primary lining-nums">
+                3.
+              </span>
               <span>Restart your router or mobile device</span>
             </li>
-            <li className="flex gap-3">
-              <span className="font-bold text-blue-600 flex-shrink-0">4.</span>
+            <li className="flex gap-4 py-3">
+              <span className="shrink-0 font-display text-lg italic leading-none text-primary lining-nums">
+                4.
+              </span>
               <span>Check if other apps can access the internet</span>
             </li>
           </ul>
@@ -259,28 +259,28 @@ export default function OfflinePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={showAnimation ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.7 }}
-          className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center"
+          className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto justify-center"
         >
           <Button
             size="lg"
             onClick={handleRetry}
             disabled={checkingConnection}
-            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-full px-8 flex items-center gap-2 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-12 rounded-full bg-primary px-7 text-xs font-semibold uppercase tracking-[0.15em] text-white shadow-none hover:bg-ink flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {checkingConnection ? (
               <>
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  className="w-5 h-5"
+                  className="w-4 h-4"
                 >
-                  <RotateCw className="w-5 h-5" />
+                  <RotateCw className="w-4 h-4" />
                 </motion.div>
                 Checking Connection...
               </>
             ) : (
               <>
-                <RotateCw className="w-5 h-5" />
+                <RotateCw className="w-4 h-4" />
                 Try Again
               </>
             )}
@@ -289,9 +289,9 @@ export default function OfflinePage() {
             <Button
               size="lg"
               variant="outline"
-              className="rounded-full px-8 font-semibold border-2 hover:bg-gray-50 flex items-center gap-2 w-full sm:w-auto justify-center"
+              className="h-12 w-full sm:w-auto rounded-full border border-ink/20 bg-transparent px-7 text-xs font-semibold uppercase tracking-[0.15em] text-ink shadow-none hover:border-primary hover:bg-transparent hover:text-primary flex items-center gap-2 justify-center"
             >
-              <Home className="w-5 h-5" />
+              <Home className="w-4 h-4" />
               Go Back
             </Button>
           </Link>
@@ -302,7 +302,7 @@ export default function OfflinePage() {
           initial={{ opacity: 0 }}
           animate={showAnimation ? { opacity: 1 } : {}}
           transition={{ duration: 0.8, delay: 0.8 }}
-          className="mt-10 text-center text-xs text-gray-500"
+          className="mt-10 border-t border-dashed border-ink/15 pt-6 text-center font-display text-sm italic text-ink/50"
         >
           <p>
             Once your connection is restored, you can continue browsing. This

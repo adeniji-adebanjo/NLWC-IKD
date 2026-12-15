@@ -17,30 +17,37 @@ export default function GlobalError({ error, reset }: ErrorBoundaryProps) {
   return (
     <html lang="en">
       <body>
-        <div className="min-h-screen bg-linear-to-br from-red-50 to-red-100 flex items-center justify-center px-4">
-          <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
+        <div className="min-h-screen bg-paper flex items-center justify-center px-5">
+          <div className="relative max-w-md w-full bg-white rounded-sm border border-ink/10 p-8 sm:p-10">
+            <span
+              aria-hidden
+              className="absolute left-0 top-0 h-0.5 w-20 bg-primary"
+            />
             {/* Error Icon */}
             <div className="flex justify-center mb-6">
-              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
-                <AlertCircle className="w-8 h-8 text-red-600" />
+              <div className="w-16 h-16 rounded-full border border-ink/15 flex items-center justify-center">
+                <AlertCircle
+                  className="w-7 h-7 text-primary"
+                  strokeWidth={1.5}
+                />
               </div>
             </div>
 
             {/* Error Title */}
-            <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">
+            <h1 className="font-display text-4xl text-center text-ink mb-3">
               Something went wrong
             </h1>
 
             {/* Error Description */}
-            <p className="text-center text-gray-600 text-sm mb-6">
-              We encountered an unexpected error. Please try again or contact support if the problem
-              persists.
+            <p className="text-center text-ink/60 text-sm leading-relaxed mb-8">
+              We encountered an unexpected error. Please try again or contact
+              support if the problem persists.
             </p>
 
             {/* Error Details (development only) */}
             {process.env.NODE_ENV === "development" && (
-              <details className="mb-6 p-3 bg-gray-50 rounded-lg text-xs">
-                <summary className="font-mono font-bold cursor-pointer text-gray-700 hover:text-gray-900">
+              <details className="mb-6 border-l-2 border-red-500/60 bg-paper p-3 text-xs">
+                <summary className="font-mono font-semibold cursor-pointer text-ink/70 hover:text-ink">
                   Error Details
                 </summary>
                 <p className="mt-2 font-mono text-red-600 whitespace-pre-wrap wrap-break-word">
@@ -53,7 +60,7 @@ export default function GlobalError({ error, reset }: ErrorBoundaryProps) {
             <div className="space-y-3">
               <button
                 onClick={reset}
-                className="w-full bg-primary text-white font-bold py-3 px-4 rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors flex items-center justify-center gap-2"
               >
                 Try again
                 <ArrowRight className="w-4 h-4" />
@@ -65,17 +72,20 @@ export default function GlobalError({ error, reset }: ErrorBoundaryProps) {
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a
                 href="/"
-                className="w-full bg-gray-100 text-gray-900 font-bold py-3 px-4 rounded-lg hover:bg-gray-200 transition-colors text-center block"
+                className="w-full h-12 leading-[3rem] rounded-full border border-ink/20 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-primary hover:text-primary transition-colors text-center block"
               >
                 Go back home
               </a>
             </div>
 
             {/* Support Link */}
-            <p className="text-center text-xs text-gray-500 mt-6">
+            <p className="mt-8 border-t border-dashed border-ink/15 pt-5 text-center text-xs text-ink/50">
               Need help?{" "}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a href="/contact" className="text-primary hover:underline">
+              <a
+                href="/contact"
+                className="font-semibold text-primary hover:underline"
+              >
                 Contact us
               </a>
             </p>
