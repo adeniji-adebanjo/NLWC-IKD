@@ -83,51 +83,51 @@ export default function DevotionalPopup({
           role="dialog"
           aria-label="Today's devotional"
         >
-          <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-white/95 backdrop-blur-xl shadow-2xl shadow-primary/10">
+          <div className="relative overflow-hidden rounded-sm border border-ink/10 bg-paper shadow-2xl shadow-ink/20">
             {/* Decorative gradient bar */}
-            <div className="h-1 w-full bg-linear-to-r from-primary via-amber-400 to-primary" />
+            <div className="h-0.5 w-24 bg-primary" />
 
             {/* Close button */}
             <button
               onClick={dismiss}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors group z-10"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full border border-ink/15 hover:border-primary flex items-center justify-center transition-colors group z-10"
               aria-label="Dismiss devotional"
             >
-              <X className="w-4 h-4 text-gray-500 group-hover:text-gray-700 transition-colors" />
+              <X className="w-4 h-4 text-ink/60 group-hover:text-primary transition-colors" />
             </button>
 
             <div className="p-6 pr-14">
               {/* Badge */}
               <div className="flex items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" />
+                <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
+                  <Sparkles className="w-3.5 h-3.5 text-primary" />
                   {popup.eyebrow || "Today's Devotional"}
                 </span>
               </div>
 
               {/* Title */}
-              <h3 className="text-lg font-bold text-gray-900 mb-1 leading-tight line-clamp-2">
+              <h3 className="font-display text-2xl text-ink mb-1.5 leading-tight line-clamp-2">
                 {devotional.title}
               </h3>
 
               {/* Date */}
-              <p className="text-sm text-muted-foreground mb-5">
+              <p className="font-display text-base italic text-primary mb-5">
                 {formattedDate}
               </p>
 
               {/* Action buttons */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 border-t border-dashed border-ink/15 pt-5">
                 <Link
                   href={`/devotionals/${devotional.id}`}
                   onClick={() => onClose("completed")}
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all"
+                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-95 transition-colors"
                 >
                   <BookOpen className="w-4 h-4" />
                   {popup.ctaLabel || "Read Now"}
                 </Link>
                 <button
                   onClick={dismiss}
-                  className="h-11 px-5 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="h-11 px-5 rounded-full border border-ink/15 text-[11px] font-semibold uppercase tracking-[0.15em] text-ink/70 hover:border-primary hover:text-primary transition-colors"
                 >
                   {popup.dismissLabel || "Later"}
                 </button>
