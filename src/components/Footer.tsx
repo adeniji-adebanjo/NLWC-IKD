@@ -9,7 +9,7 @@ import {
   MessageCircle,
   Mail,
   Phone,
-  ChevronRight,
+  ArrowUpRight,
 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -85,98 +85,105 @@ export default function Footer() {
     }
   };
   const year = new Date().getFullYear();
-  const orange = "#FF7C18";
+
+  const socials = [
+    { href: SOCIAL_LINKS.youtube, label: "YouTube", icon: Youtube },
+    { href: SOCIAL_LINKS.facebook, label: "Facebook", icon: Facebook },
+    { href: SOCIAL_LINKS.instagram, label: "Instagram", icon: Instagram },
+    { href: SOCIAL_LINKS.twitter, label: "Twitter", icon: Twitter },
+    { href: SOCIAL_LINKS.whatsapp, label: "WhatsApp", icon: MessageCircle },
+  ];
+
+  const columns = [
+    { title: "Quick Links", links: QUICK_LINKS, hideOnMobile: true },
+    { title: "Resources", links: RESOURCES_LINKS, hideOnMobile: false },
+    { title: "Connect", links: CONNECT_LINKS, hideOnMobile: false },
+  ];
 
   return (
-    <footer className="w-full mt-12 bg-gray-800 text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
-        {/* Column 1 */}
-        <div className="sm:col-span-2 lg:col-span-1">
-          <div className="mb-4">
-            <Link href="/" className="inline-block">
-              <Image
-                src="/logo-200-x-80.png"
-                alt="NLWC logo"
-                width={200}
-                height={80}
-                style={{ width: "auto", height: "auto" }}
-              />
-            </Link>
-          </div>
-          <p className="text-sm text-gray-300 leading-relaxed">
+    <footer className="w-full bg-ink text-white">
+      {/* Hairline with the short orange "way" segment */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-6">
+        <div className="h-px bg-white/10">
+          <span aria-hidden className="block h-px w-24 bg-primary" />
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 pt-16 pb-14 sm:pt-20 grid lg:grid-cols-12 gap-x-12 gap-y-14">
+        {/* Identity */}
+        <div className="lg:col-span-4">
+          <Link href="/" className="inline-block">
+            <Image
+              src="/logo-200-x-80.png"
+              alt="NLWC logo"
+              width={200}
+              height={80}
+              style={{ width: "auto", height: "auto" }}
+            />
+          </Link>
+          <p className="mt-6 text-sm text-white/60 leading-relaxed max-w-sm">
             The New and Living Way Church (NLWC) is an amiable community of
             believers who are focused on inheriting the promise of Eternal Life
             in its fullness. Day after day we are learning to walk by the Spirit
             as we grow in the faith of the precious Son of God.
           </p>
+          <p className="mt-8 font-display italic text-xl text-white/85 max-w-sm leading-snug">
+            &ldquo;By a new and living way, which he hath consecrated for
+            us&hellip;&rdquo;
+          </p>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">
+            Hebrews 10:20
+          </p>
         </div>
 
-        {/* Middle Columns: Quick Links, Resources & Connect */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-8 sm:gap-8 sm:col-span-2 lg:col-span-2">
-          {/* Column 2: Quick Links (hidden on mobile) */}
-          <div className="hidden sm:block">
-            <h3 className="font-semibold mb-4 text-white text-lg">
-              Quick Links
-            </h3>
-            <ul className="space-y-3">
-              {QUICK_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="flex items-center gap-2 text-gray-300 hover:text-primary transition-colors text-sm"
-                  >
-                    <ChevronRight color={orange} size={16} className="shrink-0" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+        {/* Link columns */}
+        <nav
+          aria-label="Footer"
+          className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-10"
+        >
+          {columns.map((col) => (
+            <div
+              key={col.title}
+              className={col.hideOnMobile ? "hidden sm:block" : undefined}
+            >
+              <h3 className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/45">
+                <span aria-hidden className="h-px w-5 bg-primary" />
+                {col.title}
+              </h3>
+              <ul className="mt-6 space-y-3">
+                {col.links.map((link) => {
+                  const external = "external" in link && link.external === true;
+                  return (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        {...(external
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        className="group inline-flex items-center gap-1.5 text-sm text-white/75 hover:text-primary transition-colors"
+                      >
+                        <span className="transition-transform duration-300 group-hover:translate-x-1">
+                          {link.label}
+                        </span>
+                        {external && (
+                          <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
 
-          {/* Column 3: Resources */}
-          <div>
-            <h3 className="font-semibold mb-4 text-white text-lg">Resources</h3>
-            <ul className="space-y-3">
-              {RESOURCES_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="flex items-center gap-2 text-gray-300 hover:text-primary transition-colors text-sm"
-                  >
-                    <ChevronRight color={orange} size={16} className="shrink-0" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Connect */}
-          <div>
-            <h3 className="font-semibold mb-4 text-white text-lg">Connect</h3>
-            <ul className="space-y-3">
-              {CONNECT_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    {...(link.external
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                    className="flex items-center gap-2 text-gray-300 hover:text-primary transition-colors text-sm"
-                  >
-                    <ChevronRight color={orange} size={16} className="shrink-0" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Column 4: Subscribe & contact */}
-        <div>
-          <h3 className="font-semibold mb-4 text-white text-lg">Follow Us</h3>
-          <p className="text-sm mb-4 text-gray-300">
+        {/* Follow & contact */}
+        <div className="lg:col-span-3">
+          <h3 className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/45">
+            <span aria-hidden className="h-px w-5 bg-primary" />
+            Follow Us
+          </h3>
+          <p className="mt-6 text-sm text-white/60">
             Don&apos;t miss our future updates. Follow us today!
           </p>
 
@@ -200,64 +207,37 @@ export default function Footer() {
             </div>
           </form> */}
 
-          <div className="flex items-center gap-2 mb-6">
-            <a
-              href={SOCIAL_LINKS.youtube}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
-              aria-label="YouTube"
-            >
-              <Youtube size={18} />
-            </a>
-            <a
-              href={SOCIAL_LINKS.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
-              aria-label="Facebook"
-            >
-              <Facebook size={16} />
-            </a>
-            <a
-              href={SOCIAL_LINKS.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
-              aria-label="Instagram"
-            >
-              <Instagram size={18} />
-            </a>
-            <a
-              href={SOCIAL_LINKS.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
-              aria-label="Twitter"
-            >
-              <Twitter size={16} />
-            </a>
-            <a
-              href={SOCIAL_LINKS.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
-              aria-label="WhatsApp"
-            >
-              <MessageCircle size={18} />
-            </a>
+          <div className="mt-5 flex items-center gap-2">
+            {socials.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-white/75 hover:bg-primary hover:border-primary hover:text-white transition-colors"
+                aria-label={s.label}
+              >
+                <s.icon size={16} strokeWidth={1.75} />
+              </a>
+            ))}
           </div>
 
-          <ul className="space-y-3 text-sm text-gray-300">
-            <li className="flex items-center gap-2">
-              <Mail color={orange} size={18} />
+          <ul className="mt-8 space-y-3 text-sm text-white/75">
+            <li className="flex items-center gap-3">
+              <Mail
+                className="w-4 h-4 text-primary shrink-0"
+                strokeWidth={1.5}
+              />
               <ObfuscatedContact
                 type="email"
-                className="hover:text-primary transition-colors"
+                className="hover:text-primary transition-colors break-all"
               />
             </li>
-            <li className="flex items-center gap-2">
-              <Phone color={orange} size={18} />
+            <li className="flex items-center gap-3">
+              <Phone
+                className="w-4 h-4 text-primary shrink-0"
+                strokeWidth={1.5}
+              />
               <ObfuscatedContact
                 type="phone"
                 className="hover:text-primary transition-colors"
@@ -267,11 +247,11 @@ export default function Footer() {
         </div>
       </div>
 
-{/* All rights reserved section */}
-      <div className="border-t border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between text-center sm:text-left text-sm text-gray-400 gap-4">
-          <div>© {year} NLWC IKORODU. All rights Reserved.</div>
-          <div className="flex items-center gap-4">
+      {/* All rights reserved section */}
+      <div className="border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+          <div>© {year} NLWC Ikorodu. All rights Reserved.</div>
+          <div className="flex items-center gap-6">
             <Link
               href="/about"
               className="hover:text-primary transition-colors"
