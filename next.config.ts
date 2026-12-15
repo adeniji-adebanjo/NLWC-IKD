@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const WP_ORIGIN = "https://ikdadmin.nlwc.church";
 
+// React's development build uses eval() for debugging extras (rebuilding
+// call stacks across server and client). Production React never does, so
+// the deployed policy stays without it.
+const DEV_SCRIPT_EVAL =
+  process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+
 /**
  * The sermon-audio CDN (NEXT_PUBLIC_AUDIO_CDN_URL, see utils/audioUrl), added
  * to the CSP's connect-src so fetches of the audio (not just <audio>) work.
@@ -169,7 +175,9 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value:
               "default-src 'self'; " +
-              "script-src 'self' 'unsafe-inline' *.youtube.com *.google.com *.gstatic.com *.googleapis.com *.googletagmanager.com api.reftagger.com *.reftagger.com *.bibliacdn.com challenges.cloudflare.com; " +
+              "script-src 'self' 'unsafe-inline'" +
+              DEV_SCRIPT_EVAL +
+              " *.youtube.com *.google.com *.gstatic.com *.googleapis.com *.googletagmanager.com api.reftagger.com *.reftagger.com *.bibliacdn.com challenges.cloudflare.com; " +
               "style-src 'self' 'unsafe-inline' fonts.googleapis.com *.cloudinary.com www.gstatic.com api.reftagger.com *.reftagger.com; " +
               "img-src 'self' data: https: blob:; " +
               "font-src 'self' data: fonts.gstatic.com; " +
