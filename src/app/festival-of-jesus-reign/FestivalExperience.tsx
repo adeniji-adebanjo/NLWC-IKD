@@ -208,9 +208,9 @@ export default function FestivalExperience({
             transition={{ delay: 1.2, duration: 0.8 }}
             className={`${styles.label} flex items-center justify-center gap-3 text-(--lace-dim)`}
           >
-            <span aria-hidden className="h-px w-8 bg-(--crimson)" />
+            <span aria-hidden className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block" />
             {FESTIVAL.hosts[0]} &nbsp;×&nbsp; {FESTIVAL.hosts[1]} present
-            <span aria-hidden className="h-px w-8 bg-(--crimson)" />
+            <span aria-hidden className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block" />
           </motion.p>
 
           <motion.p
