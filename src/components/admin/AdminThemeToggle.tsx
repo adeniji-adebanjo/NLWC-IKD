@@ -88,14 +88,18 @@ export function AdminThemeToggle({
         onClick={() => setMode(next.mode)}
         title={`Theme: ${current.label} (switch to ${next.label})`}
         aria-label={`Theme: ${current.label}. Switch to ${next.label}`}
-        className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition-colors cursor-pointer"
+        className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 hover:border-primary hover:text-primary text-gray-500 transition-colors cursor-pointer"
       >
         <current.Icon className="w-4 h-4" />
       </button>
     );
   }
   return (
-    <div role="radiogroup" aria-label="Admin theme" className="flex items-center gap-1 p-1 rounded-xl bg-gray-100">
+    <div
+      role="radiogroup"
+      aria-label="Admin theme"
+      className="flex items-center gap-1 p-1 rounded-full border border-gray-200"
+    >
       {OPTIONS.map(({ mode: m, label, Icon }) => (
         <button
           key={m}
@@ -103,8 +107,10 @@ export function AdminThemeToggle({
           role="radio"
           aria-checked={mode === m}
           onClick={() => setMode(m)}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-            mode === m ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
+          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+            mode === m
+              ? "bg-primary text-white"
+              : "text-gray-500 hover:text-primary"
           }`}
         >
           <Icon className="w-3.5 h-3.5" />

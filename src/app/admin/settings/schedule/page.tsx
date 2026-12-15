@@ -148,7 +148,9 @@ function RecurringModal({
       return;
     }
     if (!endsNextDay && startHour >= endHour) {
-      toast.error("Start hour must be before end hour (or enable 'Ends next day')");
+      toast.error(
+        "Start hour must be before end hour (or enable 'Ends next day')",
+      );
       return;
     }
     onSave({
@@ -164,7 +166,8 @@ function RecurringModal({
       location: location.trim(),
       category,
       icon: icon.trim(),
-      recurrenceLabel: recurrenceLabel.trim() || `Every ${DAY_NAMES[dayOfWeek]}`,
+      recurrenceLabel:
+        recurrenceLabel.trim() || `Every ${DAY_NAMES[dayOfWeek]}`,
       active,
     });
   };
@@ -173,246 +176,256 @@ function RecurringModal({
 
   return (
     <ModalShell onClose={onClose}>
-        <div className="sticky top-0 bg-white border-b border-gray-100 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
-          <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
-            <RepeatIcon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            {mode === "create"
-              ? "Add Recurring Service"
-              : "Edit Recurring Service"}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
-          >
-            <X className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
+      <div className="sticky top-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
+        <span
+          aria-hidden
+          className="absolute left-6 top-0 h-0.5 w-20 bg-primary"
+        />
+        <h2 className="font-display text-xl sm:text-2xl leading-tight text-gray-900 flex items-center gap-2">
+          <RepeatIcon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+          {mode === "create"
+            ? "Add Recurring Service"
+            : "Edit Recurring Service"}
+        </h2>
+        <button
+          onClick={onClose}
+          className="p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
+        >
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+        {/* Label */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Service Name
+          </label>
+          <input
+            type="text"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="e.g. Sunday Worship Service"
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+            required
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
-          {/* Label */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Service Name
-            </label>
-            <input
-              type="text"
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder="e.g. Sunday Worship Service"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              required
-            />
-          </div>
+        {/* Day of Week */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Day of Week
+          </label>
+          <select
+            value={dayOfWeek}
+            onChange={(e) => setDayOfWeek(Number(e.target.value))}
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+          >
+            {DAY_NAMES.map((name, idx) => (
+              <option key={idx} value={idx}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          {/* Day of Week */}
+        {/* Start/End Hours */}
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Day of Week
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              Start Hour
             </label>
             <select
-              value={dayOfWeek}
-              onChange={(e) => setDayOfWeek(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+              value={startHour}
+              onChange={(e) => setStartHour(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             >
-              {DAY_NAMES.map((name, idx) => (
-                <option key={idx} value={idx}>
-                  {name}
+              {Array.from({ length: 24 }, (_, i) => (
+                <option key={i} value={i}>
+                  {formatHour(i)}
                 </option>
               ))}
             </select>
           </div>
-
-          {/* Start/End Hours */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Start Hour
-              </label>
-              <select
-                value={startHour}
-                onChange={(e) => setStartHour(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              >
-                {Array.from({ length: 24 }, (_, i) => (
-                  <option key={i} value={i}>
-                    {formatHour(i)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                End Hour
-              </label>
-              <select
-                value={endHour}
-                onChange={(e) => setEndHour(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              >
-                {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
-                  <option key={h} value={h}>
-                    {formatHour(h)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Ends Next Day toggle */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setEndsNextDay(!endsNextDay)}
-              className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition"
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              End Hour
+            </label>
+            <select
+              value={endHour}
+              onChange={(e) => setEndHour(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             >
-              {endsNextDay ? (
-                <ToggleRight className="w-5 h-5 text-primary" />
-              ) : (
-                <ToggleLeft className="w-5 h-5 text-gray-400" />
-              )}
-              Ends next day (overnight event)
-            </button>
+              {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
+                <option key={h} value={h}>
+                  {formatHour(h)}
+                </option>
+              ))}
+            </select>
           </div>
+        </div>
 
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description <span className="text-gray-400">(optional)</span>
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief description of the service"
-              rows={2}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none resize-none"
-            />
-          </div>
+        {/* Ends Next Day toggle */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setEndsNextDay(!endsNextDay)}
+            className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition"
+          >
+            {endsNextDay ? (
+              <ToggleRight className="w-5 h-5 text-primary" />
+            ) : (
+              <ToggleLeft className="w-5 h-5 text-gray-400" />
+            )}
+            Ends next day (overnight event)
+          </button>
+        </div>
 
-          {/* Location */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Location
-            </label>
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Church Auditorium, Ikorodu"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-            />
-          </div>
-
-          {/* Category + Icon */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Category
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Icon <span className="text-gray-400">(emoji)</span>
-              </label>
-              <input
-                type="text"
-                value={icon}
-                onChange={(e) => setIcon(e.target.value)}
-                placeholder="e.g. ⛪ 🙏 📖"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Recurrence Label */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Recurrence Label{" "}
-              <span className="text-gray-400">
-                (auto-filled if empty)
-              </span>
-            </label>
-            <input
-              type="text"
-              value={recurrenceLabel}
-              onChange={(e) => setRecurrenceLabel(e.target.value)}
-              placeholder={`e.g. Every ${DAY_NAMES[dayOfWeek]}`}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-            />
-          </div>
-
-          {/* Image URL */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              <span className="flex items-center gap-1">
-                <ImageIcon className="w-4 h-4" />
-                Image URL{" "}
-                <span className="text-gray-400">
-                  (Cloudinary public ID or URL)
-                </span>
-              </span>
-            </label>
-            <input
-              type="text"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="e.g. banners/sunday-service or full URL"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-            />
-          </div>
-
-          {/* Active Toggle */}
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="text-sm font-medium text-gray-700">
-              Active in Schedule
+        {/* Description */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Description{" "}
+            <span className="normal-case tracking-normal font-normal text-gray-400">
+              (optional)
             </span>
-            <button
-              type="button"
-              onClick={() => setActive(!active)}
-              className="focus:outline-none"
-            >
-              {active ? (
-                <ToggleRight className="w-8 h-8 text-green-500" />
-              ) : (
-                <ToggleLeft className="w-8 h-8 text-gray-400" />
-              )}
-            </button>
-          </div>
+          </label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Brief description of the service"
+            rows={2}
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none"
+          />
+        </div>
 
-          {/* Actions */}
-          <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition"
+        {/* Location */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Location
+          </label>
+          <input
+            type="text"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="e.g. Church Auditorium, Ikorodu"
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+          />
+        </div>
+
+        {/* Category + Icon */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              Category
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 disabled:opacity-50 transition"
-            >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4" />
-              )}
-              {mode === "create" ? "Create" : "Save"}
-            </button>
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
-        </form>
-      </ModalShell>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              Icon{" "}
+              <span className="normal-case tracking-normal font-normal text-gray-400">
+                (emoji)
+              </span>
+            </label>
+            <input
+              type="text"
+              value={icon}
+              onChange={(e) => setIcon(e.target.value)}
+              placeholder="e.g. ⛪ 🙏 📖"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Recurrence Label */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Recurrence Label{" "}
+            <span className="normal-case tracking-normal font-normal text-gray-400">
+              (auto-filled if empty)
+            </span>
+          </label>
+          <input
+            type="text"
+            value={recurrenceLabel}
+            onChange={(e) => setRecurrenceLabel(e.target.value)}
+            placeholder={`e.g. Every ${DAY_NAMES[dayOfWeek]}`}
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+          />
+        </div>
+
+        {/* Image URL */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            <span className="flex items-center gap-1">
+              <ImageIcon className="w-4 h-4" />
+              Image URL{" "}
+              <span className="normal-case tracking-normal font-normal text-gray-400">
+                (Cloudinary public ID or URL)
+              </span>
+            </span>
+          </label>
+          <input
+            type="text"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="e.g. banners/sunday-service or full URL"
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+          />
+        </div>
+
+        {/* Active Toggle */}
+        <div className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-sm">
+          <span className="text-sm font-medium text-gray-700">
+            Active in Schedule
+          </span>
+          <button
+            type="button"
+            onClick={() => setActive(!active)}
+            className="focus:outline-none"
+          >
+            {active ? (
+              <ToggleRight className="w-8 h-8 text-green-500" />
+            ) : (
+              <ToggleLeft className="w-8 h-8 text-gray-400" />
+            )}
+          </button>
+        </div>
+
+        {/* Actions */}
+        <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-10 px-5 rounded-full border border-gray-300 text-xs font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 h-10 px-5 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          >
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+            {mode === "create" ? "Create" : "Save"}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
   );
 }
 
@@ -487,7 +500,9 @@ function SpecialModal({
       return;
     }
     if (!endsNextDay && startHour >= endHour) {
-      toast.error("Start hour must be before end hour (or enable 'Ends next day')");
+      toast.error(
+        "Start hour must be before end hour (or enable 'Ends next day')",
+      );
       return;
     }
     onSave({
@@ -512,234 +527,250 @@ function SpecialModal({
 
   return (
     <ModalShell onClose={onClose}>
-        <div className="sticky top-0 bg-white border-b border-gray-100 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
-          <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
-            <CalendarPlus className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            {mode === "create" ? "Add Special Event" : "Edit Special Event"}
-          </h2>
+      <div className="sticky top-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
+        <span
+          aria-hidden
+          className="absolute left-6 top-0 h-0.5 w-20 bg-primary"
+        />
+        <h2 className="font-display text-xl sm:text-2xl leading-tight text-gray-900 flex items-center gap-2">
+          <CalendarPlus className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+          {mode === "create" ? "Add Special Event" : "Edit Special Event"}
+        </h2>
+        <button
+          onClick={onClose}
+          className="p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
+        >
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+        {/* Label */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Event Name
+          </label>
+          <input
+            type="text"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="e.g. Easter Conference"
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+            required
+          />
+        </div>
+
+        {/* Date */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Date
+          </label>
+          <CustomDatePicker value={date} onChange={setDate} />
+        </div>
+
+        {/* Start/End Hours */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              Start Hour
+            </label>
+            <select
+              value={startHour}
+              onChange={(e) => setStartHour(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+            >
+              {Array.from({ length: 24 }, (_, i) => (
+                <option key={i} value={i}>
+                  {formatHour(i)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              End Hour
+            </label>
+            <select
+              value={endHour}
+              onChange={(e) => setEndHour(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+            >
+              {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
+                <option key={h} value={h}>
+                  {formatHour(h)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Ends Next Day toggle */}
+        <div className="flex items-center gap-2">
           <button
-            onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
+            type="button"
+            onClick={() => setEndsNextDay(!endsNextDay)}
+            className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition"
           >
-            <X className="w-4 h-4 sm:w-5 sm:h-5" />
+            {endsNextDay ? (
+              <ToggleRight className="w-5 h-5 text-primary" />
+            ) : (
+              <ToggleLeft className="w-5 h-5 text-gray-400" />
+            )}
+            Ends next day (overnight event)
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
-          {/* Label */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Event Name
-            </label>
-            <input
-              type="text"
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder="e.g. Easter Conference"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              required
-            />
-          </div>
-
-          {/* Date */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Date
-            </label>
-            <CustomDatePicker value={date} onChange={setDate} />
-          </div>
-
-          {/* Start/End Hours */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Start Hour
-              </label>
-              <select
-                value={startHour}
-                onChange={(e) => setStartHour(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              >
-                {Array.from({ length: 24 }, (_, i) => (
-                  <option key={i} value={i}>
-                    {formatHour(i)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                End Hour
-              </label>
-              <select
-                value={endHour}
-                onChange={(e) => setEndHour(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              >
-                {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
-                  <option key={h} value={h}>
-                    {formatHour(h)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Ends Next Day toggle */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setEndsNextDay(!endsNextDay)}
-              className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition"
-            >
-              {endsNextDay ? (
-                <ToggleRight className="w-5 h-5 text-primary" />
-              ) : (
-                <ToggleLeft className="w-5 h-5 text-gray-400" />
-              )}
-              Ends next day (overnight event)
-            </button>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description <span className="text-gray-400">(optional)</span>
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief description of the event"
-              rows={2}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none resize-none"
-            />
-          </div>
-
-          {/* Location */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Location <span className="text-gray-400">(optional)</span>
-            </label>
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Church Auditorium, Ikorodu"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-            />
-          </div>
-
-          {/* Category + Icon */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Category <span className="text-gray-400">(optional)</span>
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Icon <span className="text-gray-400">(emoji)</span>
-              </label>
-              <input
-                type="text"
-                value={icon}
-                onChange={(e) => setIcon(e.target.value)}
-                placeholder="e.g. 📅 🕊️ ✨"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Recurrence Label */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Recurrence Label{" "}
-              <span className="text-gray-400">
-                (optional — defaults to &quot;Special Event&quot;)
-              </span>
-            </label>
-            <input
-              type="text"
-              value={recurrenceLabel}
-              onChange={(e) => setRecurrenceLabel(e.target.value)}
-              placeholder="e.g. Every 2nd Saturday, One-time event"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-            />
-          </div>
-
-          {/* Image URL */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              <span className="flex items-center gap-1">
-                <ImageIcon className="w-4 h-4" />
-                Image URL{" "}
-                <span className="text-gray-400">
-                  (Cloudinary public ID or URL)
-                </span>
-              </span>
-            </label>
-            <input
-              type="text"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="e.g. events/easter-2025 or full URL"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
-            />
-          </div>
-
-          {/* Active Toggle */}
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="text-sm font-medium text-gray-700">
-              Active in Schedule
+        {/* Description */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Description{" "}
+            <span className="normal-case tracking-normal font-normal text-gray-400">
+              (optional)
             </span>
-            <button
-              type="button"
-              onClick={() => setActive(!active)}
-              className="focus:outline-none"
-            >
-              {active ? (
-                <ToggleRight className="w-8 h-8 text-green-500" />
-              ) : (
-                <ToggleLeft className="w-8 h-8 text-gray-400" />
-              )}
-            </button>
-          </div>
+          </label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Brief description of the event"
+            rows={2}
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none"
+          />
+        </div>
 
-          {/* Actions */}
-          <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition"
+        {/* Location */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Location{" "}
+            <span className="normal-case tracking-normal font-normal text-gray-400">
+              (optional)
+            </span>
+          </label>
+          <input
+            type="text"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="e.g. Church Auditorium, Ikorodu"
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+          />
+        </div>
+
+        {/* Category + Icon */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              Category{" "}
+              <span className="normal-case tracking-normal font-normal text-gray-400">
+                (optional)
+              </span>
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 disabled:opacity-50 transition"
-            >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4" />
-              )}
-              {mode === "create" ? "Create" : "Save"}
-            </button>
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
-        </form>
-      </ModalShell>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              Icon{" "}
+              <span className="normal-case tracking-normal font-normal text-gray-400">
+                (emoji)
+              </span>
+            </label>
+            <input
+              type="text"
+              value={icon}
+              onChange={(e) => setIcon(e.target.value)}
+              placeholder="e.g. 📅 🕊️ ✨"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Recurrence Label */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            Recurrence Label{" "}
+            <span className="normal-case tracking-normal font-normal text-gray-400">
+              (optional — defaults to &quot;Special Event&quot;)
+            </span>
+          </label>
+          <input
+            type="text"
+            value={recurrenceLabel}
+            onChange={(e) => setRecurrenceLabel(e.target.value)}
+            placeholder="e.g. Every 2nd Saturday, One-time event"
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+          />
+        </div>
+
+        {/* Image URL */}
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+            <span className="flex items-center gap-1">
+              <ImageIcon className="w-4 h-4" />
+              Image URL{" "}
+              <span className="normal-case tracking-normal font-normal text-gray-400">
+                (Cloudinary public ID or URL)
+              </span>
+            </span>
+          </label>
+          <input
+            type="text"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="e.g. events/easter-2025 or full URL"
+            className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+          />
+        </div>
+
+        {/* Active Toggle */}
+        <div className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-sm">
+          <span className="text-sm font-medium text-gray-700">
+            Active in Schedule
+          </span>
+          <button
+            type="button"
+            onClick={() => setActive(!active)}
+            className="focus:outline-none"
+          >
+            {active ? (
+              <ToggleRight className="w-8 h-8 text-green-500" />
+            ) : (
+              <ToggleLeft className="w-8 h-8 text-gray-400" />
+            )}
+          </button>
+        </div>
+
+        {/* Actions */}
+        <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-10 px-5 rounded-full border border-gray-300 text-xs font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 h-10 px-5 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          >
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+            {mode === "create" ? "Create" : "Save"}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
   );
 }
 
@@ -928,11 +959,16 @@ export default function ScheduleAdminPage() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || (editing ? "Update failed" : "Create failed"));
+        throw new Error(
+          err.error || (editing ? "Update failed" : "Create failed"),
+        );
       }
-      toast.success(editing ? "Annual meeting updated" : "Annual meeting added", {
-        description: `"${rest.name}" ${editing ? "has been updated" : "now shows on the home page"}.`,
-      });
+      toast.success(
+        editing ? "Annual meeting updated" : "Annual meeting added",
+        {
+          description: `"${rest.name}" ${editing ? "has been updated" : "now shows on the home page"}.`,
+        },
+      );
       setAnnualModalMode(null);
       setEditingAnnual(null);
       await fetchSchedules();
@@ -1004,7 +1040,9 @@ export default function ScheduleAdminPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <Loader2 className="w-8 h-8 text-primary animate-spin" />
-        <p className="text-muted-foreground text-sm">Loading schedules...</p>
+        <p className="font-display italic text-lg text-gray-500">
+          Loading schedules...
+        </p>
       </div>
     );
   }
@@ -1017,15 +1055,15 @@ export default function ScheduleAdminPage() {
     <div className="min-h-screen p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto overflow-x-hidden">
       {/* Page header */}
       <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg shadow-primary/20">
-            <Calendar className="w-5 h-5 text-white" />
+        <div className="flex items-center gap-4 mb-2">
+          <div className="w-11 h-11 rounded-full border border-gray-200 bg-white flex items-center justify-center shrink-0">
+            <Calendar className="w-5 h-5 text-primary" strokeWidth={1.5} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-              Live Schedule
+            <h1 className="font-display text-3xl sm:text-4xl leading-tight text-gray-900">
+              Live <em className="italic text-primary">Schedule</em>
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">
               Manage recurring services, special events &amp; annual meetings
             </p>
           </div>
@@ -1056,20 +1094,20 @@ export default function ScheduleAdminPage() {
           label="Special Events"
           value={activeSpecialCount}
           icon={CalendarPlus}
-          color="bg-amber-100 text-amber-600"
+          color="bg-gray-100 text-gray-700"
         />
       </div>
 
       {/* Tabs */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
         <div className="overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory -mx-3 px-3 sm:mx-0 sm:px-0">
-          <div className="flex items-center gap-1 sm:gap-1.5 p-1 bg-gray-100/80 rounded-2xl w-max">
+          <div className="flex items-center gap-5 sm:gap-7 border-b border-gray-200 w-max">
             <button
               onClick={() => setActiveTab("recurring")}
-              className={`flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap snap-start ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-0.5 py-2.5 -mb-px border-b-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer whitespace-nowrap snap-start ${
                 activeTab === "recurring"
-                  ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
-                  : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
+                  ? "border-primary text-gray-900"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
               }`}
             >
               <RepeatIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1086,10 +1124,10 @@ export default function ScheduleAdminPage() {
             </button>
             <button
               onClick={() => setActiveTab("special")}
-              className={`flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap snap-start ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-0.5 py-2.5 -mb-px border-b-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer whitespace-nowrap snap-start ${
                 activeTab === "special"
-                  ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
-                  : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
+                  ? "border-primary text-gray-900"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
               }`}
             >
               <CalendarPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1106,10 +1144,10 @@ export default function ScheduleAdminPage() {
             </button>
             <button
               onClick={() => setActiveTab("annual")}
-              className={`flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap snap-start ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-0.5 py-2.5 -mb-px border-b-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer whitespace-nowrap snap-start ${
                 activeTab === "annual"
-                  ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
-                  : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
+                  ? "border-primary text-gray-900"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1137,7 +1175,7 @@ export default function ScheduleAdminPage() {
                 setEditingRecurring(null);
                 setRecurringModalMode("create");
               }}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-primary rounded-xl hover:bg-primary/90 transition cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 h-10 px-4 sm:px-5 rounded-full bg-primary text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               Add Recurring Service
@@ -1146,13 +1184,13 @@ export default function ScheduleAdminPage() {
 
           {recurring.length === 0 ? (
             <div className="text-center py-20">
-              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center mx-auto mb-4">
                 <RepeatIcon className="w-8 h-8 text-gray-300" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-1">
+              <h3 className="font-display text-2xl text-gray-900 mb-1">
                 No recurring services yet
               </h3>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-gray-500 text-sm">
                 Add your first weekly service above
               </p>
             </div>
@@ -1166,29 +1204,31 @@ export default function ScheduleAdminPage() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className={`rounded-2xl border overflow-hidden transition-all ${
+                    className={`relative rounded-sm border overflow-hidden transition-colors ${
                       svc.active
-                        ? "bg-white border-gray-100 shadow-sm hover:shadow-md"
+                        ? "bg-white border-gray-200 hover:border-primary/40"
                         : "bg-gray-50 border-gray-200 opacity-60"
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 p-3 sm:p-5">
                       <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 text-lg">
-                          {svc.icon || <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />}
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-gray-200 bg-white flex items-center justify-center shrink-0 text-lg">
+                          {svc.icon || (
+                            <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-gray-900 text-sm">
+                            <h3 className="font-display text-lg sm:text-xl leading-tight text-gray-900">
                               {svc.label}
                             </h3>
                             {svc.category && (
-                              <span className="text-[9px] sm:text-[10px] font-medium px-2 py-0.5 bg-primary/10 text-primary rounded-full">
+                              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full border border-primary/40 text-primary">
                                 {svc.category}
                               </span>
                             )}
                             {!svc.active && (
-                              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-gray-200 text-gray-600 rounded-full border border-gray-300">
+                              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full border border-gray-300">
                                 Inactive
                               </span>
                             )}
@@ -1198,13 +1238,15 @@ export default function ScheduleAdminPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] sm:text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <p className="text-[11px] sm:text-sm text-gray-600 tabular-nums lining-nums flex items-center gap-1 mt-1">
                             <Calendar className="w-3 h-3 shrink-0" />
                             {DAY_NAMES[svc.dayOfWeek]} &middot;{" "}
                             {formatHour(svc.startHour)} &ndash;{" "}
                             {formatHour(svc.endHour)}
                             {svc.endsNextDay && (
-                              <span className="text-[9px] font-medium text-amber-600 ml-1">(+1 day)</span>
+                              <span className="text-[9px] font-semibold uppercase tracking-[0.15em] text-primary ml-1">
+                                (+1 day)
+                              </span>
                             )}
                           </p>
                           {svc.location && (
@@ -1226,7 +1268,7 @@ export default function ScheduleAdminPage() {
                           onClick={() =>
                             handleToggleActive("recurring", svc.id!, svc.active)
                           }
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
                           title={svc.active ? "Deactivate" : "Activate"}
                         >
                           {svc.active ? (
@@ -1240,14 +1282,14 @@ export default function ScheduleAdminPage() {
                             setEditingRecurring(svc);
                             setRecurringModalMode("edit");
                           }}
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
                           title="Edit"
                         >
                           <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" />
                         </button>
                         <button
                           onClick={() => handleDelete("recurring", svc.id!)}
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-red-50 transition cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
@@ -1266,17 +1308,16 @@ export default function ScheduleAdminPage() {
       {activeTab === "special" && (
         <div className="space-y-4">
           {/* Monthly auto-add switch (drives /api/cron/special-services) */}
-          <div className="flex items-center justify-between gap-4 p-4 bg-white rounded-xl border border-gray-100">
+          <div className="relative flex items-center justify-between gap-4 p-4 sm:p-5 bg-white rounded-sm border border-gray-200 border-l-2 border-l-primary">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-gray-900">
+              <p className="font-display text-lg text-gray-900">
                 Auto-add monthly special services
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                On the 15th of each month, adds next month&apos;s Sithrah,
-                its Thursday &amp; Friday prep prayers, and the Season of the
-                Spirit Sundays (Feb – early Mar). Added events can be edited or
-                deleted here like any other. Turn off to add every event by
-                hand.
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                On the 15th of each month, adds next month&apos;s Sithrah, its
+                Thursday &amp; Friday prep prayers, and the Season of the Spirit
+                Sundays (Feb – early Mar). Added events can be edited or deleted
+                here like any other. Turn off to add every event by hand.
               </p>
             </div>
             <button
@@ -1302,7 +1343,7 @@ export default function ScheduleAdminPage() {
                 setEditingSpecial(null);
                 setSpecialModalMode("create");
               }}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-primary rounded-xl hover:bg-primary/90 transition cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 h-10 px-4 sm:px-5 rounded-full bg-primary text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               Add Special Event
@@ -1311,13 +1352,13 @@ export default function ScheduleAdminPage() {
 
           {special.length === 0 ? (
             <div className="text-center py-20">
-              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center mx-auto mb-4">
                 <CalendarPlus className="w-8 h-8 text-gray-300" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-1">
+              <h3 className="font-display text-2xl text-gray-900 mb-1">
                 No special events yet
               </h3>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-gray-500 text-sm">
                 Add conferences, retreats, or one-off services
               </p>
             </div>
@@ -1331,29 +1372,31 @@ export default function ScheduleAdminPage() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className={`rounded-2xl border overflow-hidden transition-all ${
+                    className={`relative rounded-sm border overflow-hidden transition-colors ${
                       evt.active
-                        ? "bg-white border-gray-100 shadow-sm hover:shadow-md"
+                        ? "bg-white border-gray-200 hover:border-primary/40"
                         : "bg-gray-50 border-gray-200 opacity-60"
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 p-3 sm:p-5">
                       <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0 text-lg">
-                          {evt.icon || <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />}
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-gray-200 bg-white flex items-center justify-center shrink-0 text-lg">
+                          {evt.icon || (
+                            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-gray-900 text-sm">
+                            <h3 className="font-display text-lg sm:text-xl leading-tight text-gray-900">
                               {evt.label}
                             </h3>
                             {evt.category && (
-                              <span className="text-[9px] sm:text-[10px] font-medium px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">
+                              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full border border-primary/40 text-primary">
                                 {evt.category}
                               </span>
                             )}
                             {!evt.active && (
-                              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-gray-200 text-gray-600 rounded-full border border-gray-300">
+                              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full border border-gray-300">
                                 Inactive
                               </span>
                             )}
@@ -1363,12 +1406,14 @@ export default function ScheduleAdminPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] sm:text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <p className="text-[11px] sm:text-sm text-gray-600 tabular-nums lining-nums flex items-center gap-1 mt-1">
                             <Calendar className="w-3 h-3 shrink-0" />
                             {evt.date} &middot; {formatHour(evt.startHour)}{" "}
                             &ndash; {formatHour(evt.endHour)}
                             {evt.endsNextDay && (
-                              <span className="text-[9px] font-medium text-amber-600 ml-1">(+1 day)</span>
+                              <span className="text-[9px] font-semibold uppercase tracking-[0.15em] text-primary ml-1">
+                                (+1 day)
+                              </span>
                             )}
                           </p>
                           {evt.location && (
@@ -1390,7 +1435,7 @@ export default function ScheduleAdminPage() {
                           onClick={() =>
                             handleToggleActive("special", evt.id!, evt.active)
                           }
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
                           title={evt.active ? "Deactivate" : "Activate"}
                         >
                           {evt.active ? (
@@ -1404,14 +1449,14 @@ export default function ScheduleAdminPage() {
                             setEditingSpecial(evt);
                             setSpecialModalMode("edit");
                           }}
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
                           title="Edit"
                         >
                           <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" />
                         </button>
                         <button
                           onClick={() => handleDelete("special", evt.id!)}
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-red-50 transition cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
@@ -1429,15 +1474,15 @@ export default function ScheduleAdminPage() {
       {/* Annual Meetings Tab */}
       {activeTab === "annual" && (
         <div className="space-y-4">
-          <div className="p-4 bg-white rounded-xl border border-gray-100">
-            <p className="text-sm font-semibold text-gray-900">
+          <div className="p-4 sm:p-5 bg-white rounded-sm border border-gray-200 border-l-2 border-l-primary">
+            <p className="font-display text-lg text-gray-900">
               Shown on the home page
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Annual meetings appear after the weekly services in the
-              home page&apos;s &quot;Our Gatherings&quot; section, with their
-              image. They don&apos;t affect the live stream or countdowns;
-              add each day as a Special Event for that.
+            <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+              Annual meetings appear after the weekly services in the home
+              page&apos;s &quot;Our Gatherings&quot; section, with their image.
+              They don&apos;t affect the live stream or countdowns; add each day
+              as a Special Event for that.
             </p>
           </div>
 
@@ -1447,7 +1492,7 @@ export default function ScheduleAdminPage() {
                 setEditingAnnual(null);
                 setAnnualModalMode("create");
               }}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-primary rounded-xl hover:bg-primary/90 transition cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 h-10 px-4 sm:px-5 rounded-full bg-primary text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               Add Annual Meeting
@@ -1456,13 +1501,13 @@ export default function ScheduleAdminPage() {
 
           {annual.length === 0 ? (
             <div className="text-center py-20">
-              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center mx-auto mb-4">
                 <Sparkles className="w-8 h-8 text-gray-300" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-1">
+              <h3 className="font-display text-2xl text-gray-900 mb-1">
                 No annual meetings
               </h3>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-gray-500 text-sm">
                 Add a festival, convention or season held once a year
               </p>
             </div>
@@ -1476,15 +1521,15 @@ export default function ScheduleAdminPage() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className={`rounded-2xl border overflow-hidden transition-all ${
+                    className={`relative rounded-sm border overflow-hidden transition-colors ${
                       m.active
-                        ? "bg-white border-gray-100 shadow-sm hover:shadow-md"
+                        ? "bg-white border-gray-200 hover:border-primary/40"
                         : "bg-gray-50 border-gray-200 opacity-60"
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 p-3 sm:p-5">
                       <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-amber-50 flex items-center justify-center shrink-0 overflow-hidden">
+                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-sm border border-gray-200 bg-gray-50 flex items-center justify-center shrink-0 overflow-hidden">
                           {m.imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of an arbitrary link
                             <img
@@ -1493,26 +1538,29 @@ export default function ScheduleAdminPage() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <Sparkles className="w-5 h-5 text-amber-600" />
+                            <Sparkles
+                              className="w-5 h-5 text-primary"
+                              strokeWidth={1.5}
+                            />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-gray-900 text-sm">
+                            <h3 className="font-display text-lg sm:text-xl leading-tight text-gray-900">
                               {m.name}
                             </h3>
                             {!m.active && (
-                              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-gray-200 text-gray-600 rounded-full border border-gray-300">
+                              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full border border-gray-300">
                                 Hidden
                               </span>
                             )}
                             {!m.imageUrl && (
-                              <span className="text-[9px] sm:text-[10px] font-medium px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">
+                              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full border border-primary/40 text-primary">
                                 No image
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] sm:text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <p className="text-[11px] sm:text-sm text-gray-600 tabular-nums lining-nums flex items-center gap-1 mt-1">
                             <Calendar className="w-3 h-3 shrink-0" />
                             {m.period}
                           </p>
@@ -1529,7 +1577,7 @@ export default function ScheduleAdminPage() {
                           onClick={() =>
                             handleToggleActive("annual", m.id!, m.active)
                           }
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
                           title={m.active ? "Hide" : "Show"}
                         >
                           {m.active ? (
@@ -1543,14 +1591,14 @@ export default function ScheduleAdminPage() {
                             setEditingAnnual(m);
                             setAnnualModalMode("edit");
                           }}
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
                           title="Edit"
                         >
                           <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" />
                         </button>
                         <button
                           onClick={() => handleDelete("annual", m.id!)}
-                          className="p-1.5 sm:p-2 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                          className="p-1.5 sm:p-2 rounded-full hover:bg-red-50 transition cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />

@@ -58,14 +58,34 @@ const ACTION_META: Record<
   string,
   { icon: React.ElementType; chip: string; label: string }
 > = {
-  create: { icon: Plus, chip: "bg-emerald-50 text-emerald-600", label: "Created" },
+  create: {
+    icon: Plus,
+    chip: "bg-emerald-50 text-emerald-600",
+    label: "Created",
+  },
   update: { icon: Pencil, chip: "bg-blue-50 text-blue-600", label: "Updated" },
   delete: { icon: Trash2, chip: "bg-red-50 text-red-600", label: "Deleted" },
-  publish: { icon: Send, chip: "bg-primary/10 text-primary", label: "Published" },
-  upload: { icon: Upload, chip: "bg-purple-50 text-purple-600", label: "Uploaded" },
-  reset: { icon: RefreshCw, chip: "bg-amber-50 text-amber-600", label: "Reset" },
+  publish: {
+    icon: Send,
+    chip: "bg-primary/10 text-primary",
+    label: "Published",
+  },
+  upload: {
+    icon: Upload,
+    chip: "bg-purple-50 text-purple-600",
+    label: "Uploaded",
+  },
+  reset: {
+    icon: RefreshCw,
+    chip: "bg-amber-50 text-amber-600",
+    label: "Reset",
+  },
   login: { icon: LogIn, chip: "bg-gray-100 text-gray-600", label: "Signed in" },
-  logout: { icon: LogOut, chip: "bg-gray-100 text-gray-600", label: "Signed out" },
+  logout: {
+    icon: LogOut,
+    chip: "bg-gray-100 text-gray-600",
+    label: "Signed out",
+  },
 };
 
 function actionMeta(action: string) {
@@ -171,7 +191,9 @@ export default function AuditLogPage() {
           setActors(data.actors);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load audit log");
+        setError(
+          err instanceof Error ? err.message : "Failed to load audit log",
+        );
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -204,15 +226,15 @@ export default function AuditLogPage() {
       {/* ── Header ── */}
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div className="min-w-0">
-          <div className="flex items-center gap-2.5 mb-1">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-              <ScrollText className="w-5 h-5 text-primary" />
+          <div className="flex items-center gap-4 mb-1">
+            <div className="w-11 h-11 rounded-full border border-gray-200 bg-white flex items-center justify-center shrink-0">
+              <ScrollText className="w-5 h-5 text-primary" strokeWidth={1.5} />
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-              Audit Log
+            <h1 className="font-display text-3xl sm:text-4xl leading-tight text-gray-900">
+              Audit <em className="italic text-primary">Log</em>
             </h1>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-gray-500">
             Every change made through the admin interface, and who made it.
           </p>
         </div>
@@ -220,7 +242,7 @@ export default function AuditLogPage() {
         <button
           onClick={() => void load()}
           disabled={loading}
-          className="h-10 px-4 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
+          className="h-10 px-4 sm:px-5 rounded-full border border-gray-300 bg-white text-xs font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           <span className="hidden sm:inline">Refresh</span>
@@ -228,20 +250,17 @@ export default function AuditLogPage() {
       </div>
 
       {/* ── Summary tiles ── */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-5">
+      <div className="grid grid-cols-3 mb-5 rounded-sm border border-gray-200 bg-white divide-x divide-gray-200">
         {[
           { label: "Entries shown", value: summary.shown },
           { label: "Admins", value: summary.actors },
           { label: "Failures", value: summary.failures },
         ].map((tile) => (
-          <div
-            key={tile.label}
-            className="rounded-2xl border border-gray-100 bg-white p-3 sm:p-4"
-          >
-            <p className="text-xl sm:text-2xl font-bold text-gray-900">
+          <div key={tile.label} className="p-3 sm:p-5">
+            <p className="font-display text-3xl sm:text-4xl leading-none text-gray-900 tabular-nums lining-nums">
               {tile.value}
             </p>
-            <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
+            <p className="mt-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
               {tile.label}
             </p>
           </div>
@@ -252,10 +271,10 @@ export default function AuditLogPage() {
       <div className="mb-5">
         <button
           onClick={() => setShowFilters((s) => !s)}
-          className={`h-11 px-4 rounded-xl border font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer ${
+          className={`h-10 px-5 rounded-full border text-xs font-semibold uppercase tracking-[0.15em] transition-colors flex items-center gap-2 cursor-pointer ${
             showFilters || activeFilterCount
               ? "bg-primary text-white border-primary"
-              : "bg-white text-gray-600 border-gray-200 hover:border-primary hover:text-primary"
+              : "bg-white text-gray-700 border-gray-300 hover:border-primary hover:text-primary"
           }`}
         >
           <Filter className="w-4 h-4" />
@@ -273,7 +292,7 @@ export default function AuditLogPage() {
             animate={{ opacity: 1, height: "auto" }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 mt-3 bg-gray-50/80 rounded-2xl border border-gray-100">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 sm:p-5 mt-3 bg-gray-50 rounded-sm border border-gray-200">
               <SelectFilter
                 label="Admin"
                 value={actor}
@@ -302,7 +321,7 @@ export default function AuditLogPage() {
                 <div className="sm:col-span-3 flex justify-end">
                   <button
                     onClick={clearFilters}
-                    className="text-sm text-primary font-semibold hover:underline flex items-center gap-1.5 cursor-pointer"
+                    className="text-xs uppercase tracking-[0.15em] text-primary font-semibold hover:underline flex items-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Clear filters
@@ -318,31 +337,33 @@ export default function AuditLogPage() {
       {loading && (
         <div className="flex flex-col items-center justify-center py-20">
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          <p className="text-muted-foreground mt-4">Loading audit log…</p>
+          <p className="font-display italic text-lg text-gray-500 mt-4">
+            Loading audit log…
+          </p>
         </div>
       )}
 
       {error && !loading && (
         <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-          <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center mb-4">
+          <div className="w-14 h-14 rounded-full border border-red-200 bg-red-50 flex items-center justify-center mb-4">
             <AlertTriangle className="w-7 h-7 text-red-500" />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-1">
+          <h3 className="font-display text-2xl text-gray-900 mb-1">
             Couldn&apos;t load the audit log
           </h3>
-          <p className="text-sm text-muted-foreground max-w-sm">{error}</p>
+          <p className="text-sm text-gray-500 max-w-sm">{error}</p>
         </div>
       )}
 
       {!loading && !error && entries.length === 0 && (
         <div className="py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
-            <ScrollText className="w-8 h-8 text-gray-300" />
+          <div className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center mx-auto mb-4">
+            <ScrollText className="w-7 h-7 text-gray-300" strokeWidth={1.5} />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-1">
+          <h3 className="font-display text-2xl text-gray-900 mb-1">
             No activity recorded
           </h3>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-gray-500">
             {activeFilterCount
               ? "No entries match these filters."
               : "Admin actions will appear here as they happen."}
@@ -360,11 +381,11 @@ export default function AuditLogPage() {
           </div>
 
           {/* ── Desktop: table ── */}
-          <div className="hidden lg:block rounded-2xl border border-gray-100 bg-white overflow-hidden">
+          <div className="relative hidden lg:block rounded-sm border border-gray-200 bg-white overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50/80 border-b border-gray-100">
-                  <tr className="text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr className="text-left text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
                     <th className="px-5 py-3">When</th>
                     <th className="px-5 py-3">Admin</th>
                     <th className="px-5 py-3">Action</th>
@@ -373,7 +394,7 @@ export default function AuditLogPage() {
                     <th className="px-5 py-3">Origin</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-gray-100">
                   {entries.map((entry) => {
                     const meta = actionMeta(entry.action);
                     const Icon = meta.icon;
@@ -390,7 +411,10 @@ export default function AuditLogPage() {
                         </td>
                         <td className="px-5 py-3.5 align-top max-w-[220px]">
                           <p className="text-gray-900 font-medium truncate">
-                            {resolveAdminIdentity({ email: entry.actorEmail }).name}
+                            {
+                              resolveAdminIdentity({ email: entry.actorEmail })
+                                .name
+                            }
                           </p>
                           <p className="text-[11px] text-gray-400 truncate">
                             {entry.actorEmail ?? "unknown"}
@@ -440,7 +464,7 @@ export default function AuditLogPage() {
               <button
                 onClick={() => void load(nextBefore)}
                 disabled={loadingMore}
-                className="h-11 px-6 rounded-xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-60 flex items-center gap-2 cursor-pointer"
+                className="h-11 px-6 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center gap-2 cursor-pointer"
               >
                 {loadingMore ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -474,14 +498,14 @@ function SelectFilter({
 }) {
   return (
     <div>
-      <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+      <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
         {label}
       </label>
       <div className="relative">
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full h-11 pl-3 pr-8 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 appearance-none cursor-pointer hover:border-primary focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
+          className="w-full h-11 pl-3 pr-8 rounded-sm border border-gray-200 bg-white text-sm text-gray-700 appearance-none cursor-pointer hover:border-primary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
         >
           <option value="">All</option>
           {options.map((o) => (
@@ -502,7 +526,7 @@ function EntryCard({ entry }: { entry: AuditEntry }) {
   const detail = detailText(entry.detail);
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4">
+    <div className="rounded-sm border border-gray-200 bg-white p-4">
       <div className="flex items-start justify-between gap-3 mb-2.5">
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${meta.chip}`}
@@ -515,24 +539,24 @@ function EntryCard({ entry }: { entry: AuditEntry }) {
         </span>
       </div>
 
-      <p className="font-bold text-sm text-gray-900 wrap-break-word mb-1">
+      <p className="font-display text-lg leading-snug text-gray-900 wrap-break-word mb-1">
         {entry.target ?? prettyResource(entry.resource)}
       </p>
-      <p className="text-[11px] text-muted-foreground mb-3">
+      <p className="text-[11px] text-gray-500 mb-3">
         {prettyResource(entry.resource)}
         {detail ? ` · ${detail}` : ""}
       </p>
 
-      <div className="space-y-1.5 pt-3 border-t border-gray-50 text-[11px] text-gray-500">
+      <div className="space-y-1.5 pt-3 border-t border-gray-100 text-[11px] text-gray-500">
         <p className="flex items-center gap-1.5 min-w-0">
-          <User className="w-3.5 h-3.5 shrink-0 text-primary/60" />
+          <User className="w-3.5 h-3.5 shrink-0 text-primary" />
           <span className="truncate">
             {resolveAdminIdentity({ email: entry.actorEmail }).name}
             {entry.actorEmail ? ` · ${entry.actorEmail}` : ""}
           </span>
         </p>
         <p className="flex items-center gap-1.5">
-          <Globe className="w-3.5 h-3.5 shrink-0 text-primary/60" />
+          <Globe className="w-3.5 h-3.5 shrink-0 text-primary" />
           {entry.ip ?? "—"}
         </p>
         <p className="flex items-center gap-1.5">

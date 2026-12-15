@@ -74,9 +74,7 @@ export default function ManualThemeBoard({
     for (const t of extraThemes) if (!map.has(t)) map.set(t, []);
     // Preserve insertion order but push the catch-all "Ungrouped" column last.
     return Array.from(map.entries())
-      .sort((a, b) =>
-        a[0] === UNGROUPED ? 1 : b[0] === UNGROUPED ? -1 : 0,
-      )
+      .sort((a, b) => (a[0] === UNGROUPED ? 1 : b[0] === UNGROUPED ? -1 : 0))
       .map(([theme, list]) => ({ theme, items: list }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, overrides, extraThemes]);
@@ -176,7 +174,8 @@ export default function ManualThemeBoard({
       });
     } catch (e) {
       toast.error("Rename partially failed", {
-        description: e instanceof Error ? e.message : "Some lessons may not have saved.",
+        description:
+          e instanceof Error ? e.message : "Some lessons may not have saved.",
       });
     }
   }
@@ -192,19 +191,19 @@ export default function ManualThemeBoard({
             onChange={(e) => setNewTheme(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addTheme()}
             placeholder="Add a new theme…"
-            className="w-full h-10 pl-9 pr-3 rounded-lg border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            className="w-full h-10 pl-9 pr-3 rounded-sm border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
         </div>
         <button
           onClick={addTheme}
           disabled={!newTheme.trim()}
-          className="h-10 px-4 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="h-10 px-5 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           Add theme
         </button>
       </div>
 
-      <p className="text-xs text-gray-400">
+      <p className="font-display text-sm italic text-gray-500">
         Drag a lesson onto a theme to re-group it. Changes save automatically.
       </p>
 
@@ -235,18 +234,21 @@ export default function ManualThemeBoard({
                 const id = Number(e.dataTransfer.getData("text/plain"));
                 if (id) assign(id, group.theme);
               }}
-              className={`mb-4 break-inside-avoid rounded-2xl border transition-colors ${
+              className={`relative mb-4 break-inside-avoid rounded-sm border transition-colors ${
                 isOver
-                  ? "border-amber-400 bg-amber-50/60 ring-2 ring-amber-300/50"
+                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                   : group.theme === UNGROUPED
-                    ? "border-dashed border-gray-300 bg-gray-50/50"
+                    ? "border-dashed border-gray-300 bg-gray-50"
                     : "border-gray-200 bg-white"
               }`}
             >
               {/* Column header */}
               <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100">
-                <div className="w-8 h-8 shrink-0 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                  <BookMarked className="w-4 h-4 text-amber-600" />
+                <div className="w-8 h-8 shrink-0 rounded-full border border-gray-200 flex items-center justify-center">
+                  <BookMarked
+                    className="w-4 h-4 text-primary"
+                    strokeWidth={1.5}
+                  />
                 </div>
                 {isRenaming ? (
                   <div className="flex-1 flex items-center gap-1">
@@ -259,18 +261,18 @@ export default function ManualThemeBoard({
                           renameTheme(group.theme, renameValue);
                         if (e.key === "Escape") setRenaming(null);
                       }}
-                      className="flex-1 min-w-0 h-8 px-2 rounded-lg border border-amber-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-300/40"
+                      className="flex-1 min-w-0 h-8 px-2 rounded-sm border border-primary/40 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                     <button
                       onClick={() => renameTheme(group.theme, renameValue)}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg text-emerald-600 hover:bg-emerald-50"
+                      className="w-7 h-7 flex items-center justify-center rounded-full text-primary hover:bg-primary/10"
                       title="Save"
                     >
                       <Check className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setRenaming(null)}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100"
+                      className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100"
                       title="Cancel"
                     >
                       <X className="w-4 h-4" />
@@ -280,12 +282,12 @@ export default function ManualThemeBoard({
                   <>
                     <div className="flex-1 min-w-0">
                       <h3
-                        className="text-sm font-bold text-gray-900 truncate"
+                        className="font-display text-lg leading-tight text-gray-900 truncate"
                         title={group.theme}
                       >
                         {group.theme}
                       </h3>
-                      <p className="text-[11px] text-amber-600 font-semibold">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500 tabular-nums">
                         {group.items.length}{" "}
                         {group.items.length === 1 ? "lesson" : "lessons"}
                       </p>
@@ -296,7 +298,7 @@ export default function ManualThemeBoard({
                           setRenaming(group.theme);
                           setRenameValue(group.theme);
                         }}
-                        className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-amber-50 hover:text-amber-600 transition-colors"
+                        className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:bg-primary/10 hover:text-primary transition-colors"
                         title="Rename theme"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -309,7 +311,7 @@ export default function ManualThemeBoard({
               {/* Lessons */}
               <div className="p-3 space-y-2 min-h-[72px]">
                 {group.items.length === 0 && (
-                  <div className="flex items-center justify-center py-6 text-xs text-gray-400">
+                  <div className="flex items-center justify-center py-6 font-display text-sm italic text-gray-400">
                     Drop lessons here
                   </div>
                 )}
@@ -325,22 +327,20 @@ export default function ManualThemeBoard({
                         setDraggingId(it.id);
                       }}
                       onDragEnd={() => setDraggingId(null)}
-                      className={`group flex items-center gap-2 rounded-xl border px-3 py-2.5 bg-white transition-all ${
+                      className={`group flex items-center gap-2 rounded-sm border px-3 py-2.5 bg-white transition-all ${
                         draggingId === it.id
                           ? "opacity-40"
-                          : "border-gray-150 hover:border-amber-300 hover:shadow-sm"
+                          : "border-gray-200 hover:border-primary/50"
                       } ${saving ? "cursor-wait" : "cursor-grab active:cursor-grabbing"}`}
                     >
                       <GripVertical className="w-4 h-4 text-gray-300 shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p
-                          className="text-sm font-medium text-gray-900 truncate"
-                        >
+                        <p className="text-sm font-medium text-gray-900 truncate">
                           {it.title}
                         </p>
                         <div className="flex items-center gap-2 mt-0.5">
                           {it.lesson && (
-                            <span className="text-[10px] font-semibold text-amber-600 truncate max-w-[140px]">
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-primary truncate max-w-[140px]">
                               {it.lesson}
                             </span>
                           )}
@@ -353,12 +353,12 @@ export default function ManualThemeBoard({
                         </div>
                       </div>
                       {saving ? (
-                        <Loader2 className="w-4 h-4 text-amber-500 animate-spin shrink-0" />
+                        <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" />
                       ) : (
                         onEditItem && (
                           <button
                             onClick={() => onEditItem(it.id)}
-                            className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 opacity-0 group-hover:opacity-100 hover:bg-primary/10 hover:text-primary transition-all shrink-0"
+                            className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 opacity-0 group-hover:opacity-100 hover:bg-primary/10 hover:text-primary transition-all shrink-0"
                             title="Edit lesson"
                           >
                             <Pencil className="w-3.5 h-3.5" />

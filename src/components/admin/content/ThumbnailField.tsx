@@ -205,12 +205,14 @@ export function ThumbnailField({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-sm font-semibold text-gray-700">{label}</label>
+        <label className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
+          {label}
+        </label>
         {state.preview && (
           <button
             type="button"
             onClick={() => setShowLibrary(true)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary hover:underline cursor-pointer"
           >
             <ImageIcon className="w-3.5 h-3.5" />
             Choose from library
@@ -227,7 +229,7 @@ export function ThumbnailField({
       />
 
       {state.preview ? (
-        <div className="relative rounded-xl border-2 border-primary/20 bg-primary/5 overflow-hidden">
+        <div className="relative rounded-sm border border-gray-200 bg-gray-50 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- data: URL or
               arbitrary library URL; not worth a remotePatterns entry. */}
           <img
@@ -247,7 +249,7 @@ export function ThumbnailField({
                   <button
                     type="button"
                     onClick={() => inputRef.current?.click()}
-                    className="px-2.5 h-7 flex items-center gap-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-medium transition-colors cursor-pointer"
+                    className="px-3 h-7 flex items-center gap-1.5 rounded-full border border-white/50 hover:bg-primary hover:border-primary text-white text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
                   >
                     <Upload className="w-3 h-3" />
                     Upload
@@ -255,7 +257,7 @@ export function ThumbnailField({
                   <button
                     type="button"
                     onClick={() => reset()}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/40 hover:bg-red-500/80 text-white transition-colors cursor-pointer"
+                    className="w-7 h-7 flex items-center justify-center rounded-full border border-white/50 hover:bg-red-500/80 hover:border-red-500 text-white transition-colors cursor-pointer"
                     aria-label="Remove thumbnail"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -270,32 +272,34 @@ export function ThumbnailField({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex flex-col items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed border-gray-200 hover:border-primary/40 bg-gray-50/50 hover:bg-primary/5 transition-all cursor-pointer group"
+            className="flex flex-col items-center justify-center gap-3 p-6 rounded-sm border border-dashed border-gray-300 hover:border-primary bg-gray-50 transition-colors cursor-pointer group"
           >
-            <div className="w-12 h-12 rounded-xl bg-white shadow-sm border border-gray-100 flex items-center justify-center group-hover:shadow-md group-hover:border-primary/20 transition-all">
+            <div className="w-12 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center group-hover:border-primary transition-colors">
               <ImagePlus className="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-medium text-gray-600 group-hover:text-primary transition-colors">
+              <p className="font-display text-lg text-gray-800 group-hover:text-primary transition-colors">
                 Upload a new image
               </p>
-              <p className="text-xs text-gray-400 mt-1">JPG, PNG, WEBP, AVIF</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-gray-500 mt-1">
+                JPG, PNG, WEBP, AVIF
+              </p>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => setShowLibrary(true)}
-            className="flex flex-col items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed border-gray-200 hover:border-primary/40 bg-gray-50/50 hover:bg-primary/5 transition-all cursor-pointer group"
+            className="flex flex-col items-center justify-center gap-3 p-6 rounded-sm border border-dashed border-gray-300 hover:border-primary bg-gray-50 transition-colors cursor-pointer group"
           >
-            <div className="w-12 h-12 rounded-xl bg-white shadow-sm border border-gray-100 flex items-center justify-center group-hover:shadow-md group-hover:border-primary/20 transition-all">
+            <div className="w-12 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center group-hover:border-primary transition-colors">
               <ImageIcon className="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-medium text-gray-600 group-hover:text-primary transition-colors">
+              <p className="font-display text-lg text-gray-800 group-hover:text-primary transition-colors">
                 Choose from library
               </p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-gray-500 mt-1">
                 Reuse an existing image
               </p>
             </div>

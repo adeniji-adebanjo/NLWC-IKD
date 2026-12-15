@@ -103,7 +103,7 @@ function SubmitBar({
         variant="brand"
         size="none"
         disabled={publishing}
-        className="flex-1 sm:flex-none sm:min-w-[200px] py-4"
+        className="flex-1 sm:flex-none sm:min-w-[200px] py-4 rounded-full shadow-none hover:scale-100 active:scale-100 hover:bg-primary/90 text-xs font-semibold uppercase tracking-[0.15em]"
       >
         {publishing ? (
           <>
@@ -585,7 +585,13 @@ export default function AdminChurchContentPage() {
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Church Content</h1>
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
+            <span aria-hidden className="h-px w-6 bg-primary" />
+            Content Manager
+          </div>
+          <h1 className="font-display text-4xl text-gray-900 leading-tight">
+            Church <em className="italic text-primary">Content</em>
+          </h1>
           <p className="text-sm text-gray-500 mt-1">
             Manage sermons, transcripts, and manuals
           </p>
@@ -595,7 +601,7 @@ export default function AdminChurchContentPage() {
             variant="brand"
             size="none"
             onClick={() => setViewMode("create")}
-            className="w-full sm:w-auto px-5 py-2.5 font-semibold"
+            className="w-full sm:w-auto px-6 py-3 rounded-full shadow-none hover:scale-100 active:scale-100 hover:bg-primary/90 text-xs font-semibold uppercase tracking-[0.15em]"
           >
             <Plus className="w-4 h-4" />
             New {currentTab.label.slice(0, -1)}
@@ -605,7 +611,7 @@ export default function AdminChurchContentPage() {
             variant="soft"
             size="none"
             onClick={() => setViewMode("list")}
-            className="w-full sm:w-auto px-5 py-2.5"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-transparent border border-gray-300 text-gray-700 hover:bg-transparent hover:border-primary hover:text-primary text-xs font-semibold uppercase tracking-[0.15em]"
           >
             <Eye className="w-4 h-4" />
             View Published
@@ -614,17 +620,15 @@ export default function AdminChurchContentPage() {
       </div>
 
       {/* ── Tab Bar ── */}
-      <div className="flex gap-2 mb-8 overflow-x-auto pb-1">
+      <div className="flex gap-1 sm:gap-4 mb-8 overflow-x-auto border-b border-gray-200">
         {TABS.map((tab) => {
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => handleTabSwitch(tab.id)}
-              className={`relative flex items-center gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
-                active
-                  ? "bg-white text-gray-900 shadow-lg shadow-gray-200/50"
-                  : "text-gray-500 hover:text-gray-700 hover:bg-white/60"
+              className={`relative flex items-center gap-2 px-3 sm:px-4 py-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] transition-colors whitespace-nowrap cursor-pointer ${
+                active ? "text-gray-900" : "text-gray-500 hover:text-primary"
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -632,7 +636,7 @@ export default function AdminChurchContentPage() {
               {active && (
                 <motion.div
                   layoutId="activeTab"
-                  className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r ${tab.color}`}
+                  className="absolute inset-x-0 -bottom-px h-0.5 bg-primary"
                 />
               )}
             </button>
@@ -650,36 +654,37 @@ export default function AdminChurchContentPage() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-xl shadow-gray-100/50 overflow-hidden">
-              <div className={`h-1.5 bg-gradient-to-r ${currentTab.color}`} />
-              <div className="p-5 sm:p-6 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="relative bg-white rounded-sm border border-gray-200 overflow-hidden">
+              <span
+                aria-hidden
+                className="absolute left-0 top-0 h-0.5 w-24 bg-primary"
+              />
+              <div className="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div
-                    className={`w-10 h-10 rounded-xl bg-gradient-to-br ${currentTab.color} flex items-center justify-center shadow-lg`}
-                  >
-                    <currentTab.icon className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center">
+                    <currentTab.icon className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-gray-900 leading-tight">
+                    <h2 className="font-display text-xl sm:text-2xl text-gray-900 leading-tight">
                       Published {currentTab.label}
                     </h2>
-                    <p className="text-[10px] sm:text-xs text-gray-400">
+                    <p className="text-xs text-gray-500">
                       {currentTab.description}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {activeTab === "manual" && (
-                    <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-gray-100 border border-gray-200">
+                    <div className="inline-flex items-center gap-1 p-1 rounded-full border border-gray-200">
                       <button
                         onClick={() => {
                           setManualGroupMode(false);
                           setContentPage(1);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                           !manualGroupMode
-                            ? "bg-white text-amber-600 shadow-sm"
-                            : "text-gray-500 hover:text-amber-600"
+                            ? "bg-primary text-white"
+                            : "text-gray-500 hover:text-primary"
                         }`}
                       >
                         <List className="w-3.5 h-3.5" />
@@ -690,10 +695,10 @@ export default function AdminChurchContentPage() {
                           setManualGroupMode(true);
                           setContentPage(1);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                           manualGroupMode
-                            ? "bg-white text-amber-600 shadow-sm"
-                            : "text-gray-500 hover:text-amber-600"
+                            ? "bg-primary text-white"
+                            : "text-gray-500 hover:text-primary"
                         }`}
                       >
                         <Layers className="w-3.5 h-3.5" />
@@ -707,7 +712,7 @@ export default function AdminChurchContentPage() {
                     onClick={() =>
                       fetchContent(activeTab, contentPage, debouncedSearch)
                     }
-                    className="rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                    className="rounded-full border border-gray-200 text-gray-500 hover:bg-transparent hover:border-primary hover:text-primary"
                     title="Refresh"
                   >
                     <RefreshCw
@@ -717,12 +722,12 @@ export default function AdminChurchContentPage() {
                 </div>
               </div>
 
-              <div className="px-5 sm:px-6 py-4 border-b border-gray-50">
+              <div className="px-5 sm:px-6 py-4 border-b border-gray-100">
                 <SearchInput
                   value={searchQuery}
                   onChange={setSearchQuery}
                   placeholder={`Search ${currentTab.label.toLowerCase()}…`}
-                  className="h-11 pl-11 pr-4 bg-gray-50 focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                  className="h-11 pl-11 pr-4 rounded-sm border-gray-200 bg-gray-50 focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -730,27 +735,32 @@ export default function AdminChurchContentPage() {
                 {loadingContent ? (
                   <div className="flex flex-col items-center justify-center py-16 text-gray-400">
                     <Loader2 className="w-8 h-8 animate-spin mb-3" />
-                    <p className="text-sm">Loading content…</p>
+                    <p className="font-display text-lg italic text-gray-500">
+                      Loading content…
+                    </p>
                   </div>
                 ) : contentItems.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                    <currentTab.icon className="w-12 h-12 mb-3 opacity-30" />
+                    <currentTab.icon
+                      className="w-10 h-10 mb-4 opacity-40"
+                      strokeWidth={1.25}
+                    />
                     {debouncedSearch ? (
                       <>
-                        <p className="text-sm font-medium">
+                        <p className="font-display text-xl text-gray-700">
                           No {currentTab.label.toLowerCase()} match “
                           {debouncedSearch}”
                         </p>
                         <button
                           onClick={() => setSearchQuery("")}
-                          className="text-xs mt-1 text-primary font-medium hover:underline cursor-pointer"
+                          className="mt-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-primary hover:underline cursor-pointer"
                         >
                           Clear search
                         </button>
                       </>
                     ) : (
                       <>
-                        <p className="text-sm font-medium">
+                        <p className="font-display text-xl text-gray-700">
                           No {currentTab.label.toLowerCase()} found
                         </p>
                         <p className="text-xs mt-1">
@@ -775,7 +785,7 @@ export default function AdminChurchContentPage() {
                     }}
                   />
                 ) : (
-                  <div className="space-y-3">
+                  <div className="divide-y divide-gray-100 border-y border-gray-100">
                     {contentItems.map((item) => (
                       <ContentListItem
                         key={item.id}
@@ -792,11 +802,11 @@ export default function AdminChurchContentPage() {
                     <button
                       onClick={() => setContentPage((p) => Math.max(1, p - 1))}
                       disabled={contentPage <= 1}
-                      className="px-3 sm:px-4 py-2 rounded-lg text-[13px] sm:text-sm font-medium bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      className="h-9 px-4 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       Prev
                     </button>
-                    <span className="text-xs sm:text-sm text-gray-500 px-1 sm:px-3">
+                    <span className="font-display text-lg text-gray-900 tabular-nums lining-nums px-2 sm:px-4">
                       {contentPage} / {totalPages}
                     </span>
                     <button
@@ -804,7 +814,7 @@ export default function AdminChurchContentPage() {
                         setContentPage((p) => Math.min(totalPages, p + 1))
                       }
                       disabled={contentPage >= totalPages}
-                      className="px-3 sm:px-4 py-2 rounded-lg text-[13px] sm:text-sm font-medium bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      className="h-9 px-4 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       Next
                     </button>
@@ -812,8 +822,8 @@ export default function AdminChurchContentPage() {
                 )}
               </div>
 
-              <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100">
-                <p className="text-xs text-gray-400 flex items-center gap-1.5">
+              <div className="px-6 py-4 border-t border-dashed border-gray-200">
+                <p className="text-xs text-gray-500 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   Content synced from WordPress at ikdadmin.nlwc.church
                 </p>
@@ -829,20 +839,21 @@ export default function AdminChurchContentPage() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-xl shadow-gray-100/50 overflow-hidden">
-              <div className={`h-1.5 bg-gradient-to-r ${currentTab.color}`} />
-              <div className="p-6 sm:p-8 border-b border-gray-50">
+            <div className="relative bg-white rounded-sm border border-gray-200 overflow-hidden">
+              <span
+                aria-hidden
+                className="absolute left-0 top-0 h-0.5 w-24 bg-primary"
+              />
+              <div className="p-6 sm:p-8 border-b border-gray-100">
                 <div className="flex items-center gap-3">
-                  <div
-                    className={`w-10 h-10 rounded-xl bg-gradient-to-br ${currentTab.color} flex items-center justify-center shadow-lg`}
-                  >
-                    <currentTab.icon className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center">
+                    <currentTab.icon className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-gray-900">
+                    <h2 className="font-display text-2xl text-gray-900 leading-tight">
                       New {currentTab.label.slice(0, -1)}
                     </h2>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-gray-500">
                       {currentTab.description}
                     </p>
                   </div>
@@ -1009,10 +1020,13 @@ export default function AdminChurchContentPage() {
                   {(activeTab === "manual" || activeTab === "transcript") && (
                     <div className="flex items-center justify-between gap-3 -mb-2">
                       <p className="text-xs text-gray-400">
-                        Have the {activeTab} in Word? Import it instead of retyping.
+                        Have the {activeTab} in Word? Import it instead of
+                        retyping.
                       </p>
                       <DocxImportButton
-                        titleFrom={activeTab === "transcript" ? "heading" : "topic"}
+                        titleFrom={
+                          activeTab === "transcript" ? "heading" : "topic"
+                        }
                         hasContent={hasText(textForm.watch("content"))}
                         onImport={({ html, title }) => {
                           textForm.setValue("content", html, {
@@ -1078,8 +1092,8 @@ export default function AdminChurchContentPage() {
                 </form>
               )}
 
-              <div className="px-6 sm:px-8 py-4 bg-gray-50/50 border-t border-gray-100">
-                <p className="text-xs text-gray-400 flex items-center gap-1.5">
+              <div className="px-6 sm:px-8 py-4 border-t border-dashed border-gray-200">
+                <p className="text-xs text-gray-500 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   Content will be published to the WordPress database at
                   ikdadmin.nlwc.church
@@ -1105,25 +1119,29 @@ export default function AdminChurchContentPage() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl sm:max-h-[85vh] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden"
+              className="fixed inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl sm:max-h-[85vh] bg-white rounded-sm border border-gray-200 shadow-2xl z-50 flex flex-col overflow-hidden"
             >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <div className="relative flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-0 h-0.5 w-20 bg-primary"
+                />
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center">
                     <Pencil className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-gray-900">
+                    <h3 className="font-display text-xl text-gray-900 leading-tight">
                       Edit {currentTab.label.slice(0, -1)}
                     </h3>
-                    <p className="text-[11px] text-gray-400">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-500 tabular-nums">
                       Post #{editingItem.id}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={closeEdit}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                  className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 hover:border-primary hover:text-primary text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1163,7 +1181,9 @@ export default function AdminChurchContentPage() {
                 {(activeTab === "manual" || activeTab === "transcript") && (
                   <div className="flex justify-end -mb-2">
                     <DocxImportButton
-                      titleFrom={activeTab === "transcript" ? "heading" : "topic"}
+                      titleFrom={
+                        activeTab === "transcript" ? "heading" : "topic"
+                      }
                       hasContent={hasText(edit.content)}
                       onImport={({ html, title }) =>
                         patchEdit({
@@ -1211,12 +1231,12 @@ export default function AdminChurchContentPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50">
+              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50">
                 <Button
                   variant="ghost"
                   size="none"
                   onClick={closeEdit}
-                  className="px-5 h-10 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-600"
+                  className="px-5 h-10 rounded-full bg-transparent border border-gray-300 text-gray-700 hover:bg-transparent hover:border-primary hover:text-primary text-xs font-semibold uppercase tracking-[0.15em]"
                 >
                   Cancel
                 </Button>
@@ -1225,7 +1245,7 @@ export default function AdminChurchContentPage() {
                   size="none"
                   onClick={handleSaveEdit}
                   disabled={saving}
-                  className="px-6 h-10"
+                  className="px-6 h-10 rounded-full shadow-none hover:scale-100 active:scale-100 hover:bg-primary/90 text-xs font-semibold uppercase tracking-[0.15em]"
                 >
                   {saving ? (
                     <>

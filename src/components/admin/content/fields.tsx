@@ -31,9 +31,10 @@ import {
  * Every field is controlled: `value` + `onChange(value)`.
  */
 
-const LABEL_CLASS = "block text-sm font-semibold text-gray-700 mb-2";
+const LABEL_CLASS =
+  "block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-2";
 const INPUT_CLASS =
-  "w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all";
+  "w-full h-12 px-4 rounded-sm border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";
 
 function FieldLabel({
   children,
@@ -119,12 +120,14 @@ function TaxonomySelect({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-sm font-semibold text-gray-700">{label}</label>
+        <label className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
+          {label}
+        </label>
         {onAdd && !adding && (
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary hover:underline cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             {addLabel}
@@ -135,7 +138,7 @@ function TaxonomySelect({
       <SelectField
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-12 px-4 pr-10"
+        className="h-12 px-4 pr-10 rounded-sm border-gray-200 focus:ring-primary/20 focus:border-primary"
       >
         <option value="">{placeholder}</option>
         {loading ? (
@@ -150,7 +153,7 @@ function TaxonomySelect({
       </SelectField>
 
       {onAdd && adding && (
-        <div className="mt-2 flex items-center gap-2 p-2 rounded-xl border border-primary/20 bg-primary/5">
+        <div className="mt-2 flex items-center gap-2 p-2 rounded-sm border border-primary/30 border-l-2 border-l-primary bg-gray-50">
           <input
             autoFocus
             value={draft}
@@ -165,13 +168,13 @@ function TaxonomySelect({
             }}
             disabled={saving}
             placeholder={addPlaceholder}
-            className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            className="flex-1 min-w-0 h-10 px-3 rounded-sm border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
           <button
             type="button"
             onClick={() => void submit()}
             disabled={saving || !draft.trim()}
-            className="h-10 px-3 inline-flex items-center gap-1.5 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            className="h-10 px-4 inline-flex items-center gap-1.5 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
           >
             {saving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -184,7 +187,7 @@ function TaxonomySelect({
             type="button"
             onClick={close}
             disabled={saving}
-            className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-gray-400 hover:bg-white hover:text-gray-600 cursor-pointer"
+            className="w-10 h-10 inline-flex items-center justify-center rounded-full text-gray-500 hover:text-primary cursor-pointer"
             aria-label="Cancel"
           >
             <X className="w-4 h-4" />
@@ -226,7 +229,9 @@ export function MinisterField({
       loadingText="Loading ministers…"
       addLabel="New minister"
       addPlaceholder="e.g. Pst. David Kilanko"
-      onAdd={onAdd ? async (name) => (await onAdd(name))?.name ?? null : undefined}
+      onAdd={
+        onAdd ? async (name) => (await onAdd(name))?.name ?? null : undefined
+      }
     />
   );
 }
@@ -345,8 +350,10 @@ export function ContentField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={4}
-          className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-y"
-          placeholder={placeholder ?? "Brief description of the sermon (optional)…"}
+          className="w-full px-4 py-3 rounded-sm border border-gray-200 bg-gray-50 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors resize-y"
+          placeholder={
+            placeholder ?? "Brief description of the sermon (optional)…"
+          }
         />
       ) : (
         <RichTextEditor
@@ -382,7 +389,9 @@ export function PublishDateField({
 
   // Date only — no time of day is chosen anywhere in the admin. A future
   // date resolves to the fixed release slot; see utils/publishSchedule.
-  const combined = isSermon ? null : scheduledPublishDateTime(value, originalIso);
+  const combined = isSermon
+    ? null
+    : scheduledPublishDateTime(value, originalIso);
   const scheduledAt = combined ? new Date(combined) : null;
   const isFuture = scheduledAt ? scheduledAt.getTime() > Date.now() : false;
 
@@ -393,7 +402,7 @@ export function PublishDateField({
         value={value}
         onChange={onChange}
         wrapperClassName="w-full"
-        className="w-full h-12 flex items-center justify-between gap-2 px-4 rounded-xl border border-gray-200 bg-gray-50 text-sm text-left focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all cursor-pointer"
+        className="w-full h-12 flex items-center justify-between gap-2 px-4 rounded-sm border border-gray-200 bg-gray-50 text-sm text-left focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors cursor-pointer"
       />
       {!isSermon && (
         <p className="mt-2 text-xs text-gray-500 flex items-start gap-1.5">
@@ -452,14 +461,14 @@ export function StatusField({
         onChange={(e) => onChange(e.target.value as PostStatus)}
         className={
           variant === "inline"
-            ? "h-9 px-3 pr-8 rounded-lg border border-gray-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer appearance-none"
-            : "w-full h-10 px-3 pr-8 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer appearance-none"
+            ? "h-9 px-4 pr-8 rounded-full border border-gray-300 bg-white text-xs font-semibold uppercase tracking-[0.12em] text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer appearance-none"
+            : "w-full h-10 px-3 pr-8 rounded-sm border border-gray-200 bg-gray-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer appearance-none"
         }
       >
         <option value="draft">📝 Draft</option>
         <option value="publish">🚀 Publish</option>
       </select>
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
+      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-500 pointer-events-none" />
     </div>
   );
 
@@ -473,8 +482,10 @@ export function StatusField({
   }
 
   return (
-    <div className="flex items-center gap-3 bg-gray-50 rounded-xl px-4 py-3">
-      <span className="text-sm font-medium text-gray-600">Status:</span>
+    <div className="flex items-center gap-3 border border-gray-200 rounded-sm px-4 py-2.5">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
+        Status
+      </span>
       {select}
     </div>
   );
@@ -542,7 +553,7 @@ export function AudioUrlField({
           placeholder="https://nlwc-ikorodu.s3.us-east-2.amazonaws.com/…/message.mp3"
         />
       </div>
-      <p className="mt-1.5 text-xs text-gray-400">
+      <p className="mt-1.5 text-xs text-gray-500">
         {hint ??
           "Paste the link to the hosted MP3 (e.g. AWS S3). The audio is not uploaded to WordPress."}
       </p>

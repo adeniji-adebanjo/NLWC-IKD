@@ -45,7 +45,8 @@ const SURFACE = "#ffffff";
 export function compact(n: number): string {
   if (!Number.isFinite(n)) return "0";
   const abs = Math.abs(n);
-  if (abs >= 1_000_000) return (n / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1) + "M";
+  if (abs >= 1_000_000)
+    return (n / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1) + "M";
   if (abs >= 1_000) return (n / 1_000).toFixed(abs >= 10_000 ? 0 : 1) + "K";
   return String(Math.round(n));
 }
@@ -83,7 +84,7 @@ function Tooltip({ tip }: { tip: Tip | null }) {
   if (!tip) return null;
   return (
     <div
-      className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg bg-gray-900/95 px-2.5 py-1.5 text-[11px] leading-tight text-white shadow-lg"
+      className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-sm bg-gray-900/95 px-2.5 py-1.5 text-[11px] leading-tight text-gray-50 shadow-lg"
       style={{ left: tip.x, top: tip.y - 8 }}
     >
       <div className="flex items-center gap-1.5">
@@ -188,7 +189,14 @@ export function Donut({
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke={GRID} strokeWidth={stroke} />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill="none"
+            stroke={GRID}
+            strokeWidth={stroke}
+          />
           <g transform={`rotate(-90 ${cx} ${cy})`}>
             {segs.map((s) => (
               <circle
@@ -202,7 +210,9 @@ export function Donut({
                 strokeDasharray={`${s.dash} ${C - s.dash}`}
                 strokeDashoffset={-s.offset}
                 onMouseMove={(e) => {
-                  const box = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
+                  const box = (
+                    e.currentTarget.ownerSVGElement as SVGSVGElement
+                  ).getBoundingClientRect();
                   setTip({
                     x: e.clientX - box.left,
                     y: e.clientY - box.top,
@@ -222,9 +232,10 @@ export function Donut({
                 x={cx}
                 y={cy - 2}
                 textAnchor="middle"
-                fontSize={26}
-                fontWeight={700}
+                fontSize={30}
+                fontWeight={500}
                 fill={INK}
+                className="font-display lining-nums tabular-nums"
               >
                 {centerValue !== undefined ? centerValue : nf(total)}
               </text>
@@ -253,7 +264,9 @@ export function Donut({
                 className="inline-block h-2.5 w-2.5 shrink-0 rounded-[3px]"
                 style={{ background: d.color }}
               />
-              <span className="flex-1 truncate text-xs text-gray-600">{d.label}</span>
+              <span className="flex-1 truncate text-xs text-gray-600">
+                {d.label}
+              </span>
               <span className="text-xs font-semibold text-gray-900 tabular-nums">
                 {nf(d.value)}
               </span>
@@ -296,7 +309,10 @@ export function HBars({
 
   if (rows === 0) {
     return (
-      <div ref={ref} className="flex h-24 w-full min-w-0 items-center justify-center text-sm text-gray-400">
+      <div
+        ref={ref}
+        className="flex h-24 w-full min-w-0 items-center justify-center font-display text-base italic text-gray-500"
+      >
         {emptyLabel}
       </div>
     );
@@ -320,12 +336,22 @@ export function HBars({
               >
                 {d.label.length > 18 ? d.label.slice(0, 17) + "…" : d.label}
               </text>
-              <rect x={x0} y={y} width={barMax} height={barH} rx={4} fill={GRID} opacity={0.5} />
+              <rect
+                x={x0}
+                y={y}
+                width={barMax}
+                height={barH}
+                rx={4}
+                fill={GRID}
+                opacity={0.5}
+              />
               <path
                 d={hBarPath(x0, y, Math.max(bw, d.value > 0 ? 3 : 0), barH, 4)}
                 fill={c}
                 onMouseMove={(e) => {
-                  const box = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
+                  const box = (
+                    e.currentTarget.ownerSVGElement as SVGSVGElement
+                  ).getBoundingClientRect();
                   setTip({
                     x: e.clientX - box.left,
                     y: e.clientY - box.top,
@@ -394,56 +420,80 @@ export function Columns({
       {w === 0 ? (
         <div style={{ height }} />
       ) : (
-      <svg width={width} height={height} className="block max-w-full">
-        {/* gridlines + y ticks */}
-        {Array.from({ length: ticks + 1 }, (_, i) => {
-          const val = (niceMax / ticks) * i;
-          const y = padT + plotH - (val / niceMax) * plotH;
-          return (
-            <g key={i}>
-              <line x1={padL} y1={y} x2={width - 8} y2={y} stroke={GRID} strokeWidth={1} />
-              <text x={padL - 6} y={y} textAnchor="end" dominantBaseline="middle" fontSize={10} fill={MUTED} className="tabular-nums">
-                {compact(val)}
-              </text>
-            </g>
-          );
-        })}
-        {data.map((d, i) => {
-          const bh = (d.value / niceMax) * plotH;
-          const x = padL + i * slot + (slot - barW) / 2;
-          const y = padT + plotH - bh;
-          const c = d.color || color;
-          return (
-            <g key={d.label + i}>
-              <path
-                d={vBarPath(x, y, barW, bh, 4)}
-                fill={c}
-                onMouseMove={(e) => {
-                  const box = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
-                  setTip({
-                    x: e.clientX - box.left,
-                    y: e.clientY - box.top,
-                    title: d.label,
-                    value: `${nf(d.value)}${unit ? " " + unit : ""}`,
-                    color: c,
-                  });
-                }}
-                onMouseLeave={() => setTip(null)}
-              />
-              <text
-                x={x + barW / 2}
-                y={padT + plotH + 14}
-                textAnchor="middle"
-                fontSize={10}
-                fill={MUTED}
-              >
-                {d.label.length > 10 ? d.label.slice(0, 9) + "…" : d.label}
-              </text>
-            </g>
-          );
-        })}
-        <line x1={padL} y1={padT + plotH} x2={width - 8} y2={padT + plotH} stroke={BASELINE} strokeWidth={1} />
-      </svg>
+        <svg width={width} height={height} className="block max-w-full">
+          {/* gridlines + y ticks */}
+          {Array.from({ length: ticks + 1 }, (_, i) => {
+            const val = (niceMax / ticks) * i;
+            const y = padT + plotH - (val / niceMax) * plotH;
+            return (
+              <g key={i}>
+                <line
+                  x1={padL}
+                  y1={y}
+                  x2={width - 8}
+                  y2={y}
+                  stroke={GRID}
+                  strokeWidth={1}
+                />
+                <text
+                  x={padL - 6}
+                  y={y}
+                  textAnchor="end"
+                  dominantBaseline="middle"
+                  fontSize={10}
+                  fill={MUTED}
+                  className="tabular-nums"
+                >
+                  {compact(val)}
+                </text>
+              </g>
+            );
+          })}
+          {data.map((d, i) => {
+            const bh = (d.value / niceMax) * plotH;
+            const x = padL + i * slot + (slot - barW) / 2;
+            const y = padT + plotH - bh;
+            const c = d.color || color;
+            return (
+              <g key={d.label + i}>
+                <path
+                  d={vBarPath(x, y, barW, bh, 4)}
+                  fill={c}
+                  onMouseMove={(e) => {
+                    const box = (
+                      e.currentTarget.ownerSVGElement as SVGSVGElement
+                    ).getBoundingClientRect();
+                    setTip({
+                      x: e.clientX - box.left,
+                      y: e.clientY - box.top,
+                      title: d.label,
+                      value: `${nf(d.value)}${unit ? " " + unit : ""}`,
+                      color: c,
+                    });
+                  }}
+                  onMouseLeave={() => setTip(null)}
+                />
+                <text
+                  x={x + barW / 2}
+                  y={padT + plotH + 14}
+                  textAnchor="middle"
+                  fontSize={10}
+                  fill={MUTED}
+                >
+                  {d.label.length > 10 ? d.label.slice(0, 9) + "…" : d.label}
+                </text>
+              </g>
+            );
+          })}
+          <line
+            x1={padL}
+            y1={padT + plotH}
+            x2={width - 8}
+            y2={padT + plotH}
+            stroke={BASELINE}
+            strokeWidth={1}
+          />
+        </svg>
       )}
       <Tooltip tip={tip} />
     </div>
@@ -477,7 +527,8 @@ export function LineArea({
   const niceMax = niceCeil(max);
   const ticks = 4;
 
-  const xAt = (i: number) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+  const xAt = (i: number) =>
+    padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
   const yAt = (v: number) => padT + plotH - (v / niceMax) * plotH;
 
   const linePts = data.map((d, i) => `${xAt(i)},${yAt(d.value)}`);
@@ -498,56 +549,115 @@ export function LineArea({
       {w === 0 ? (
         <div style={{ height }} />
       ) : (
-      <svg
-        width={width}
-        height={height}
-        className="block max-w-full"
-        onMouseLeave={() => setHover(null)}
-        onMouseMove={(e) => {
-          const box = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
-          const mx = e.clientX - box.left;
-          if (n === 0) return;
-          const i = Math.round(((mx - padL) / plotW) * (n - 1));
-          setHover(Math.max(0, Math.min(n - 1, i)));
-        }}
-      >
-        {Array.from({ length: ticks + 1 }, (_, i) => {
-          const val = (niceMax / ticks) * i;
-          const y = yAt(val);
-          return (
-            <g key={i}>
-              <line x1={padL} y1={y} x2={width - 10} y2={y} stroke={GRID} strokeWidth={1} />
-              <text x={padL - 6} y={y} textAnchor="end" dominantBaseline="middle" fontSize={10} fill={MUTED} className="tabular-nums">
-                {compact(val)}
+        <svg
+          width={width}
+          height={height}
+          className="block max-w-full"
+          onMouseLeave={() => setHover(null)}
+          onMouseMove={(e) => {
+            const box = (
+              e.currentTarget as SVGSVGElement
+            ).getBoundingClientRect();
+            const mx = e.clientX - box.left;
+            if (n === 0) return;
+            const i = Math.round(((mx - padL) / plotW) * (n - 1));
+            setHover(Math.max(0, Math.min(n - 1, i)));
+          }}
+        >
+          {Array.from({ length: ticks + 1 }, (_, i) => {
+            const val = (niceMax / ticks) * i;
+            const y = yAt(val);
+            return (
+              <g key={i}>
+                <line
+                  x1={padL}
+                  y1={y}
+                  x2={width - 10}
+                  y2={y}
+                  stroke={GRID}
+                  strokeWidth={1}
+                />
+                <text
+                  x={padL - 6}
+                  y={y}
+                  textAnchor="end"
+                  dominantBaseline="middle"
+                  fontSize={10}
+                  fill={MUTED}
+                  className="tabular-nums"
+                >
+                  {compact(val)}
+                </text>
+              </g>
+            );
+          })}
+          {areaPath && <path d={areaPath} fill={color} opacity={0.1} />}
+          {linePath && (
+            <path
+              d={linePath}
+              fill="none"
+              stroke={color}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          )}
+          {/* x labels */}
+          {data.map((d, i) =>
+            i % step === 0 || i === n - 1 ? (
+              <text
+                key={i}
+                x={xAt(i)}
+                y={padT + plotH + 14}
+                textAnchor="middle"
+                fontSize={10}
+                fill={MUTED}
+              >
+                {d.label}
               </text>
+            ) : null,
+          )}
+          {/* crosshair + marker */}
+          {hover !== null && data[hover] && (
+            <g>
+              <line
+                x1={xAt(hover)}
+                y1={padT}
+                x2={xAt(hover)}
+                y2={padT + plotH}
+                stroke={BASELINE}
+                strokeWidth={1}
+              />
+              <circle
+                cx={xAt(hover)}
+                cy={yAt(data[hover].value)}
+                r={5}
+                fill={color}
+                stroke={SURFACE}
+                strokeWidth={2}
+              />
             </g>
-          );
-        })}
-        {areaPath && <path d={areaPath} fill={color} opacity={0.1} />}
-        {linePath && (
-          <path d={linePath} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        )}
-        {/* x labels */}
-        {data.map((d, i) =>
-          i % step === 0 || i === n - 1 ? (
-            <text key={i} x={xAt(i)} y={padT + plotH + 14} textAnchor="middle" fontSize={10} fill={MUTED}>
-              {d.label}
-            </text>
-          ) : null,
-        )}
-        {/* crosshair + marker */}
-        {hover !== null && data[hover] && (
-          <g>
-            <line x1={xAt(hover)} y1={padT} x2={xAt(hover)} y2={padT + plotH} stroke={BASELINE} strokeWidth={1} />
-            <circle cx={xAt(hover)} cy={yAt(data[hover].value)} r={5} fill={color} stroke={SURFACE} strokeWidth={2} />
-          </g>
-        )}
-        {/* end dot when not hovering */}
-        {hover === null && n > 0 && (
-          <circle cx={xAt(n - 1)} cy={yAt(data[n - 1].value)} r={4} fill={color} stroke={SURFACE} strokeWidth={2} />
-        )}
-        <line x1={padL} y1={padT + plotH} x2={width - 10} y2={padT + plotH} stroke={BASELINE} strokeWidth={1} />
-      </svg>
+          )}
+          {/* end dot when not hovering */}
+          {hover === null && n > 0 && (
+            <circle
+              cx={xAt(n - 1)}
+              cy={yAt(data[n - 1].value)}
+              r={4}
+              fill={color}
+              stroke={SURFACE}
+              strokeWidth={2}
+            />
+          )}
+          <line
+            x1={padL}
+            y1={padT + plotH}
+            x2={width - 10}
+            y2={padT + plotH}
+            stroke={BASELINE}
+            strokeWidth={1}
+          />
+        </svg>
       )}
       {hover !== null && data[hover] && (
         <Tooltip
@@ -587,12 +697,27 @@ export function Sparkline({
   const yAt = (v: number) => height - ((v - min) / span) * height;
   const pts = data.map((v, i) => `${xAt(i)},${yAt(v)}`);
   const line = "M" + pts.join(" L");
-  const area = `M${xAt(0)},${height} L` + pts.join(" L") + ` L${xAt(n - 1)},${height} Z`;
+  const area =
+    `M${xAt(0)},${height} L` + pts.join(" L") + ` L${xAt(n - 1)},${height} Z`;
   return (
     <svg width={width} height={height} className="overflow-visible">
       <path d={area} fill={color} opacity={0.12} />
-      <path d={line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={xAt(n - 1)} cy={yAt(data[n - 1])} r={2.6} fill={color} stroke={SURFACE} strokeWidth={1.5} />
+      <path
+        d={line}
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <circle
+        cx={xAt(n - 1)}
+        cy={yAt(data[n - 1])}
+        r={2.6}
+        fill={color}
+        stroke={SURFACE}
+        strokeWidth={1.5}
+      />
     </svg>
   );
 }
@@ -606,25 +731,38 @@ export function MeterRows({
   data: { label: string; value: number; sub?: string }[];
 }) {
   if (data.length === 0)
-    return <div className="py-6 text-center text-sm text-gray-400">No data yet</div>;
+    return (
+      <div className="py-6 text-center font-display text-base italic text-gray-500">
+        No data yet
+      </div>
+    );
   return (
     <div className="space-y-3">
       {data.map((d) => {
         const tone =
-          d.value >= 70 ? STATUS.good : d.value >= 50 ? STATUS.warning : STATUS.critical;
+          d.value >= 70
+            ? STATUS.good
+            : d.value >= 50
+              ? STATUS.warning
+              : STATUS.critical;
         return (
           <div key={d.label}>
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="truncate text-xs font-medium text-gray-700">{d.label}</span>
+              <span className="truncate text-sm text-gray-700">{d.label}</span>
               <span className="shrink-0 text-xs text-gray-500">
                 {d.sub && <span className="mr-2 text-gray-400">{d.sub}</span>}
-                <span className="font-semibold text-gray-900 tabular-nums">{d.value}%</span>
+                <span className="font-semibold text-gray-900 tabular-nums">
+                  {d.value}%
+                </span>
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
               <div
                 className="h-full rounded-full transition-all"
-                style={{ width: `${Math.min(100, d.value)}%`, background: tone }}
+                style={{
+                  width: `${Math.min(100, d.value)}%`,
+                  background: tone,
+                }}
               />
             </div>
           </div>

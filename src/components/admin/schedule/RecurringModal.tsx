@@ -91,7 +91,8 @@ export function RecurringModal({
       location: location.trim(),
       category,
       icon: icon.trim(),
-      recurrenceLabel: recurrenceLabel.trim() || `Every ${DAY_NAMES[dayOfWeek]}`,
+      recurrenceLabel:
+        recurrenceLabel.trim() || `Every ${DAY_NAMES[dayOfWeek]}`,
       active,
     });
   };
@@ -111,10 +112,14 @@ export function RecurringModal({
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 30, scale: 0.95 }}
-        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-gray-100"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-gray-200"
       >
-        <div className="sticky top-0 bg-white border-b border-gray-100 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
-          <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+        <div className="sticky top-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
+          <span
+            aria-hidden
+            className="absolute left-6 top-0 h-0.5 w-20 bg-primary"
+          />
+          <h2 className="font-display text-xl sm:text-2xl leading-tight text-gray-900 flex items-center gap-2">
             <RepeatIcon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             {mode === "create"
               ? "Add Recurring Service"
@@ -130,7 +135,7 @@ export function RecurringModal({
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
               Service Name
             </label>
             <input
@@ -138,19 +143,19 @@ export function RecurringModal({
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="e.g. Sunday Worship Service"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
               Day of Week
             </label>
             <select
               value={dayOfWeek}
               onChange={(e) => setDayOfWeek(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             >
               {DAY_NAMES.map((name, idx) => (
                 <option key={idx} value={idx}>
@@ -162,13 +167,13 @@ export function RecurringModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
                 Start Hour
               </label>
               <select
                 value={startHour}
                 onChange={(e) => setStartHour(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
               >
                 {Array.from({ length: 24 }, (_, i) => (
                   <option key={i} value={i}>
@@ -178,13 +183,13 @@ export function RecurringModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
                 End Hour
               </label>
               <select
                 value={endHour}
                 onChange={(e) => setEndHour(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
               >
                 {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
                   <option key={h} value={h}>
@@ -196,20 +201,23 @@ export function RecurringModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description <span className="text-gray-400">(optional)</span>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+              Description{" "}
+              <span className="normal-case tracking-normal font-normal text-gray-400">
+                (optional)
+              </span>
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Brief description of the service"
               rows={2}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none resize-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
               Location
             </label>
             <input
@@ -217,19 +225,19 @@ export function RecurringModal({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Church Auditorium, Ikorodu"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -239,23 +247,26 @@ export function RecurringModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Icon <span className="text-gray-400">(emoji)</span>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
+                Icon{" "}
+                <span className="normal-case tracking-normal font-normal text-gray-400">
+                  (emoji)
+                </span>
               </label>
               <input
                 type="text"
                 value={icon}
                 onChange={(e) => setIcon(e.target.value)}
                 placeholder="e.g. ⛪ 🙏 📖"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
               Recurrence Label{" "}
-              <span className="text-gray-400">
+              <span className="normal-case tracking-normal font-normal text-gray-400">
                 (auto-filled if empty)
               </span>
             </label>
@@ -264,16 +275,16 @@ export function RecurringModal({
               value={recurrenceLabel}
               onChange={(e) => setRecurrenceLabel(e.target.value)}
               placeholder={`e.g. Every ${DAY_NAMES[dayOfWeek]}`}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5">
               <span className="flex items-center gap-1">
                 <ImageIcon className="w-4 h-4" />
                 Image URL{" "}
-                <span className="text-gray-400">
+                <span className="normal-case tracking-normal font-normal text-gray-400">
                   (Cloudinary public ID or URL)
                 </span>
               </span>
@@ -283,11 +294,11 @@ export function RecurringModal({
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="e.g. banners/sunday-service or full URL"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-sm">
             <span className="text-sm font-medium text-gray-700">
               Active in Schedule
             </span>
@@ -304,18 +315,18 @@ export function RecurringModal({
             </button>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition"
+              className="h-10 px-5 rounded-full border border-gray-300 text-xs font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 disabled:opacity-50 transition"
+              className="flex items-center gap-2 h-10 px-5 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
               {saving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

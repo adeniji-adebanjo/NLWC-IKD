@@ -63,9 +63,10 @@ function AdminTestimonyCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const isLong = testimony.testimony.length > TESTIMONY_CHAR_LIMIT;
-  const displayText = expanded || !isLong
-    ? testimony.testimony
-    : testimony.testimony.slice(0, TESTIMONY_CHAR_LIMIT).trimEnd() + "…";
+  const displayText =
+    expanded || !isLong
+      ? testimony.testimony
+      : testimony.testimony.slice(0, TESTIMONY_CHAR_LIMIT).trimEnd() + "…";
 
   const date = new Date(testimony.createdAt).toLocaleDateString("en-GB", {
     year: "numeric",
@@ -95,25 +96,25 @@ function AdminTestimonyCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className="rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all overflow-hidden"
+      className="relative rounded-sm bg-white border border-gray-200 hover:border-primary/40 transition-colors overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 p-3 sm:p-5 pb-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center text-white font-bold text-xs sm:text-sm shrink-0 shadow-md shadow-primary/20">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-primary/40 flex items-center justify-center text-primary font-display text-base sm:text-lg shrink-0">
             {testimony.name.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="font-bold text-gray-900 text-sm truncate">
+            <h4 className="font-display text-lg leading-tight text-gray-900 truncate">
               {testimony.name}
             </h4>
-            <p className="text-[10px] sm:text-xs text-muted-foreground flex items-center gap-1">
+            <p className="text-[10px] sm:text-[11px] text-gray-500 tabular-nums lining-nums flex items-center gap-1">
               <Calendar className="w-3 h-3" /> {date}
             </p>
           </div>
         </div>
         <span
-          className={`inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 sm:px-2.5 py-1 rounded-full border shrink-0 ${statusColors[testimony.status]}`}
+          className={`inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 sm:px-2.5 py-1 rounded-full border shrink-0 ${statusColors[testimony.status]}`}
         >
           <StatusIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
           {testimony.status}
@@ -159,14 +160,14 @@ function AdminTestimonyCard({
       </div>
 
       {/* Testimony body */}
-      <div className="mx-3 sm:mx-5 mb-3 sm:mb-4 p-3 sm:p-4 bg-gray-50 rounded-xl border border-gray-100">
-        <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words">
+      <div className="mx-3 sm:mx-5 mb-3 sm:mb-4 py-3 sm:py-4 pl-4 pr-3 sm:pr-4 bg-gray-50 rounded-sm border-l-2 border-primary/60">
+        <p className="font-display text-base text-gray-800 leading-relaxed whitespace-pre-wrap break-words">
           {displayText}
         </p>
         {isLong && (
           <button
             onClick={() => setExpanded((prev) => !prev)}
-            className="mt-2 text-primary text-xs font-semibold hover:underline"
+            className="mt-2 text-primary text-[11px] font-semibold uppercase tracking-[0.15em] hover:underline"
           >
             {expanded ? "Show less" : "Read more"}
           </button>
@@ -179,7 +180,7 @@ function AdminTestimonyCard({
           <button
             onClick={() => onApprove(testimony.id)}
             disabled={acting === testimony.id}
-            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm hover:bg-emerald-100 transition-colors cursor-pointer disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold uppercase tracking-[0.12em] hover:bg-emerald-100 transition-colors cursor-pointer disabled:opacity-50"
           >
             {acting === testimony.id ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -191,7 +192,7 @@ function AdminTestimonyCard({
           <button
             onClick={() => onReject(testimony.id)}
             disabled={acting === testimony.id}
-            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-red-50 border border-red-200 text-red-600 font-bold text-sm hover:bg-red-100 transition-colors cursor-pointer disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-full bg-red-50 border border-red-200 text-red-600 text-xs font-semibold uppercase tracking-[0.12em] hover:bg-red-100 transition-colors cursor-pointer disabled:opacity-50"
           >
             {acting === testimony.id ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -210,7 +211,7 @@ function AdminTestimonyCard({
             <button
               onClick={() => onApprove(testimony.id)}
               disabled={acting === testimony.id}
-              className="flex-1 flex items-center justify-center gap-2 h-9 rounded-xl bg-gray-50 border border-gray-200 text-gray-600 font-medium text-xs hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-colors cursor-pointer disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 h-9 rounded-full bg-white border border-gray-300 text-gray-600 font-medium text-xs hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-colors cursor-pointer disabled:opacity-50"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span className="sm:inline">Approve</span>
@@ -221,7 +222,7 @@ function AdminTestimonyCard({
             <button
               onClick={() => onReject(testimony.id)}
               disabled={acting === testimony.id}
-              className="flex-1 flex items-center justify-center gap-2 h-9 rounded-xl bg-gray-50 border border-gray-200 text-gray-600 font-medium text-xs hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 h-9 rounded-full bg-white border border-gray-300 text-gray-600 font-medium text-xs hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
             >
               <ShieldX className="w-3.5 h-3.5" />
               <span className="sm:inline">Revoke</span>
@@ -322,16 +323,19 @@ export default function AdminTestimoniesPage() {
   return (
     <div className="min-h-screen p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto overflow-x-hidden">
       {/* Page header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg shadow-primary/20">
-            <MessageCircleHeart className="w-5 h-5 text-white" />
+      <div className="mb-8 pb-6 border-b border-gray-200">
+        <div className="flex items-center gap-4 mb-2">
+          <div className="w-11 h-11 rounded-full border border-gray-200 bg-white flex items-center justify-center">
+            <MessageCircleHeart
+              className="w-5 h-5 text-primary"
+              strokeWidth={1.5}
+            />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-              Testimony Dashboard
+            <h1 className="font-display text-3xl sm:text-4xl leading-tight text-gray-900">
+              Testimony <em className="italic text-primary">Dashboard</em>
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
               Review & verify submitted testimonies
             </p>
           </div>
@@ -369,24 +373,24 @@ export default function AdminTestimoniesPage() {
       {/* Filter tabs + search */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
         <div className="overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory -mx-3 px-3 sm:mx-0 sm:px-0">
-          <div className="flex items-center gap-1 sm:gap-1.5 p-1 bg-gray-100/80 rounded-2xl w-max">
+          <div className="flex items-center gap-1 sm:gap-2 border-b border-gray-200 w-max">
             {FILTER_TABS.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap snap-start ${
+                className={`-mb-px flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2.5 sm:py-3 border-b-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap snap-start ${
                   activeFilter === tab.id
-                    ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
-                    : "text-gray-500 hover:text-gray-700 hover:bg-white/50"
+                    ? "border-primary text-gray-900"
+                    : "border-transparent text-gray-500 hover:text-gray-800"
                 }`}
               >
                 <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 {tab.label}
                 <span
-                  className={`ml-0.5 sm:ml-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] ${
+                  className={`ml-0.5 sm:ml-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] tabular-nums ${
                     activeFilter === tab.id
                       ? "bg-primary text-white"
-                      : "bg-gray-200 text-gray-500"
+                      : "bg-gray-100 text-gray-500"
                   }`}
                 >
                   {counts[tab.id]}
@@ -402,7 +406,7 @@ export default function AdminTestimoniesPage() {
           placeholder="Search name, location..."
           wrapperClassName="flex-1 w-full lg:max-w-md"
           iconClassName="left-3 sm:left-4"
-          className="h-10 sm:h-12 pl-10 sm:pl-12 pr-3 sm:pr-4 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary"
+          className="h-10 sm:h-11 pl-10 sm:pl-12 pr-3 sm:pr-4 rounded-sm border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
 
@@ -416,10 +420,13 @@ export default function AdminTestimoniesPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20">
-          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
-            <MessageCircleHeart className="w-8 h-8 text-gray-300" />
+          <div className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center mx-auto mb-4">
+            <MessageCircleHeart
+              className="w-7 h-7 text-gray-300"
+              strokeWidth={1.5}
+            />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-1">
+          <h3 className="font-display text-2xl text-gray-900 mb-1">
             {searchQuery ? "No results found" : "No testimonies yet"}
           </h3>
           <p className="text-muted-foreground text-sm">

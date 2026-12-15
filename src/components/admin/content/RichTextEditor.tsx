@@ -88,7 +88,11 @@ export function RichTextEditor({
         el.removeAttribute("lang");
         el.removeAttribute("face");
       });
-      document.execCommand("insertHTML", false, cleanInlineStyles(tmp.innerHTML));
+      document.execCommand(
+        "insertHTML",
+        false,
+        cleanInlineStyles(tmp.innerHTML),
+      );
     } else {
       document.execCommand("insertText", false, text);
     }
@@ -250,8 +254,8 @@ export function RichTextEditor({
   ];
 
   return (
-    <div className="rounded-xl border border-gray-200 overflow-hidden bg-white">
-      <div className="flex flex-wrap items-center gap-1 px-3 py-2 border-b border-gray-100 bg-gray-50/80">
+    <div className="rounded-sm border border-gray-200 overflow-hidden bg-white focus-within:border-primary transition-colors">
+      <div className="flex flex-wrap items-center gap-1 px-3 py-2 border-b border-gray-200 bg-gray-50">
         <SelectField
           aria-label="Text format"
           value={blockFormat}
@@ -265,7 +269,7 @@ export function RichTextEditor({
             restoreSelection(pendingSelection.current);
             applyBlockFormat(e.target.value);
           }}
-          className="h-9 pl-3 pr-8 text-xs font-medium bg-white"
+          className="h-9 pl-3 pr-8 rounded-sm border-gray-200 text-xs font-medium bg-white"
           chevronClassName="right-2 w-3.5 h-3.5"
           wrapperClassName="w-36"
         >
@@ -292,7 +296,7 @@ export function RichTextEditor({
                 e.preventDefault();
               }}
               onClick={() => btn.action?.()}
-              className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-200/60 transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-full text-gray-500 hover:text-primary hover:bg-white transition-colors cursor-pointer"
             >
               <Icon className="w-4 h-4" />
             </button>

@@ -42,7 +42,10 @@ import {
   Timer,
 } from "lucide-react";
 import { m as motion, AnimatePresence } from "framer-motion";
-import { AdminThemeToggle, useAdminTheme } from "@/components/admin/AdminThemeToggle";
+import {
+  AdminThemeToggle,
+  useAdminTheme,
+} from "@/components/admin/AdminThemeToggle";
 import "./admin-theme.css";
 
 // ──────────────────────────────────────────────
@@ -272,7 +275,9 @@ export default function AdminLayout({
     return (
       <div className="-mt-16 min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50">
         <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-muted-foreground font-medium">Checking access…</p>
+        <p className="font-display text-lg italic text-gray-500">
+          Checking access…
+        </p>
       </div>
     );
   }
@@ -282,22 +287,25 @@ export default function AdminLayout({
   // ════════════════════════════════════════════
   if (!user) {
     return (
-      <div className="-mt-16 min-h-screen flex items-center justify-center bg-linear-to-br from-gray-50 via-white to-primary/5 p-4">
+      <div className="-mt-16 min-h-screen flex items-center justify-center bg-gray-50 p-4">
         <motion.div
           initial={{ opacity: 0, y: 30, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5 }}
           className="w-full max-w-md"
         >
-          <div className="rounded-3xl border border-gray-100 bg-white shadow-2xl shadow-primary/5 overflow-hidden">
+          <div className="relative rounded-sm border border-gray-200 bg-white overflow-hidden">
             {/* Top accent */}
-            <div className="h-1.5 bg-linear-to-r from-primary via-amber-400 to-primary" />
+            <span
+              aria-hidden
+              className="absolute left-0 top-0 h-0.5 w-24 bg-primary"
+            />
 
             <div className="p-8 sm:p-10">
               {/* Church emblem: on a fixed white tile (bg-[#fff], not
                   bg-white) so its black tree stays visible in dark mode. */}
               <div className="flex justify-center mb-6">
-                <div className="w-20 h-20 rounded-2xl bg-[#fff] ring-1 ring-black/5 shadow-sm flex items-center justify-center">
+                <div className="w-20 h-20 rounded-full bg-[#fff] ring-1 ring-black/5 flex items-center justify-center">
                   <Image
                     src="/nlwc-emblem.png"
                     alt="The New & Living Way Church, Ikorodu"
@@ -309,16 +317,21 @@ export default function AdminLayout({
                 </div>
               </div>
 
-              <h1 className="text-2xl font-bold text-center text-gray-900 mb-1">
-                Admin Access
+              <p className="mb-3 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
+                <span aria-hidden className="h-px w-6 bg-primary" />
+                NLWC Admin
+                <span aria-hidden className="h-px w-6 bg-primary" />
+              </p>
+              <h1 className="font-display text-4xl text-center text-gray-900 mb-2">
+                Admin <em className="italic text-primary">Access</em>
               </h1>
-              <p className="text-sm text-center text-muted-foreground mb-8">
+              <p className="text-sm text-center text-gray-500 mb-8">
                 Sign in to manage church content
               </p>
 
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-2">
                     Email
                   </label>
                   <div className="relative">
@@ -327,7 +340,7 @@ export default function AdminLayout({
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-12 pl-11 pr-4 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                      className="w-full h-12 pl-11 pr-4 rounded-sm border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                       placeholder="admin@nlwc.church"
                       required
                     />
@@ -335,7 +348,7 @@ export default function AdminLayout({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-2">
                     Password
                   </label>
                   <div className="relative">
@@ -344,7 +357,7 @@ export default function AdminLayout({
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full h-12 pl-11 pr-12 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                      className="w-full h-12 pl-11 pr-12 rounded-sm border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                       placeholder="••••••••"
                       required
                     />
@@ -368,7 +381,7 @@ export default function AdminLayout({
                       initial={{ opacity: 0, y: -5 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="text-sm text-red-500 bg-red-50 px-4 py-3 rounded-xl"
+                      className="text-sm text-red-600 bg-red-50 border-l-2 border-red-500 px-4 py-3 rounded-sm"
                     >
                       {loginError}
                     </motion.p>
@@ -378,7 +391,7 @@ export default function AdminLayout({
                 <button
                   type="submit"
                   disabled={loggingIn}
-                  className="w-full h-12 rounded-xl bg-primary cursor-pointer text-white font-bold text-sm shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-full bg-primary cursor-pointer text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {loggingIn ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -391,7 +404,7 @@ export default function AdminLayout({
             </div>
           </div>
 
-          <p className="text-center text-xs text-muted-foreground mt-6">
+          <p className="text-center font-display text-base italic text-gray-500 mt-6">
             <Link href="/" className="hover:text-primary transition-colors">
               ← Back to website
             </Link>
@@ -408,17 +421,20 @@ export default function AdminLayout({
     <AdminAuthContext.Provider value={{ user, logout }}>
       <div className="-mt-16 min-h-screen bg-gray-50 flex">
         {/* ── Desktop Sidebar ── */}
-        <aside className="hidden lg:flex flex-col w-72 bg-white border-r border-gray-100 fixed inset-y-0 left-0 z-40">
+        <aside className="hidden lg:flex flex-col w-72 bg-white border-r border-gray-200 fixed inset-y-0 left-0 z-40">
           {/* Brand */}
-          <div className="h-16 flex items-center gap-3 px-6 border-b border-gray-100">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg shadow-primary/20">
-              <LayoutDashboard className="w-5 h-5 text-white" />
+          <div className="h-16 flex items-center gap-3 px-6 border-b border-gray-200">
+            <div className="w-9 h-9 rounded-full border border-primary/40 flex items-center justify-center">
+              <LayoutDashboard
+                className="w-4 h-4 text-primary"
+                strokeWidth={1.75}
+              />
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-900 leading-tight">
-                NLWC Admin
+              <p className="font-display text-lg text-gray-900 leading-tight">
+                NLWC <em className="italic text-primary">Admin</em>
               </p>
-              <p className="text-[10px] text-gray-400 font-medium tracking-wide uppercase">
+              <p className="text-[10px] text-gray-500 font-semibold tracking-[0.2em] uppercase">
                 Content Hub
               </p>
             </div>
@@ -432,17 +448,21 @@ export default function AdminLayout({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all ${
+                  className={`group flex items-center gap-3 px-4 py-3 border-l-2 text-sm transition-colors ${
                     active
-                      ? "bg-primary/10 text-primary font-semibold shadow-sm"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      ? "border-primary bg-gray-50 text-primary font-semibold"
+                      : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                   }`}
                 >
                   <item.icon
                     className={`w-5 h-5 ${active ? "text-primary" : "text-gray-400 group-hover:text-gray-600"}`}
                   />
                   <div>
-                    <p className="leading-tight">{item.label}</p>
+                    <p
+                      className={`leading-tight ${active ? "font-display text-base italic" : ""}`}
+                    >
+                      {item.label}
+                    </p>
                     <p
                       className={`text-[11px] mt-0.5 ${active ? "text-primary/60" : "text-gray-400"}`}
                     >
@@ -455,12 +475,11 @@ export default function AdminLayout({
           </nav>
 
           {/* User info + footer */}
-          <div className="p-4 border-t border-gray-100 space-y-3">
+          <div className="p-4 border-t border-gray-200 space-y-3">
             <AdminThemeToggle mode={theme.mode} setMode={theme.setMode} />
             {/* Logged-in user */}
             <div className="flex items-center gap-3 px-3 py-2">
               {user.photoURL ? (
-                 
                 // comes from an arbitrary provider host; not worth a
                 // next.config remotePatterns entry for one 32px image.
                 <img
@@ -498,14 +517,14 @@ export default function AdminLayout({
               href="/wp-admin"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-sm text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-500 hover:bg-gray-50 hover:text-primary transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               WordPress Dashboard
             </a>
             <Link
               href="/"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-sm text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-500 hover:bg-gray-50 hover:text-primary transition-colors"
             >
               ← Back to Website
             </Link>
@@ -513,15 +532,24 @@ export default function AdminLayout({
         </aside>
 
         {/* ── Mobile Top Bar ── */}
-        <div className="lg:hidden fixed top-0 left-0 right-0 z-50 h-14 bg-white/90 backdrop-blur-xl border-b border-gray-100 flex items-center justify-between px-4">
+        <div className="lg:hidden fixed top-0 left-0 right-0 z-50 h-14 bg-white/90 backdrop-blur-xl border-b border-gray-200 flex items-center justify-between px-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-linear-to-br from-primary to-amber-500 flex items-center justify-center">
-              <LayoutDashboard className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 rounded-full border border-primary/40 flex items-center justify-center">
+              <LayoutDashboard
+                className="w-4 h-4 text-primary"
+                strokeWidth={1.75}
+              />
             </div>
-            <span className="text-sm font-bold text-gray-900">NLWC Admin</span>
+            <span className="font-display text-lg text-gray-900">
+              NLWC <em className="italic text-primary">Admin</em>
+            </span>
           </div>
           <div className="flex items-center gap-2">
-            <AdminThemeToggle mode={theme.mode} setMode={theme.setMode} compact />
+            <AdminThemeToggle
+              mode={theme.mode}
+              setMode={theme.setMode}
+              compact
+            />
             <button
               onClick={logout}
               className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
@@ -560,8 +588,8 @@ export default function AdminLayout({
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
                 className="lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl"
               >
-                <div className="h-14 flex items-center justify-between px-5 border-b border-gray-100">
-                  <span className="text-sm font-bold text-gray-900">
+                <div className="h-14 flex items-center justify-between px-5 border-b border-gray-200">
+                  <span className="font-display text-lg text-gray-900">
                     Navigation
                   </span>
                   <button
@@ -579,10 +607,10 @@ export default function AdminLayout({
                         key={item.href}
                         href={item.href}
                         onClick={() => setSidebarOpen(false)}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all ${
+                        className={`flex items-center gap-3 px-4 py-3 border-l-2 text-sm transition-colors ${
                           active
-                            ? "bg-primary/10 text-primary font-semibold"
-                            : "text-gray-600 hover:bg-gray-50"
+                            ? "border-primary bg-gray-50 text-primary font-semibold"
+                            : "border-transparent text-gray-600 hover:bg-gray-50"
                         }`}
                       >
                         <item.icon className="w-5 h-5" />
@@ -591,7 +619,7 @@ export default function AdminLayout({
                     );
                   })}
                 </nav>
-                <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100 space-y-2">
+                <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 space-y-2">
                   <div className="flex items-center gap-2.5 px-1 min-w-0">
                     {user.photoURL ? (
                       // eslint-disable-next-line @next/next/no-img-element -- see desktop sidebar
@@ -646,23 +674,29 @@ export default function AdminLayout({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="w-full max-w-sm rounded-3xl bg-white shadow-2xl overflow-hidden"
+                className="relative w-full max-w-sm rounded-sm border border-gray-200 bg-white shadow-2xl overflow-hidden"
               >
-                <div className="h-1.5 bg-linear-to-r from-amber-400 via-red-400 to-amber-400" />
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-0 h-0.5 w-20 bg-primary"
+                />
                 <div className="p-8 text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto mb-5">
-                    <Timer className="w-8 h-8 text-amber-500" />
+                  <div className="w-16 h-16 rounded-full border border-amber-200 bg-amber-50 flex items-center justify-center mx-auto mb-5">
+                    <Timer
+                      className="w-7 h-7 text-amber-600"
+                      strokeWidth={1.5}
+                    />
                   </div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-2">
-                    Session Expired
+                  <h2 className="font-display text-3xl text-gray-900 mb-2">
+                    Session <em className="italic text-primary">Expired</em>
                   </h2>
-                  <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
+                  <p className="text-sm text-gray-500 mb-6 leading-relaxed">
                     You&apos;ve been inactive for 30 minutes and your session
                     has expired for security reasons.
                   </p>
                   <button
                     onClick={handleSessionRelogin}
-                    className="w-full h-12 rounded-xl bg-primary cursor-pointer text-white font-bold text-sm shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-full bg-primary cursor-pointer text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
                   >
                     <Lock className="w-4 h-4" />
                     Login Again
