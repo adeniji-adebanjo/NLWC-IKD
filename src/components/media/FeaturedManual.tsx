@@ -4,13 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { m as motion } from "framer-motion";
-import {
-  BookMarked,
-  Calendar,
-  Clock,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { BookMarked, Calendar, Clock, ArrowRight } from "lucide-react";
 import type { SundaySchoolManual } from "@/lib/wordpress";
 
 interface FeaturedManualProps {
@@ -44,15 +38,11 @@ export default function FeaturedManual({ manual }: FeaturedManualProps) {
     >
       <Link
         href={`/manuals/${manual.slug}`}
-        className="group block relative overflow-hidden rounded-[32px] border border-amber-500/20 bg-white shadow-2xl shadow-amber-500/5"
+        className="group block relative overflow-hidden rounded-sm bg-ink text-white"
       >
-        {/* Decorative glow */}
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-colors duration-500" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-colors duration-500" />
-
         <div className="relative flex flex-col md:flex-row items-stretch">
           {/* Visual side */}
-          <div className="md:w-2/5 relative min-h-[220px] md:min-h-[340px] overflow-hidden bg-linear-to-br from-amber-600 via-orange-500 to-yellow-500">
+          <div className="md:w-2/5 relative min-h-[220px] md:min-h-[380px] overflow-hidden bg-ink">
             <Image
               src={manual.thumbnail || BIBLE_IMAGE}
               /* The Bible photo is decorative — the lesson title sits beside it
@@ -64,59 +54,57 @@ export default function FeaturedManual({ manual }: FeaturedManualProps) {
               /* The hero sits above the fold and is now always an image, so it
                  is the page's LCP element — load it eagerly. */
               priority
-              className="object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
+              className="object-cover opacity-80 group-hover:scale-[1.03] transition-transform duration-700"
             />
 
-            <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent md:bg-linear-to-r" />
+            <div className="absolute inset-0 bg-linear-to-t from-ink/70 to-transparent md:bg-linear-to-l md:from-ink md:via-ink/20" />
 
             <div className="absolute bottom-6 left-6 md:top-8 md:left-8">
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-3 text-white text-[11px] font-semibold uppercase tracking-[0.25em]">
+                <span aria-hidden className="h-px w-8 bg-primary" />
                 This Week&apos;s Lesson
               </span>
             </div>
           </div>
 
           {/* Content side */}
-          <div className="md:w-3/5 p-8 md:p-12 flex flex-col justify-center">
+          <div className="md:w-3/5 p-7 sm:p-8 md:p-12 flex flex-col justify-center border-t-2 md:border-t-0 md:border-l-2 border-primary">
             {manual.theme && (
-              <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 mb-4 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold uppercase tracking-wider">
-                <BookMarked className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-2 self-start mb-4 text-primary text-[11px] font-semibold uppercase tracking-[0.25em]">
+                <BookMarked className="w-3.5 h-3.5" strokeWidth={1.5} />
                 {manual.theme}
               </span>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 text-amber-600 font-semibold">
-              <span className="inline-flex items-center gap-2 text-sm md:text-base">
-                <Calendar className="w-4 h-4" />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-5 text-white/60">
+              <span className="inline-flex items-center gap-2 text-sm">
+                <Calendar className="w-4 h-4 text-primary" strokeWidth={1.5} />
                 {manual.formattedDate}
               </span>
-              <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="w-4 h-4 text-amber-500" />
+              <span className="inline-flex items-center gap-2 text-sm">
+                <Clock className="w-4 h-4 text-primary" strokeWidth={1.5} />
                 {manual.readingTime} min read
               </span>
             </div>
 
-            <h2
-              className="text-2xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight group-hover:text-amber-600 transition-colors duration-300 line-clamp-3"
-            >
+            <h2 className="font-display font-medium text-3xl md:text-5xl text-white mb-5 leading-[1.05] tracking-[-0.01em] group-hover:text-primary transition-colors duration-300 line-clamp-3">
               {manual.title}
             </h2>
 
             {manual.lesson && (
-              <p className="text-sm font-semibold text-amber-700/90 mb-3">
+              <p className="font-display italic text-xl text-primary mb-3">
                 Lesson: {manual.lesson}
               </p>
             )}
 
-            <p className="text-gray-600 text-base md:text-lg mb-8 line-clamp-2 max-w-xl">
+            <p className="text-white/65 text-base md:text-lg mb-8 line-clamp-2 max-w-xl leading-relaxed">
               {manual.excerpt ||
                 "Dive into this week's Sunday School lesson and grow in the Word."}
             </p>
 
-            <span className="inline-flex items-center gap-2 self-start h-13 px-8 rounded-full bg-amber-500 text-white font-bold text-base md:text-lg shadow-xl shadow-amber-500/20 group-hover:shadow-amber-500/30 group-hover:scale-[1.02] active:scale-95 transition-all">
+            <span className="inline-flex items-center gap-2 self-start h-12 px-7 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] group-hover:bg-white group-hover:text-ink active:scale-95 transition-colors">
               Read Now
-              <ArrowRight className="w-5 h-5" />
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </span>
           </div>
         </div>

@@ -25,7 +25,7 @@ export default function VideoMessagesPage() {
         backgroundImage="https://res.cloudinary.com/dj7rh8h6r/image/upload/v1774247833/nlwc-ikd-assets/ygkueoffnv3wvqy4d7ir.avif"
       />
 
-      <SectionContainer className="py-12 sm:py-20">
+      <SectionContainer className="bg-paper py-12 sm:py-20">
         <VideoMessagesContent />
       </SectionContainer>
     </div>

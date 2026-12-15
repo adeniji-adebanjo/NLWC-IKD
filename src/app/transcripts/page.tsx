@@ -34,12 +34,12 @@ export default function TranscriptsPage() {
         backgroundImage="https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=2070&auto=format&fit=crop"
       />
 
-      <SectionContainer>
+      <SectionContainer className="bg-paper pt-10 sm:pt-16">
         <Suspense
           fallback={
             <div className="flex flex-col items-center justify-center py-20">
               <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-              <p className="text-muted-foreground font-medium text-lg">
+              <p className="font-display italic text-ink/60 text-xl">
                 Loading transcripts...
               </p>
             </div>

@@ -57,13 +57,13 @@ function VideoProgressBar({ videoId }: { videoId: string }) {
 
   return (
     <div className="absolute bottom-0 left-0 right-0 z-10">
-      <div className="h-1.5 bg-black/30">
+      <div className="h-1 bg-ink/40">
         <div
           className="h-full bg-primary transition-[width] duration-300"
           style={{ width: `${percent}%` }}
         />
       </div>
-      <div className="absolute right-2 bottom-2 bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+      <div className="absolute right-2 bottom-2 bg-ink/80 text-white text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-sm">
         {formatProgressTime(progress.currentTime)} /{" "}
         {formatProgressTime(progress.duration)}
       </div>
@@ -438,27 +438,33 @@ export default function VideoMessagesContent({
       </AnimatePresence>
 
       {/* Controls: Search + Filters */}
-      <div className="flex flex-col md:flex-row gap-4 max-w-5xl mx-auto">
+      <div className="flex flex-col md:flex-row md:items-end gap-4">
         {/* Search */}
         <div className="relative flex-1 group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-primary transition-colors" />
+          <Search
+            className="absolute left-0 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/40 group-focus-within:text-primary transition-colors"
+            strokeWidth={1.5}
+          />
           <input
             type="text"
             aria-label="Search video messages"
             placeholder="Search by title, date, minister, or category..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-12 sm:h-14 pl-12 pr-4 rounded-2xl border border-gray-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-gray-900 shadow-sm"
+            className="w-full h-12 sm:h-14 pl-8 pr-2 border-0 border-b-2 border-ink/15 bg-transparent focus:outline-none focus:border-primary transition-colors text-ink placeholder:text-ink/40 font-display text-lg sm:text-2xl"
           />
         </div>
 
         {/* Minister Filter */}
         <div className="relative w-full md:w-56">
-          <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+          <User
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none"
+            strokeWidth={1.5}
+          />
           <select
             value={selectedMinister}
             onChange={(e) => setSelectedMinister(e.target.value)}
-            className="w-full h-12 sm:h-14 pl-12 pr-10 rounded-2xl border border-gray-200 bg-white appearance-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-gray-900 shadow-sm font-medium cursor-pointer"
+            className="w-full h-11 sm:h-12 pl-11 pr-10 rounded-full border border-ink/15 bg-transparent appearance-none hover:border-ink focus:border-primary focus:outline-none transition-colors text-ink text-sm font-medium cursor-pointer"
           >
             {ministers.map((m) => (
               <option key={m} value={m}>
@@ -466,17 +472,20 @@ export default function VideoMessagesContent({
               </option>
             ))}
           </select>
-          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/40 pointer-events-none" />
         </div>
 
         {/* Service Category Filter */}
         {serviceCategories.length > 1 && (
           <div className="relative w-full md:w-56">
-            <Tag className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+            <Tag
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none"
+              strokeWidth={1.5}
+            />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full h-12 sm:h-14 pl-12 pr-10 rounded-2xl border border-gray-200 bg-white appearance-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-gray-900 shadow-sm font-medium cursor-pointer"
+              className="w-full h-11 sm:h-12 pl-11 pr-10 rounded-full border border-ink/15 bg-transparent appearance-none hover:border-ink focus:border-primary focus:outline-none transition-colors text-ink text-sm font-medium cursor-pointer"
             >
               {serviceCategories.map((c) => (
                 <option key={c} value={c}>
@@ -484,7 +493,7 @@ export default function VideoMessagesContent({
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/40 pointer-events-none" />
           </div>
         )}
       </div>
@@ -506,28 +515,33 @@ export default function VideoMessagesContent({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="group relative flex flex-col bg-white rounded-3xl border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 cursor-pointer"
+                className="group relative flex flex-col bg-white rounded-sm border border-ink/10 overflow-hidden hover:border-ink/30 transition-colors duration-300 cursor-pointer"
                 onClick={() => handleVideoClick(video)}
               >
+                {/* Orange rule that grows along the top on hover */}
+                <span
+                  aria-hidden
+                  className="absolute top-0 left-0 z-20 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full"
+                />
                 {/* Video Preview */}
-                <div className="relative aspect-video overflow-hidden bg-gray-900">
+                <div className="relative aspect-video overflow-hidden bg-ink">
                   <Image
                     src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
                     alt={video.title || "Video thumbnail"}
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-110 opacity-80"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105 opacity-90"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500" />
+                  <div className="absolute inset-0 bg-ink/15 group-hover:bg-ink/40 transition-colors duration-500" />
 
                   {/* Play Button Overlay */}
                   <div className="absolute inset-0 flex items-center justify-center">
                     <motion.div
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.9 }}
-                      className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300 shadow-xl"
+                      className="w-14 h-14 rounded-full bg-ink/40 backdrop-blur-sm border border-white/40 flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-colors duration-300"
                     >
-                      <Play className="w-6 h-6 text-white fill-white ml-1" />
+                      <Play className="w-5 h-5 text-white fill-white ml-0.5" />
                     </motion.div>
                   </div>
 
@@ -536,31 +550,36 @@ export default function VideoMessagesContent({
                 </div>
 
                 {/* Content */}
-                <div className="p-6 flex-1 flex flex-col justify-between">
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-primary/5 flex items-center justify-center text-primary">
-                          <Calendar className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="text-xs font-bold text-gray-500">
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Calendar
+                          className="w-3.5 h-3.5 text-primary"
+                          strokeWidth={1.5}
+                        />
+                        <span className="text-xs text-ink/55">
                           {video.date}
                         </span>
                       </div>
                       {video.minister && (
-                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 text-gray-600 text-[10px] font-bold uppercase tracking-wider">
-                          <User className="w-3 h-3" />
+                        <div className="flex min-w-0 items-center gap-1.5 text-ink/55 text-[10px] font-semibold uppercase tracking-[0.15em] truncate">
+                          <User
+                            className="w-3 h-3 shrink-0 text-primary"
+                            strokeWidth={1.5}
+                          />
                           {video.minister}
                         </div>
                       )}
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                    <h3 className="font-display font-medium text-xl sm:text-2xl text-ink leading-tight group-hover:text-primary transition-colors line-clamp-2">
                       {video.title}
                     </h3>
                   </div>
 
-                  <div className="mt-5 pt-5 border-t border-gray-50 flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/40">
+                  <div className="mt-5 pt-4 border-t border-dashed border-ink/15 flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+                      <span aria-hidden className="h-px w-4 bg-primary" />
                       {video.serviceCategory || "Video Message"}
                     </span>
                     <div className="flex items-center gap-3">
@@ -568,7 +587,7 @@ export default function VideoMessagesContent({
                       <button
                         type="button"
                         title="Share this video"
-                        className="p-2 rounded-full hover:bg-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="p-2 rounded-full text-ink/45 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
                         onClick={(e) => {
                           e.stopPropagation();
                           // Shareable, human-readable deep link; the page opens
@@ -591,9 +610,12 @@ export default function VideoMessagesContent({
                         }}
                         aria-label="Share video"
                       >
-                        <Share2 className="w-4 h-4 text-gray-400 group-hover:text-primary transition-colors" />
+                        <Share2 className="w-4 h-4" />
                       </button>
-                      <Youtube className="w-5 h-5 text-gray-300 group-hover:text-red-600 transition-colors" />
+                      <Youtube
+                        className="w-5 h-5 text-ink/25 group-hover:text-ink/60 transition-colors"
+                        strokeWidth={1.5}
+                      />
                     </div>
                   </div>
                 </div>
@@ -604,8 +626,8 @@ export default function VideoMessagesContent({
       </div>
 
       {filteredVideos.length === 0 && (
-        <div className="text-center py-20 bg-gray-50 rounded-[40px] border border-dashed border-gray-200">
-          <p className="text-muted-foreground font-medium">
+        <div className="text-center py-20 border-y border-ink/10">
+          <p className="font-display text-2xl sm:text-3xl text-ink">
             No results found matching your criteria
           </p>
           <button
@@ -614,7 +636,7 @@ export default function VideoMessagesContent({
               setSelectedMinister("All");
               setSelectedCategory("All");
             }}
-            className="mt-4 text-primary font-bold hover:underline"
+            className="mt-6 px-6 py-3 rounded-full border border-ink/15 text-xs font-semibold uppercase tracking-[0.15em] text-ink hover:border-primary hover:text-primary transition-colors"
           >
             Clear all filters
           </button>
@@ -631,13 +653,13 @@ export default function VideoMessagesContent({
                 window.scrollTo({ top: 300, behavior: "smooth" });
               }}
               disabled={currentPage === 1}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               aria-label="Previous Page"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 px-2">
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                 (pageNum) => {
                   // Show only current page, 1, last page, and 1 sibling for large total pages
@@ -649,7 +671,10 @@ export default function VideoMessagesContent({
                     // Show ellipsis if needed
                     if (pageNum === 2 || pageNum === totalPages - 1) {
                       return (
-                        <span key={pageNum} className="text-gray-400">
+                        <span
+                          key={pageNum}
+                          className="font-display text-xl text-ink/35"
+                        >
                           ...
                         </span>
                       );
@@ -664,10 +689,13 @@ export default function VideoMessagesContent({
                         setCurrentPage(pageNum);
                         window.scrollTo({ top: 300, behavior: "smooth" });
                       }}
-                      className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl font-bold transition-all shadow-sm text-sm sm:text-base ${
+                      aria-current={
+                        currentPage === pageNum ? "page" : undefined
+                      }
+                      className={`w-9 h-10 sm:w-11 sm:h-11 font-display text-xl sm:text-2xl tabular-nums lining-nums border-b-2 transition-colors ${
                         currentPage === pageNum
-                          ? "bg-primary text-white scale-105 sm:scale-110 shadow-lg shadow-primary/20"
-                          : "bg-white border border-gray-200 text-gray-600 hover:border-primary hover:text-primary"
+                          ? "border-primary text-primary italic"
+                          : "border-transparent text-ink/55 hover:text-ink"
                       }`}
                     >
                       {pageNum}
@@ -683,14 +711,14 @@ export default function VideoMessagesContent({
                 window.scrollTo({ top: 300, behavior: "smooth" });
               }}
               disabled={currentPage === totalPages}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               aria-label="Next Page"
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
 
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/45">
             Page {currentPage} of {totalPages} • {filteredVideos.length}{" "}
             messages
           </p>
@@ -705,7 +733,7 @@ export default function VideoMessagesContent({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/95 backdrop-blur-md"
+              className="absolute inset-0 bg-ink/95 backdrop-blur-md"
               aria-hidden="true"
             />
 
@@ -717,13 +745,13 @@ export default function VideoMessagesContent({
               role="dialog"
               aria-modal="true"
               aria-label={selectedVideo.title || "Video message"}
-              className="relative w-full max-w-5xl aspect-video bg-black rounded-none sm:rounded-3xl overflow-hidden shadow-2xl"
+              className="relative w-full max-w-5xl aspect-video bg-black rounded-none sm:rounded-sm overflow-hidden shadow-2xl ring-1 ring-white/10"
             >
               {/* Close Button */}
               <button
                 aria-label="Close video"
                 onClick={handleClosePlayer}
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md flex items-center justify-center text-white transition-all hover:scale-110 active:scale-90 border border-white/10"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-ink/60 hover:bg-primary backdrop-blur-md flex items-center justify-center text-white transition-colors active:scale-90 border border-white/20"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -735,17 +763,18 @@ export default function VideoMessagesContent({
               />
 
               {/* Info Overlay - Hidden on Mobile */}
-              <div className="hidden sm:block absolute bottom-0 left-0 right-0 p-6 sm:p-10 bg-linear-to-t from-black/80 to-transparent pointer-events-none z-20">
+              <div className="hidden sm:block absolute bottom-0 left-0 right-0 p-6 sm:p-10 bg-linear-to-t from-ink/85 to-transparent pointer-events-none z-20">
                 <div className="max-w-3xl">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="px-3 py-1 rounded-full bg-primary text-white text-[10px] font-black uppercase tracking-widest">
+                    <span className="flex items-center gap-3 text-primary text-[11px] font-semibold uppercase tracking-[0.25em]">
+                      <span aria-hidden className="h-px w-8 bg-primary" />
                       Now Playing
                     </span>
                     <span className="text-white/60 text-sm font-medium">
                       {selectedVideo.date} • {selectedVideo.minister}
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-white leading-tight">
+                  <h2 className="font-display font-medium text-2xl sm:text-3xl text-white leading-tight">
                     {selectedVideo.title}
                   </h2>
                 </div>

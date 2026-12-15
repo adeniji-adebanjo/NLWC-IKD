@@ -58,7 +58,7 @@ function LiveMediaCard({ item }: { item: MediaItem }) {
         transition={{ duration: 0.3 }}
         className="group cursor-pointer"
       >
-        <div className="relative aspect-video rounded-3xl overflow-hidden mb-4 shadow-md group-hover:shadow-2xl transition-all duration-500 bg-gray-100">
+        <div className="relative aspect-video rounded-sm overflow-hidden mb-4 bg-ink">
           {thumb ? (
             <Image
               src={thumb}
@@ -68,14 +68,18 @@ function LiveMediaCard({ item }: { item: MediaItem }) {
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 to-primary/5">
-              <Headphones className="w-12 h-12 text-primary/40" />
+            <div className="w-full h-full flex items-center justify-center bg-ink">
+              <Headphones className="w-12 h-12 text-primary" strokeWidth={1} />
             </div>
           )}
-          <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300" />
+          <div className="absolute inset-0 bg-ink/15 group-hover:bg-ink/45 transition-colors duration-300" />
+          <span
+            aria-hidden
+            className="absolute bottom-0 left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full"
+          />
 
           {/* Badge */}
-          <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-[10px] font-black text-primary flex items-center gap-1.5 uppercase tracking-widest shadow-lg">
+          <div className="absolute top-3 left-3 bg-ink/85 px-2.5 py-1 rounded-sm text-[10px] font-semibold text-white flex items-center gap-1.5 uppercase tracking-[0.2em]">
             {item.type === "video" ? (
               <Play className="w-3 h-3" />
             ) : (
@@ -86,20 +90,20 @@ function LiveMediaCard({ item }: { item: MediaItem }) {
 
           {/* Play overlay */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-2xl scale-90 opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
-              <Play className="w-6 h-6 text-primary fill-primary ml-1" />
+            <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center scale-90 opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
+              <Play className="w-5 h-5 text-white fill-white ml-0.5" />
             </div>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-black text-primary uppercase tracking-widest">
+          <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.2em]">
             {item.date}
           </p>
-          <h3 className="text-lg font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+          <h3 className="font-display font-medium text-2xl text-ink group-hover:text-primary transition-colors line-clamp-2 leading-tight">
             {item.title}
           </h3>
-          <p className="text-xs text-muted-foreground font-medium">{item.speaker}</p>
+          <p className="text-sm text-ink/55">{item.speaker}</p>
         </div>
       </motion.div>
     </Link>
@@ -112,7 +116,7 @@ function MediaSkeleton() {
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div key={i} className="space-y-3">
-          <Skeleton className="aspect-video w-full rounded-3xl" />
+          <Skeleton className="aspect-video w-full rounded-sm" />
           <Skeleton className="h-3 w-1/4" />
           <Skeleton className="h-5 w-full" />
           <Skeleton className="h-3 w-1/2" />
@@ -226,7 +230,7 @@ export default function MediaPage() {
         backgroundImage="https://res.cloudinary.com/dj7rh8h6r/image/upload/v1774247833/nlwc-ikd-assets/ygkueoffnv3wvqy4d7ir.avif"
       />
 
-      <SectionContainer>
+      <SectionContainer className="bg-paper pt-10 sm:pt-16">
         <div className="space-y-12">
           <MediaFilters
             activeTab={activeTab}
@@ -252,10 +256,10 @@ export default function MediaPage() {
                 key="error"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex flex-col items-center justify-center py-24 text-center space-y-4 bg-red-50/40 rounded-3xl border border-red-100"
+                className="flex flex-col items-center justify-center py-24 text-center space-y-4 rounded-sm border border-red-200"
               >
                 <AlertCircle className="w-10 h-10 text-red-400" />
-                <p className="text-gray-600 font-medium">
+                <p className="text-ink/65">
                   Could not load media at this time. Please try again later.
                 </p>
               </motion.div>
@@ -265,15 +269,15 @@ export default function MediaPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+                className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"
               >
                 {filteredMedia.map((item) => (
                   <LiveMediaCard key={`${item.type}-${item.id}`} item={item} />
                 ))}
 
                 {filteredMedia.length === 0 && (
-                  <div className="col-span-full py-32 text-center bg-gray-50 rounded-3xl border border-dashed text-muted-foreground">
-                    <p className="text-xl font-medium">
+                  <div className="col-span-full py-28 text-center rounded-sm border border-dashed border-ink/15 text-ink/55">
+                    <p className="font-display text-3xl text-ink">
                       No results found matching your search.
                     </p>
                     <button
@@ -281,7 +285,7 @@ export default function MediaPage() {
                         setSearchQuery("");
                         setActiveTab("all");
                       }}
-                      className="mt-4 text-primary font-bold hover:underline"
+                      className="mt-5 text-xs font-semibold uppercase tracking-[0.15em] text-primary hover:text-ink transition-colors"
                     >
                       Reset all filters
                     </button>
@@ -294,17 +298,20 @@ export default function MediaPage() {
       </SectionContainer>
 
       {/* ── Spiritual Resources ───────────────────────────────────────────── */}
-      <SectionContainer className="bg-gray-50">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <h4 className="text-primary font-bold uppercase tracking-widest text-sm mb-3">
-            — MORE FROM US
-          </h4>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight">
-            Spiritual <span className="text-primary">Resources</span>
-          </h2>
-          <p className="mt-4 text-muted-foreground text-lg leading-relaxed">
-            Curated materials to help you dig deeper into the Word, grow in
-            your faith, and keep the fire burning every day.
+      <SectionContainer className="bg-white border-t border-ink/10">
+        <div className="grid lg:grid-cols-12 gap-8 items-end mb-14">
+          <div className="lg:col-span-7">
+            <h4 className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55">
+              <span aria-hidden className="h-px w-8 bg-primary" />
+              More From Us
+            </h4>
+            <h2 className="mt-6 font-display font-medium text-4xl sm:text-5xl leading-[1.05] tracking-[-0.015em] text-ink">
+              Spiritual <em className="italic text-primary">Resources</em>
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-ink/65 text-lg leading-relaxed">
+            Curated materials to help you dig deeper into the Word, grow in your
+            faith, and keep the fire burning every day.
           </p>
         </div>
 
@@ -316,7 +323,7 @@ export default function MediaPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
-                className="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 cursor-pointer bg-white border border-gray-100 hover:-translate-y-1"
+                className="group relative rounded-sm overflow-hidden cursor-pointer bg-paper border border-ink/10 hover:border-ink/30 transition-colors duration-300"
               >
                 <div className="relative h-48 overflow-hidden">
                   <Image
@@ -326,20 +333,22 @@ export default function MediaPage() {
                     className="object-cover group-hover:scale-105 transition-transform duration-700"
                     sizes="(max-width: 768px) 100vw, 33vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  <div
-                    className={`absolute top-4 left-4 w-10 h-10 rounded-2xl ${section.iconBg} flex items-center justify-center shadow-md`}
-                  >
-                    <section.icon className="w-5 h-5" />
+                  <div className="absolute inset-0 bg-ink/25 group-hover:bg-ink/10 transition-colors duration-500" />
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full"
+                  />
+                  <div className="absolute top-4 left-4 w-10 h-10 rounded-full bg-ink/85 text-primary flex items-center justify-center">
+                    <section.icon className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                 </div>
 
                 <div className="p-6 space-y-2">
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-primary transition-colors flex items-center gap-2">
+                  <h3 className="font-display font-medium text-2xl text-ink group-hover:text-primary transition-colors flex items-center gap-2">
                     {section.label}
                     <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-sm text-ink/60 leading-relaxed">
                     {section.description}
                   </p>
                 </div>

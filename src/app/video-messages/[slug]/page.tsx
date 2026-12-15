@@ -150,7 +150,7 @@ export default async function SharedVideoMessagePage({ params }: Props) {
         backgroundImage={PAGE_HERO}
       />
 
-      <SectionContainer className="py-12 sm:py-20">
+      <SectionContainer className="bg-paper py-12 sm:py-20">
         <VideoMessagesContent openSlug={decodeURIComponent(slug)} />
       </SectionContainer>
     </div>
