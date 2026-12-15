@@ -128,10 +128,10 @@ export default function UsernamePrompt({
 
   // Determine input border color based on state
   const inputBorderClass = error
-    ? "border-red-300 focus:border-red-400 focus:ring-red-200/50"
+    ? "border-red-400 focus:border-red-500"
     : isAvailable === true
-      ? "border-green-300 focus:border-green-400 focus:ring-green-200/50"
-      : "border-gray-200 focus:border-primary focus:ring-primary/20";
+      ? "border-primary focus:border-primary"
+      : "border-ink/15 focus:border-primary";
 
   return (
     <motion.div
@@ -139,15 +139,19 @@ export default function UsernamePrompt({
       animate={{ opacity: 1, y: 0 }}
       className="max-w-md mx-auto"
     >
-      <div className="p-8 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-100/50 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
-          <User className="w-8 h-8 text-primary" />
+      <div className="relative bg-white rounded-sm border border-ink/10 p-8 sm:p-10 text-center">
+        <span
+          aria-hidden
+          className="absolute top-0 left-0 h-0.5 w-24 bg-primary"
+        />
+        <div className="w-14 h-14 rounded-full border border-ink/10 flex items-center justify-center mx-auto mb-6">
+          <User className="w-6 h-6 text-primary" strokeWidth={1.5} />
         </div>
 
-        <h3 className="text-xl font-bold text-gray-900 mb-2">
+        <h3 className="font-display font-medium text-3xl sm:text-4xl text-ink mb-3">
           Welcome to the Quiz!
         </h3>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="text-sm text-ink/60 leading-relaxed mb-8">
           Enter your name to track your score on the leaderboard. No account
           needed.
         </p>
@@ -163,15 +167,15 @@ export default function UsernamePrompt({
                 placeholder="Your name"
                 autoFocus
                 maxLength={30}
-                className={`w-full h-12 px-5 pr-10 rounded-2xl border focus:ring-2 outline-none transition-all font-medium text-sm text-center ${inputBorderClass}`}
+                className={`w-full h-12 px-5 pr-10 rounded-none border-0 border-b-2 bg-transparent outline-none transition-colors font-display text-2xl text-ink placeholder:text-ink/30 text-center ${inputBorderClass}`}
               />
               {/* Status indicator inside input */}
               {isValidLength && (
                 <span className="absolute right-3 top-1/2 -translate-y-1/2">
                   {checking ? (
-                    <Loader2 className="w-4 h-4 text-gray-400 animate-spin" />
+                    <Loader2 className="w-4 h-4 text-ink/40 animate-spin" />
                   ) : isAvailable === true ? (
-                    <CheckCircle2 className="w-4 h-4 text-green-500" />
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
                   ) : isAvailable === false ? (
                     <XCircle className="w-4 h-4 text-red-500" />
                   ) : null}
@@ -182,22 +186,22 @@ export default function UsernamePrompt({
             {error ? (
               <p className="mt-2 text-xs text-red-500 font-medium">{error}</p>
             ) : isAvailable === true ? (
-              <p className="mt-2 text-xs text-green-600 font-medium">
+              <p className="mt-2 text-xs text-primary font-medium">
                 Name is available!
               </p>
             ) : checking && isValidLength ? (
-              <p className="mt-2 text-xs text-gray-400 font-medium">
+              <p className="mt-2 text-xs text-ink/45">
                 Checking availability...
               </p>
             ) : null}
           </div>
 
-          <div className="text-left rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-gray-700 mb-1">
-              <ShieldCheck className="w-4 h-4 text-primary" />
+          <div className="text-left rounded-sm border border-ink/10 bg-paper p-5">
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/70 mb-2">
+              <ShieldCheck className="w-4 h-4 text-primary" strokeWidth={1.5} />
               Protect your score
             </p>
-            <p className="text-xs text-muted-foreground mb-3">
+            <p className="text-xs text-ink/55 mb-4">
               You&rsquo;ll need this answer to get your score back on another
               device. Not case-sensitive.
             </p>
@@ -206,7 +210,7 @@ export default function UsernamePrompt({
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 aria-label="Security question"
-                className="w-full h-11 pl-3 pr-9 rounded-xl border border-gray-200 bg-white text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                className="w-full h-11 pl-0 pr-9 rounded-none border-0 border-b-2 border-ink/15 bg-transparent text-sm text-ink appearance-none cursor-pointer focus:outline-none focus:border-primary"
               >
                 {SECURITY_QUESTIONS.map((q) => (
                   <option key={q} value={q}>
@@ -214,7 +218,7 @@ export default function UsernamePrompt({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <ChevronDown className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/40" />
             </div>
             <input
               type="text"
@@ -224,7 +228,7 @@ export default function UsernamePrompt({
               aria-label="Security answer"
               maxLength={200}
               autoComplete="off"
-              className="w-full h-11 px-3 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              className="w-full h-11 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -237,7 +241,7 @@ export default function UsernamePrompt({
               isAvailable !== true ||
               !answerValid
             }
-            className="w-full h-12 rounded-full font-bold cursor-pointer"
+            className="w-full h-12 rounded-full text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink cursor-pointer"
           >
             {loading ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -250,7 +254,7 @@ export default function UsernamePrompt({
         </form>
 
         {/* Returning user recovery */}
-        <p className="mt-5 text-xs text-muted-foreground">
+        <p className="mt-6 text-xs text-ink/55">
           Already played before?{" "}
           <button
             type="button"

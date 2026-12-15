@@ -210,7 +210,6 @@ export default function QuizPlayer({
     }
   }, [fetchNextQuestion, sessionId, category]);
 
-
   const handleSelect = useCallback((index: number) => {
     setSelectedAnswer(index);
   }, []);
@@ -479,8 +478,8 @@ export default function QuizPlayer({
   if (loadingQuestion && !current) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-100/50 flex justify-center py-20">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        <div className="relative p-6 sm:p-10 rounded-sm bg-white border border-ink/10 before:absolute before:top-0 before:left-0 before:z-10 before:h-0.5 before:w-24 before:bg-primary flex justify-center py-20">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -490,16 +489,16 @@ export default function QuizPlayer({
     return (
       <div className="max-w-2xl mx-auto">
         <QuizProgressBar correct={correct} total={total} current={total} />
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-100/50">
+        <div className="relative p-6 sm:p-10 rounded-sm bg-white border border-ink/10 before:absolute before:top-0 before:left-0 before:z-10 before:h-0.5 before:w-24 before:bg-primary">
           <div className="text-center space-y-4">
-            <h3 className="text-2xl font-bold text-gray-900">
+            <h3 className="font-display text-3xl font-medium text-ink">
               No More Questions Available
             </h3>
-            <p className="text-gray-600">
+            <p className="text-ink/70">
               You&apos;ve answered all available questions in this category.
             </p>
             {noNewFound && (
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-ink/45">
                 No new questions yet — check back later.
               </p>
             )}
@@ -508,7 +507,7 @@ export default function QuizPlayer({
                 variant="outline"
                 onClick={handleCheckForNew}
                 disabled={checkingForNew || submitting}
-                className="h-12 px-6 rounded-full font-bold cursor-pointer gap-2"
+                className="h-12 px-6 rounded-full border-ink/15 bg-transparent text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink hover:bg-transparent cursor-pointer gap-2"
               >
                 {checkingForNew ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -520,7 +519,7 @@ export default function QuizPlayer({
               <Button
                 onClick={handleFinishQuiz}
                 disabled={submitting}
-                className="h-12 px-8 rounded-full font-bold cursor-pointer"
+                className="h-12 px-8 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink cursor-pointer"
               >
                 View Results
               </Button>
@@ -560,7 +559,7 @@ export default function QuizPlayer({
         {/* Progress Bar */}
         <QuizProgressBar correct={correct} total={total} current={total + 1} />
 
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-100/50">
+        <div className="relative p-6 sm:p-10 rounded-sm bg-white border border-ink/10 before:absolute before:top-0 before:left-0 before:z-10 before:h-0.5 before:w-24 before:bg-primary">
           <AnimatePresence mode="wait">
             <QuestionCard
               key={current.id}
@@ -577,7 +576,7 @@ export default function QuizPlayer({
 
           {/* Action Buttons */}
           <motion.div
-            className="mt-8 flex justify-end gap-3"
+            className="mt-10 pt-6 border-t border-ink/10 flex justify-end gap-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: selectedAnswer !== null ? 1 : 0.4 }}
           >
@@ -585,7 +584,7 @@ export default function QuizPlayer({
               onClick={handleFinishQuiz}
               variant="outline"
               disabled={total === 0 || submitting}
-              className="h-12 px-6 rounded-full font-bold cursor-pointer"
+              className="h-12 px-6 rounded-full border-ink/15 bg-transparent text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink hover:bg-transparent cursor-pointer"
             >
               <Square className="w-4 h-4 mr-2" />
               Finish Quiz
@@ -595,7 +594,7 @@ export default function QuizPlayer({
               disabled={
                 selectedAnswer === null || submitting || loadingQuestion
               }
-              className="h-12 px-8 rounded-full font-bold cursor-pointer"
+              className="h-12 px-8 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink cursor-pointer"
             >
               {submitting || loadingQuestion ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

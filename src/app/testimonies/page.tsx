@@ -64,23 +64,25 @@ function PublicTestimonyCard({
       transition={{ duration: 0.5, delay: index * 0.08 }}
       className="group relative"
     >
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-primary/20 transition-all duration-500">
+      <div className="relative p-6 sm:p-8 rounded-sm bg-white border border-ink/10 hover:border-ink/30 transition-colors duration-300">
+        <span
+          aria-hidden
+          className="absolute -top-px left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full"
+        />
         {/* Quote icon */}
         <div className="mb-4">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Quote className="w-5 h-5 text-primary" />
-          </div>
+          <Quote className="w-7 h-7 text-primary" strokeWidth={1.25} />
         </div>
 
         {/* Testimony body */}
         <div className="mb-6">
-          <p className="text-gray-700 leading-relaxed text-[15px] whitespace-pre-wrap">
+          <p className="font-display italic text-ink/85 leading-relaxed text-xl whitespace-pre-wrap">
             &ldquo;{displayText}&rdquo;
           </p>
           {isLong && (
             <button
               onClick={() => setExpanded((prev) => !prev)}
-              className="mt-2 text-primary text-sm font-semibold hover:underline"
+              className="mt-3 text-primary text-[11px] font-semibold uppercase tracking-[0.2em] hover:text-ink transition-colors"
             >
               {expanded ? "Show less" : "Read more"}
             </button>
@@ -88,15 +90,15 @@ function PublicTestimonyCard({
         </div>
 
         {/* Footer: name + date */}
-        <div className="flex items-center gap-3 pt-4 border-t border-gray-50">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-primary/20">
+        <div className="flex items-center gap-3 pt-5 border-t border-dashed border-ink/15">
+          <div className="w-10 h-10 rounded-full border border-primary/40 flex items-center justify-center text-primary font-display text-xl">
             {testimony.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <h4 className="font-bold text-gray-900 text-sm">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink">
               {testimony.name}
             </h4>
-            <p className="text-xs text-muted-foreground">{date}</p>
+            <p className="mt-0.5 text-xs text-ink/50">{date}</p>
           </div>
         </div>
       </div>
@@ -219,24 +221,24 @@ function TestimonyForm() {
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="flex flex-col items-center justify-center text-center p-8 sm:p-12 bg-primary/5 rounded-3xl border border-primary/10 min-h-[400px]"
+        className="relative flex flex-col items-center justify-center text-center p-8 sm:p-12 bg-white rounded-sm border border-ink/10 min-h-[400px]"
       >
-        <div className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mb-6">
-          <CheckCircle2 className="w-10 h-10 text-primary" />
+        <div className="w-16 h-16 rounded-full border border-primary/40 flex items-center justify-center mb-6">
+          <CheckCircle2 className="w-7 h-7 text-primary" strokeWidth={1.5} />
         </div>
-        <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">
+        <h3 className="font-display font-medium text-4xl sm:text-5xl text-ink mb-4">
           Testimony Received!
         </h3>
-        <p className="text-base sm:text-lg text-muted-foreground mb-2 max-w-md">
+        <p className="text-base sm:text-lg text-ink/65 mb-2 max-w-md">
           Thank you for sharing your testimony. We&apos;ve received it.
         </p>
-        <p className="text-sm text-muted-foreground mb-8 max-w-md">
+        <p className="text-sm text-ink/55 mb-8 max-w-md leading-relaxed">
           Your testimony will be reviewed by our Pastors and, if approved,
           displayed publicly for others to be blessed.
         </p>
         <Button
           onClick={() => setFormStatus("idle")}
-          className="rounded-full px-8 h-12 cursor-pointer"
+          className="rounded-full px-8 h-12 text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors cursor-pointer"
         >
           Share Another Testimony
         </Button>
@@ -245,28 +247,33 @@ function TestimonyForm() {
   }
 
   return (
-    <div className="bg-white p-5 xs:p-8 md:p-12 rounded-3xl shadow-xl shadow-gray-100 border border-gray-100">
-      <div className="mb-6 md:mb-8">
+    <div className="relative bg-white p-6 xs:p-8 md:p-12 rounded-sm border border-ink/10">
+      <span
+        aria-hidden
+        className="absolute top-0 left-0 h-0.5 w-24 bg-primary"
+      />
+      <div className="mb-8 md:mb-10">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <PenLine className="w-5 h-5 text-primary" />
-          </div>
-          <h3 className="text-xl md:text-2xl font-bold text-gray-900">
-            Share Your Testimony
+          <PenLine
+            className="w-5 h-5 text-primary shrink-0"
+            strokeWidth={1.5}
+          />
+          <h3 className="font-display font-medium text-3xl md:text-4xl text-ink">
+            Share Your <em className="italic text-primary">Testimony</em>
           </h3>
         </div>
-        <p className="text-muted-foreground font-medium text-sm md:text-base">
+        <p className="text-ink/55 text-sm">
           Tell us what God has done for you. Fields marked * are required.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-6 md:space-y-7">
         {/* Name + Location */}
         <div className="grid md:grid-cols-2 gap-4 md:gap-5">
           <div className="space-y-2">
             <label
               htmlFor="testimony-name"
-              className="text-xs md:text-sm font-bold text-gray-700"
+              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55"
             >
               Full Name *
             </label>
@@ -276,15 +283,15 @@ function TestimonyForm() {
               type="text"
               id="testimony-name"
               placeholder="John Abiodun"
-              className="w-full h-12 md:h-14 px-4 md:px-6 rounded-2xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium text-sm md:text-base"
+              className="w-full h-12 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent focus:border-primary outline-none transition-colors font-display text-xl text-ink placeholder:text-ink/30"
             />
           </div>
           <div className="space-y-2">
             <label
               htmlFor="testimony-location"
-              className="text-xs md:text-sm font-bold text-gray-700 flex items-center gap-1.5"
+              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-1.5"
             >
-              <MapPin className="w-3.5 h-3.5 text-gray-400" /> Location *
+              <MapPin className="w-3.5 h-3.5 text-primary" /> Location *
             </label>
             <input
               name="location"
@@ -292,7 +299,7 @@ function TestimonyForm() {
               type="text"
               id="testimony-location"
               placeholder="Ikorodu, Lagos"
-              className="w-full h-12 md:h-14 px-4 md:px-6 rounded-2xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium text-sm md:text-base"
+              className="w-full h-12 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent focus:border-primary outline-none transition-colors font-display text-xl text-ink placeholder:text-ink/30"
             />
           </div>
         </div>
@@ -302,9 +309,9 @@ function TestimonyForm() {
           <div className="space-y-2">
             <label
               htmlFor="testimony-phone"
-              className="text-xs md:text-sm font-bold text-gray-700 flex items-center gap-1.5"
+              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-1.5"
             >
-              <Phone className="w-3.5 h-3.5 text-gray-400" /> Phone Number *
+              <Phone className="w-3.5 h-3.5 text-primary" /> Phone Number *
             </label>
             <PhoneInput
               country="ng"
@@ -317,17 +324,17 @@ function TestimonyForm() {
               enableSearch
               searchPlaceholder="Search country..."
               containerClass="!w-full"
-              inputClass="!w-full !h-12 md:!h-14 !px-4 md:!px-6 !pl-[48px] md:!pl-[56px] !rounded-2xl !border !border-gray-200 focus:!border-primary focus:!ring-[2px] focus:!ring-primary/20 !outline-none !transition-all !font-medium !text-sm md:!text-base !bg-white"
-              buttonClass="!bg-transparent !border-0 !rounded-l-2xl hover:!bg-transparent focus:!bg-transparent !pl-1 md:!pl-2"
-              dropdownClass="!rounded-2xl !shadow-xl !border-gray-100 !mt-1"
+              inputClass="!w-full !h-12 !pl-[48px] !pr-0 !rounded-none !border-0 !border-b-2 !border-ink/15 focus:!border-primary !shadow-none !outline-none !transition-colors !font-display !text-xl !text-ink !bg-transparent"
+              buttonClass="!bg-transparent !border-0 !rounded-none hover:!bg-transparent focus:!bg-transparent !pl-0"
+              dropdownClass="!rounded-sm !shadow-xl !border-ink/10 !mt-1"
             />
           </div>
           <div className="space-y-2">
             <label
               htmlFor="testimony-email"
-              className="text-xs md:text-sm font-bold text-gray-700 flex items-center gap-1.5"
+              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-1.5"
             >
-              <Mail className="w-3.5 h-3.5 text-gray-400" /> Email Address *
+              <Mail className="w-3.5 h-3.5 text-primary" /> Email Address *
             </label>
             <input
               name="email"
@@ -335,7 +342,7 @@ function TestimonyForm() {
               type="email"
               id="testimony-email"
               placeholder="john@example.com"
-              className="w-full h-12 md:h-14 px-4 md:px-6 rounded-2xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium text-sm md:text-base"
+              className="w-full h-12 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent focus:border-primary outline-none transition-colors font-display text-xl text-ink placeholder:text-ink/30"
             />
           </div>
         </div>
@@ -344,7 +351,7 @@ function TestimonyForm() {
         <div className="space-y-2">
           <label
             htmlFor="testimony-body"
-            className="text-xs md:text-sm font-bold text-gray-700"
+            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55"
           >
             Your Testimony *
           </label>
@@ -356,41 +363,41 @@ function TestimonyForm() {
             minLength={20}
             maxLength={5000}
             placeholder="Share what God has done for you..."
-            className="w-full p-4 md:p-6 rounded-2xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium resize-none text-sm md:text-base"
+            className="w-full p-4 rounded-sm border border-ink/15 bg-paper focus:border-primary outline-none transition-colors resize-none text-base text-ink placeholder:text-ink/35"
           />
         </div>
 
         {/* Display preference toggle */}
-        <div className="p-4 md:p-5 rounded-2xl bg-gray-50 border border-gray-100">
-          <label className="text-xs md:text-sm font-bold text-gray-700 block mb-3">
+        <div>
+          <label className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 block mb-3">
             Display Preference
           </label>
           <div className="flex flex-col xs:flex-row gap-3">
             <button
               type="button"
               onClick={() => setDisplayPref("public")}
-              className={`flex-1 flex items-center gap-3 p-3 md:p-4 rounded-xl border-2 transition-all cursor-pointer ${
+              className={`flex-1 flex items-center gap-3 p-3 md:p-4 rounded-sm border transition-colors cursor-pointer ${
                 displayPref === "public"
-                  ? "border-primary bg-primary/5 shadow-sm"
-                  : "border-gray-200 bg-white hover:border-gray-300"
+                  ? "border-ink bg-ink text-white"
+                  : "border-ink/15 bg-transparent hover:border-ink/40"
               }`}
             >
               <div
-                className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                className={`w-9 h-9 rounded-full border flex items-center justify-center ${
                   displayPref === "public"
-                    ? "bg-primary/15 text-primary"
-                    : "bg-gray-100 text-gray-400"
+                    ? "border-primary text-primary"
+                    : "border-ink/15 text-ink/40"
                 }`}
               >
                 <Eye className="w-4 h-4" />
               </div>
               <div className="text-left">
                 <p
-                  className={`text-sm font-bold ${displayPref === "public" ? "text-primary" : "text-gray-700"}`}
+                  className={`font-display text-lg leading-tight ${displayPref === "public" ? "text-white" : "text-ink"}`}
                 >
                   Public
                 </p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[11px] opacity-60">
                   Share with the community
                 </p>
               </div>
@@ -399,28 +406,28 @@ function TestimonyForm() {
             <button
               type="button"
               onClick={() => setDisplayPref("private")}
-              className={`flex-1 flex items-center gap-3 p-3 md:p-4 rounded-xl border-2 transition-all cursor-pointer ${
+              className={`flex-1 flex items-center gap-3 p-3 md:p-4 rounded-sm border transition-colors cursor-pointer ${
                 displayPref === "private"
-                  ? "border-primary bg-primary/5 shadow-sm"
-                  : "border-gray-200 bg-white hover:border-gray-300"
+                  ? "border-ink bg-ink text-white"
+                  : "border-ink/15 bg-transparent hover:border-ink/40"
               }`}
             >
               <div
-                className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                className={`w-9 h-9 rounded-full border flex items-center justify-center ${
                   displayPref === "private"
-                    ? "bg-primary/15 text-primary"
-                    : "bg-gray-100 text-gray-400"
+                    ? "border-primary text-primary"
+                    : "border-ink/15 text-ink/40"
                 }`}
               >
                 <EyeOff className="w-4 h-4" />
               </div>
               <div className="text-left">
                 <p
-                  className={`text-sm font-bold ${displayPref === "private" ? "text-primary" : "text-gray-700"}`}
+                  className={`font-display text-lg leading-tight ${displayPref === "private" ? "text-white" : "text-ink"}`}
                 >
                   Private
                 </p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[11px] opacity-60">
                   Only shared with church admin
                 </p>
               </div>
@@ -446,7 +453,7 @@ function TestimonyForm() {
           // Never blocked on the bot check: the testimony is always saved;
           // the check only gates the notification emails (see handleSubmit).
           disabled={formStatus === "loading"}
-          className="w-full h-12 sm:h-14 md:h-16 rounded-full text-sm sm:text-base md:text-lg font-bold shadow-lg shadow-primary/20 active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full h-13 sm:h-14 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-[0.98] transition-colors cursor-pointer"
         >
           {formStatus === "loading" ? (
             <span className="flex items-center gap-2">
@@ -496,7 +503,11 @@ export default function TestimoniesPage() {
       />
 
       {/* ─── Share Section ─── */}
-      <SectionContainer id="share" containerClassName="max-w-7xl">
+      <SectionContainer
+        id="share"
+        containerClassName="max-w-7xl"
+        className="bg-paper"
+      >
         <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-10 md:gap-16 items-start">
           {/* Left column — description */}
           <motion.div
@@ -507,14 +518,15 @@ export default function TestimoniesPage() {
             suppressHydrationWarning
           >
             <div className="space-y-3 md:space-y-4 mb-8 md:mb-10 text-center lg:text-left">
-              <h4 className="text-primary font-bold uppercase tracking-widest text-[10px] md:text-sm">
-                — SHARE YOUR STORY
+              <h4 className="flex items-center justify-center lg:justify-start gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55">
+                <span aria-hidden className="h-px w-8 bg-primary" />
+                Share Your Story
               </h4>
-              <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 leading-[1.1]">
+              <h2 className="pt-3 font-display font-medium text-4xl sm:text-5xl lg:text-6xl text-ink leading-[1.02] tracking-[-0.015em]">
                 What Has God <br className="hidden xs:block" />
-                <span className="text-primary">Done For You?</span>
+                <em className="italic text-primary">Done For You?</em>
               </h2>
-              <p className="text-sm md:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0">
+              <p className="pt-2 text-base md:text-lg text-ink/65 leading-relaxed max-w-xl mx-auto lg:mx-0">
                 We love to hear how God is moving in your life. Your testimony
                 is a seed of faith that inspires others and glorifies the name
                 of the Lord.
@@ -522,7 +534,7 @@ export default function TestimoniesPage() {
             </div>
 
             {/* Encouragement cards */}
-            <div className="space-y-3 hidden lg:block">
+            <div className="hidden lg:block border-t border-ink/15">
               {[
                 {
                   icon: Sparkles,
@@ -547,16 +559,19 @@ export default function TestimoniesPage() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
                   suppressHydrationWarning
-                  className="group flex items-center gap-4 p-4 md:p-5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300"
+                  className="group flex items-center gap-5 py-5 border-b border-ink/10"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center group-hover:bg-primary/10 transition-colors shrink-0">
-                    <item.icon className="w-5 h-5 text-gray-500 group-hover:text-primary transition-colors" />
+                  <div className="w-11 h-11 rounded-full border border-ink/10 flex items-center justify-center group-hover:border-primary transition-colors shrink-0">
+                    <item.icon
+                      className="w-5 h-5 text-primary"
+                      strokeWidth={1.5}
+                    />
                   </div>
                   <div>
-                    <h3 className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1 opacity-70">
+                    <h3 className="font-display text-xl text-ink mb-1">
                       {item.title}
                     </h3>
-                    <p className="text-sm font-bold text-gray-900 leading-snug">
+                    <p className="text-sm text-ink/60 leading-snug">
                       {item.text}
                     </p>
                   </div>
@@ -574,7 +589,7 @@ export default function TestimoniesPage() {
             className="lg:mt-0"
             suppressHydrationWarning
           >
-            <div className="lg:hidden mb-8 h-px bg-gray-100 w-1/2 mx-auto" />
+            <div className="lg:hidden mb-8 h-px bg-ink/10 w-1/2 mx-auto" />
             <TestimonyForm />
           </motion.div>
         </div>
@@ -583,7 +598,7 @@ export default function TestimoniesPage() {
       {/* ─── View Section ─── */}
       <SectionContainer
         id="view"
-        className="bg-gray-50 border-t border-gray-100"
+        className="bg-white border-t border-ink/10"
         containerClassName="max-w-7xl"
       >
         <motion.div
@@ -591,17 +606,20 @@ export default function TestimoniesPage() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="text-center mb-10 md:mb-16"
+          className="grid lg:grid-cols-12 gap-8 items-end mb-12 md:mb-16"
           suppressHydrationWarning
         >
-          <h4 className="text-primary font-bold uppercase tracking-widest text-[10px] md:text-sm mb-3">
-            — TESTIMONIES
-          </h4>
-          <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 leading-[1.1] mb-4">
-            Stories of{" "}
-            <span className="text-primary">God&apos;s Faithfulness</span>
-          </h2>
-          <p className="text-sm md:text-lg text-muted-foreground max-w-2xl mx-auto">
+          <div className="lg:col-span-7">
+            <h4 className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55">
+              <span aria-hidden className="h-px w-8 bg-primary" />
+              Testimonies
+            </h4>
+            <h2 className="mt-6 font-display font-medium text-4xl sm:text-5xl lg:text-6xl text-ink leading-[1.02] tracking-[-0.015em]">
+              Stories of{" "}
+              <em className="italic text-primary">God&apos;s Faithfulness</em>
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-base md:text-lg text-ink/65 leading-relaxed">
             Be inspired by the testimonies of members in our community. God is
             still in the business of doing great things!
           </p>
@@ -610,7 +628,7 @@ export default function TestimoniesPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-16 gap-4">
             <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            <p className="text-muted-foreground text-sm">
+            <p className="font-display italic text-ink/60 text-xl">
               Loading testimonies...
             </p>
           </div>
@@ -620,19 +638,22 @@ export default function TestimoniesPage() {
             animate={{ opacity: 1 }}
             className="text-center py-16"
           >
-            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
-              <MessageCircleHeart className="w-10 h-10 text-primary/40" />
+            <div className="w-16 h-16 rounded-full border border-ink/10 flex items-center justify-center mx-auto mb-6">
+              <MessageCircleHeart
+                className="w-7 h-7 text-primary"
+                strokeWidth={1.5}
+              />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">
+            <h3 className="font-display text-3xl text-ink mb-2">
               No Testimonies Yet
             </h3>
-            <p className="text-muted-foreground text-sm max-w-md mx-auto mb-6">
+            <p className="text-ink/60 text-sm max-w-md mx-auto mb-8 leading-relaxed">
               Be the first to share what God has done in your life. Your
               testimony could be the blessing someone needs today.
             </p>
             <a
               href="#share"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+              className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors"
             >
               <PenLine className="w-4 h-4" /> Share Your Testimony
             </a>
@@ -650,7 +671,7 @@ export default function TestimoniesPage() {
                   onClick={() =>
                     setVisibleCount((prev) => prev + TESTIMONIES_PER_PAGE)
                   }
-                  className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+                  className="inline-flex items-center gap-2 h-12 px-8 rounded-full border border-ink/15 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink transition-colors"
                 >
                   Load More
                 </button>

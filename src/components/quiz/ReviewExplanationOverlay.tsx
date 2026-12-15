@@ -49,61 +49,63 @@ export default function ReviewExplanationOverlay({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm"
     >
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-2xl max-h-[90vh] bg-white rounded-3xl shadow-2xl overflow-y-auto"
+        className="w-full max-w-2xl max-h-[90vh] bg-paper rounded-sm shadow-2xl overflow-y-auto"
       >
         {/* Header */}
-        <div className="sticky top-0 bg-linear-to-r from-emerald-500 to-emerald-600 p-6 text-white">
+        <div className="sticky top-0 z-10 bg-ink p-6 sm:px-8 text-white before:absolute before:top-0 before:left-0 before:z-10 before:h-0.5 before:w-24 before:bg-primary">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                <Sparkles className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-primary" />
               </div>
-              <h2 className="text-2xl font-bold">Deepen Your Understanding</h2>
+              <h2 className="font-display text-3xl font-medium">
+                Deepen Your Understanding
+              </h2>
             </div>
             <button
               aria-label="Close"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors"
+              className="w-8 h-8 rounded-full border border-white/20 text-white/70 flex items-center justify-center hover:border-white hover:text-white transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-white/90 text-sm">
+          <p className="text-white/65 text-sm">
             You got this right! Review the explanation to lock it in.
           </p>
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
           {/* Question Display */}
-          <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-3">
+          <div className="bg-white rounded-sm p-6 border border-ink/10">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] before:h-px before:w-8 before:bg-primary before:shrink-0 text-ink/55 mb-3">
               Question
             </p>
-            <p className="text-lg font-semibold text-gray-900 mb-4">
+            <p className="font-display text-2xl font-medium text-ink leading-snug mb-5">
               {question.question}
             </p>
 
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-              <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-2">
+            <div className="p-4 rounded-sm bg-paper border-l-2 border-ink">
+              <p className="text-[11px] font-semibold text-ink uppercase tracking-[0.25em] mb-2">
                 Your Answer (Correct)
               </p>
-              <p className="text-sm text-gray-900">{correctAnswerText}</p>
+              <p className="text-[15px] text-ink">{correctAnswerText}</p>
             </div>
           </div>
 
           {/* Explanation */}
           {explanation && (
-            <div className="bg-blue-50 rounded-2xl p-6 border border-blue-200">
-              <p className="text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">
+            <div className="bg-white rounded-sm p-6 border border-ink/10 border-l-2 border-l-primary">
+              <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.25em] mb-3">
                 Why This Is Right
               </p>
-              <p className="text-sm text-gray-800 leading-relaxed">
+              <p className="text-[15px] text-ink/80 leading-relaxed">
                 {explanation}
               </p>
             </div>
@@ -113,14 +115,14 @@ export default function ReviewExplanationOverlay({
           {recommendations.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <p className="text-sm font-bold text-gray-900 uppercase tracking-widest">
+                <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] before:h-px before:w-8 before:bg-primary before:shrink-0 text-ink">
                   Go Deeper
                 </p>
                 {audioClicked && (
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="flex items-center gap-1 text-xs font-bold text-emerald-600"
+                    className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-ink"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     Reviewed!
@@ -141,12 +143,12 @@ export default function ReviewExplanationOverlay({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: idx * 0.1 }}
-                      className="p-4 rounded-2xl border bg-emerald-50/50 border-emerald-200 hover:bg-emerald-50 transition-all"
+                      className="p-4 rounded-sm border bg-white border-ink/10 hover:border-primary/50 transition-all"
                     >
-                      <p className="font-semibold text-gray-900 text-sm mb-2">
+                      <p className="font-display text-lg font-medium text-ink leading-snug mb-1">
                         {title}
                       </p>
-                      <p className="text-xs text-gray-600 mb-3">
+                      <p className="text-xs text-ink/55 mb-3">
                         {rec.category} • {rec.reason}
                       </p>
 
@@ -157,7 +159,7 @@ export default function ReviewExplanationOverlay({
                             variant="listen"
                             title={title}
                             onClick={handleAudioClick}
-                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors active:scale-[0.97]"
+                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors active:scale-[0.97]"
                           >
                             <Headphones className="w-3.5 h-3.5" />
                             Listen
@@ -169,7 +171,7 @@ export default function ReviewExplanationOverlay({
                             variant="read"
                             title={title}
                             onClick={handleAudioClick}
-                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition-colors active:scale-[0.97]"
+                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-full bg-ink text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-primary transition-colors active:scale-[0.97]"
                           >
                             <FileText className="w-3.5 h-3.5" />
                             Read
@@ -187,7 +189,7 @@ export default function ReviewExplanationOverlay({
           <motion.div className="flex gap-3 pt-4">
             <Button
               onClick={onClose}
-              className="flex-1 h-12 rounded-full font-bold cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex-1 h-12 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink cursor-pointer"
             >
               Back to Quiz <ArrowRight className="w-4 h-4 ml-2" />
             </Button>

@@ -75,7 +75,7 @@ export default function TabGallery({ dates }: Props) {
 
   return (
     <div className="relative">
-      <div className="sticky top-[72px] sm:top-[80px] z-30 bg-white/95 backdrop-blur-xl border-y border-gray-100 mb-8 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-3 md:py-6 transition-all duration-500 shadow-sm shadow-gray-100/50">
+      <div className="sticky top-[72px] sm:top-[80px] z-30 bg-paper/95 backdrop-blur-xl border-b border-ink/10 mb-10 -mx-5 px-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-3 md:py-5 transition-all duration-500">
         <TabPaginator
           pageDates={pageDates}
           pageIndex={pageIndex}
@@ -97,22 +97,23 @@ export default function TabGallery({ dates }: Props) {
               exit={{ opacity: 0, scale: 1.02 }}
               transition={{ duration: 0.5, ease: "circOut" }}
             >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-6 border-b border-ink/10">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center text-primary shrink-0">
-                    <Calendar className="w-5 h-5" />
+                  <div className="w-11 h-11 rounded-full border border-ink/10 flex items-center justify-center text-primary shrink-0">
+                    <Calendar className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-0.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-ink/45 mb-1">
                       Collection Date
                     </p>
-                    <h3 className="text-xl font-bold text-gray-900">
+                    <h3 className="font-display font-medium text-3xl sm:text-4xl leading-tight text-ink">
                       {formatDisplayDate(dates[selectedDateIdx].date)}
                     </h3>
                   </div>
                 </div>
 
-                <div className="px-4 py-1.5 rounded-full bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest border border-gray-100">
+                <div className="flex items-center gap-3 text-[11px] font-semibold text-ink/55 uppercase tracking-[0.2em]">
+                  <span aria-hidden className="h-px w-8 bg-primary" />
                   {dates[selectedDateIdx].images.length} Images Captured
                 </div>
               </div>
@@ -120,9 +121,14 @@ export default function TabGallery({ dates }: Props) {
               <MasonryGrid images={dates[selectedDateIdx].images} />
             </motion.div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <Calendar className="w-12 h-12 mb-4 opacity-20" />
-              <p className="font-medium">Select a date to view memories</p>
+            <div className="flex flex-col items-center justify-center py-20 text-ink/45">
+              <Calendar
+                className="w-10 h-10 mb-4 opacity-40"
+                strokeWidth={1.25}
+              />
+              <p className="font-display italic text-xl">
+                Select a date to view memories
+              </p>
             </div>
           )}
         </AnimatePresence>

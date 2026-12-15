@@ -360,11 +360,6 @@ export default function ListenLivePage() {
               className="hidden sm:block absolute inset-0 translate-x-3 translate-y-3 rounded-sm border border-primary/40"
             />
             <div className="relative bg-paper p-5 sm:p-12 rounded-sm border border-ink/10">
-              <div className="text-center mb-8">
-                <h3 className="font-display font-medium text-3xl sm:text-4xl text-ink">
-                  Next Service In:
-                </h3>
-              </div>
               <ServiceCountdown />
             </div>
           </div>

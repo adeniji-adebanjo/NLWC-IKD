@@ -45,7 +45,9 @@ export default function FailedQuestionOverlay({
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, []);
 
   return (
@@ -53,25 +55,27 @@ export default function FailedQuestionOverlay({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm"
     >
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-2xl max-h-[90vh] bg-white rounded-3xl shadow-2xl overflow-y-auto"
+        className="w-full max-w-2xl max-h-[90vh] bg-paper rounded-sm shadow-2xl overflow-y-auto"
       >
         {/* Header */}
-        <div className="sticky top-0 bg-linear-to-r from-red-500 to-red-600 p-6 text-white">
+        <div className="sticky top-0 z-10 bg-ink p-6 sm:px-8 text-white before:absolute before:top-0 before:left-0 before:z-10 before:h-0.5 before:w-24 before:bg-primary">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                <AlertCircle className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center">
+                <AlertCircle className="w-5 h-5 text-red-400" />
               </div>
-              <h2 className="text-2xl font-bold">Question Missed</h2>
+              <h2 className="font-display text-3xl font-medium">
+                Question Missed
+              </h2>
             </div>
           </div>
-          <p className="text-white/90 text-sm">
+          <p className="text-white/65 text-sm">
             {canContinue
               ? "✓ Great! Now you're ready to try again."
               : "Review a recommended resource before continuing →"}
@@ -80,39 +84,39 @@ export default function FailedQuestionOverlay({
 
         <div className="p-6 sm:p-8 space-y-6">
           {/* Question Display */}
-          <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-3">
+          <div className="bg-white rounded-sm p-6 border border-ink/10">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] before:h-px before:w-8 before:bg-primary before:shrink-0 text-ink/55 mb-3">
               Question
             </p>
-            <p className="text-lg font-semibold text-gray-900 mb-4">
+            <p className="font-display text-2xl font-medium text-ink leading-snug mb-5">
               {question.question}
             </p>
 
             {/* Answer Comparison */}
             <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-red-50 border border-red-200">
-                <p className="text-xs font-bold text-red-600 uppercase tracking-widest mb-2">
+              <div className="p-4 rounded-sm bg-red-50/60 border-l-2 border-red-500">
+                <p className="text-[11px] font-semibold text-red-600 uppercase tracking-[0.25em] mb-2">
                   Your Answer (Incorrect)
                 </p>
-                <p className="text-sm text-gray-900">{userAnswerText}</p>
+                <p className="text-[15px] text-ink">{userAnswerText}</p>
               </div>
 
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-                <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-2">
+              <div className="p-4 rounded-sm bg-white border-l-2 border-ink">
+                <p className="text-[11px] font-semibold text-ink uppercase tracking-[0.25em] mb-2">
                   Correct Answer
                 </p>
-                <p className="text-sm text-gray-900">{correctAnswerText}</p>
+                <p className="text-[15px] text-ink">{correctAnswerText}</p>
               </div>
             </div>
           </div>
 
           {/* Explanation */}
           {explanation && (
-            <div className="bg-blue-50 rounded-2xl p-6 border border-blue-200">
-              <p className="text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">
+            <div className="bg-white rounded-sm p-6 border border-ink/10 border-l-2 border-l-primary">
+              <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.25em] mb-3">
                 Why?
               </p>
-              <p className="text-sm text-gray-800 leading-relaxed">
+              <p className="text-[15px] text-ink/80 leading-relaxed">
                 {explanation}
               </p>
             </div>
@@ -122,14 +126,14 @@ export default function FailedQuestionOverlay({
           {recommendations.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <p className="text-sm font-bold text-gray-900 uppercase tracking-widest">
+                <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] before:h-px before:w-8 before:bg-primary before:shrink-0 text-ink">
                   Study These Resources
                 </p>
                 {recommendationClicked && (
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="flex items-center gap-1 text-xs font-bold text-emerald-600"
+                    className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-ink"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     Done!
@@ -150,16 +154,16 @@ export default function FailedQuestionOverlay({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: idx * 0.1 }}
-                      className={`p-4 rounded-2xl border transition-all ${
+                      className={`p-4 rounded-sm border transition-all ${
                         recommendationClicked
-                          ? "bg-emerald-50/50 border-emerald-200"
-                          : "bg-primary/5 border-primary/20 hover:bg-primary/10"
+                          ? "bg-white border-ink/30"
+                          : "bg-white border-ink/10 hover:border-primary/50"
                       }`}
                     >
-                      <p className="font-semibold text-gray-900 text-sm mb-2">
+                      <p className="font-display text-lg font-medium text-ink leading-snug mb-1">
                         {title}
                       </p>
-                      <p className="text-xs text-gray-600 mb-3">
+                      <p className="text-xs text-ink/55 mb-3">
                         {rec.category} • {rec.reason}
                       </p>
 
@@ -170,7 +174,7 @@ export default function FailedQuestionOverlay({
                             variant="listen"
                             title={title}
                             onClick={() => setRecommendationClicked(true)}
-                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-colors active:scale-[0.97]"
+                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors active:scale-[0.97]"
                           >
                             <Headphones className="w-3.5 h-3.5" />
                             Listen
@@ -182,7 +186,7 @@ export default function FailedQuestionOverlay({
                             variant="read"
                             title={title}
                             onClick={() => setRecommendationClicked(true)}
-                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition-colors active:scale-[0.97]"
+                            className="flex-1 flex items-center justify-center gap-2 h-10 rounded-full bg-ink text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-primary transition-colors active:scale-[0.97]"
                           >
                             <FileText className="w-3.5 h-3.5" />
                             Read
@@ -201,10 +205,10 @@ export default function FailedQuestionOverlay({
             <Button
               onClick={onContinue}
               disabled={!canContinue}
-              className={`flex-1 h-12 rounded-full font-bold cursor-pointer transition-all ${
+              className={`flex-1 h-12 rounded-full text-xs font-semibold uppercase tracking-[0.15em] cursor-pointer transition-all ${
                 canContinue
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  ? "bg-primary hover:bg-ink text-white"
+                  : "bg-ink/10 text-ink/40 cursor-not-allowed"
               }`}
             >
               {canContinue ? (

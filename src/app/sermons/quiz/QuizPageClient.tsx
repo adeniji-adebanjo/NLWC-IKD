@@ -225,10 +225,13 @@ export default function QuizPageClient() {
               <>
                 {/* Recovery prompt — only when no security question is set yet */}
                 {phase === "launch" && session && !session.security_set && (
-                  <div className="max-w-2xl mx-auto -mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                  <div className="max-w-2xl mx-auto -mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-sm bg-white border border-ink/10 border-l-2 border-l-primary">
                     <div className="flex items-start gap-2.5">
-                      <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                      <p className="text-sm text-amber-800">
+                      <ShieldCheck
+                        className="w-5 h-5 text-primary shrink-0 mt-0.5"
+                        strokeWidth={1.5}
+                      />
+                      <p className="text-sm text-ink/75">
                         Secure your progress so you can continue on another
                         device or after clearing your browser.
                       </p>
@@ -238,7 +241,7 @@ export default function QuizPageClient() {
                         setSecurityMode("set");
                         setShowSecurity(true);
                       }}
-                      className="shrink-0 px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 transition-colors cursor-pointer whitespace-nowrap"
+                      className="shrink-0 h-10 px-5 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-ink transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Set security question
                     </button>
@@ -256,13 +259,13 @@ export default function QuizPageClient() {
 
                 {/* Change recovery question (already secured) */}
                 {phase === "launch" && session?.security_set && (
-                  <p className="max-w-2xl mx-auto -mt-6 text-center text-xs text-muted-foreground">
+                  <p className="max-w-2xl mx-auto -mt-6 text-center text-xs text-ink/55">
                     <button
                       onClick={() => {
                         setSecurityMode("change");
                         setShowSecurity(true);
                       }}
-                      className="font-medium text-primary hover:underline cursor-pointer"
+                      className="font-semibold uppercase tracking-[0.12em] text-[11px] text-primary hover:text-ink transition-colors cursor-pointer"
                     >
                       Change your recovery question
                     </button>

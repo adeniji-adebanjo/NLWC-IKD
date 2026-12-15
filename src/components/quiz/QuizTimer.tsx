@@ -42,34 +42,41 @@ export default function QuizTimer({ totalSeconds, onTimeUp }: QuizTimerProps) {
   const percentage = (timeLeft / totalSeconds) * 100;
 
   // Determine color based on time remaining
-  let bgColor = "bg-emerald-500";
-  let textColor = "text-emerald-600";
-  let borderColor = "border-emerald-200";
+  let bgColor = "bg-ink";
+  let textColor = "text-ink";
+  let borderColor = "border-ink/15";
 
   if (timeLeft <= 60) {
     bgColor = "bg-red-500";
     textColor = "text-red-600";
-    borderColor = "border-red-200";
+    borderColor = "border-red-300";
   } else if (timeLeft <= 300) {
-    bgColor = "bg-amber-500";
-    textColor = "text-amber-600";
-    borderColor = "border-amber-200";
+    bgColor = "bg-primary";
+    textColor = "text-primary";
+    borderColor = "border-primary/30";
   }
 
   return (
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`flex items-center gap-4 p-4 rounded-2xl border-2 ${borderColor}`}
+      className={`flex items-center gap-4 p-4 rounded-sm border ${borderColor}`}
       style={{
-        backgroundColor: isWarning ? `${bgColor}08` : "rgb(240, 249, 255)",
+        backgroundColor: isWarning ? `${bgColor}08` : "oklch(0.985 0.006 75)",
       }}
     >
       {/* Timer icon */}
       <div className="relative flex-shrink-0">
         <svg className="w-12 h-12" viewBox="0 0 120 120">
           {/* Background circle */}
-          <circle cx="60" cy="60" r="55" fill="none" stroke="#e5e7eb" strokeWidth="4" />
+          <circle
+            cx="60"
+            cy="60"
+            r="55"
+            fill="none"
+            stroke="#e5e7eb"
+            strokeWidth="4"
+          />
 
           {/* Progress circle */}
           <motion.circle
@@ -90,7 +97,7 @@ export default function QuizTimer({ totalSeconds, onTimeUp }: QuizTimerProps) {
             x="60"
             y="65"
             textAnchor="middle"
-            className="text-xs font-bold fill-gray-900"
+            className="text-xs font-semibold fill-ink tabular-nums"
             fontSize="18"
           >
             {minutes}:{seconds.toString().padStart(2, "0")}
@@ -111,10 +118,12 @@ export default function QuizTimer({ totalSeconds, onTimeUp }: QuizTimerProps) {
 
       {/* Timer info */}
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+        <p className="text-[11px] font-semibold text-ink/55 uppercase tracking-[0.25em]">
           Time Remaining
         </p>
-        <p className={`text-xl font-bold ${textColor}`}>
+        <p
+          className={`font-display text-2xl font-medium tabular-nums lining-nums ${textColor}`}
+        >
           {minutes}:{seconds.toString().padStart(2, "0")}
         </p>
 
@@ -129,7 +138,7 @@ export default function QuizTimer({ totalSeconds, onTimeUp }: QuizTimerProps) {
           </motion.p>
         )}
         {timeLeft <= 300 && timeLeft > 60 && (
-          <p className="text-xs text-amber-600 font-semibold mt-1">
+          <p className="text-xs text-primary font-semibold mt-1">
             ⏱️ Hurry up!
           </p>
         )}
