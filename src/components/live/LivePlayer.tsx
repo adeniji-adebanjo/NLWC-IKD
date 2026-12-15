@@ -102,25 +102,25 @@ export default function LivePlayer() {
     {
       label: "WhatsApp",
       icon: <WhatsAppIcon className="w-4 h-4" />,
-      color: "text-green-600 bg-green-50 hover:bg-green-100",
+      color: "text-ink/80 hover:bg-paper hover:text-primary",
       href: `https://wa.me/?text=${encodeURIComponent(`${PAGE_TITLE}\n${PAGE_URL}`)}`,
     },
     {
       label: "X (Twitter)",
       icon: <XTwitterIcon className="w-4 h-4" />,
-      color: "text-gray-900 bg-gray-50 hover:bg-gray-100",
+      color: "text-ink/80 hover:bg-paper hover:text-primary",
       href: `https://x.com/intent/tweet?text=${encodeURIComponent(PAGE_TITLE)}&url=${encodeURIComponent(PAGE_URL)}`,
     },
     {
       label: "Facebook",
       icon: <FacebookIcon className="w-4 h-4" />,
-      color: "text-blue-600 bg-blue-50 hover:bg-blue-100",
+      color: "text-ink/80 hover:bg-paper hover:text-primary",
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(PAGE_URL)}`,
     },
     {
       label: "Email",
       icon: <Mail className="w-4 h-4" />,
-      color: "text-orange-600 bg-orange-50 hover:bg-orange-100",
+      color: "text-ink/80 hover:bg-paper hover:text-primary",
       href: `mailto:?subject=${encodeURIComponent(PAGE_TITLE)}&body=${encodeURIComponent(`Watch the NLWC Ikorodu live service here:\n${PAGE_URL}`)}`,
     },
   ];
@@ -132,12 +132,16 @@ export default function LivePlayer() {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-black border border-white/5"
+          className="relative aspect-video rounded-sm overflow-hidden bg-ink ring-1 ring-ink/10 shadow-2xl shadow-ink/20"
         >
           {/* Pulsing Live indicator — only visible during service */}
           {isLive && (
-            <div className="absolute top-6 left-6 z-10 flex items-center gap-3 px-4 py-2 bg-red-600 rounded-full text-white text-xs font-black uppercase tracking-widest shadow-xl animate-pulse">
-              <Radio className="w-4 h-4" />
+            <div className="absolute top-5 left-5 z-10 flex items-center gap-2.5 px-3.5 py-1.5 bg-ink/85 rounded-sm text-white text-[11px] font-semibold uppercase tracking-[0.25em]">
+              <span
+                aria-hidden
+                className="w-2 h-2 rounded-full bg-red-500 animate-pulse"
+              />
+              <Radio className="w-3.5 h-3.5 text-primary" strokeWidth={1.75} />
               Live Now
             </div>
           )}
@@ -155,10 +159,15 @@ export default function LivePlayer() {
               className="w-full h-full"
             ></iframe>
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gray-900 text-white">
+            <div className="w-full h-full flex items-center justify-center bg-ink text-white">
               <div className="text-center">
-                <Radio className="w-12 h-12 animate-pulse opacity-50 mx-auto mb-4" />
-                <p className="text-sm text-gray-400">Loading stream...</p>
+                <Radio
+                  className="w-12 h-12 animate-pulse text-primary/70 mx-auto mb-4"
+                  strokeWidth={1.25}
+                />
+                <p className="font-display italic text-lg text-white/60">
+                  Loading stream...
+                </p>
               </div>
             </div>
           )}
@@ -169,9 +178,13 @@ export default function LivePlayer() {
             narrow, the button group moves below it as a whole. So a long
             meeting name never squeezes the buttons, and their labels never
             break onto two lines, at any screen width. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-2 pb-1 border-b border-ink/10">
           <div className="min-w-0 flex-[1_1_18rem]">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-2 break-words">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/50 mb-2">
+              <span aria-hidden className="h-px w-8 bg-primary" />
+              Watching
+            </p>
+            <h2 className="font-display font-medium text-3xl sm:text-4xl leading-[1.08] tracking-[-0.01em] text-ink mb-4 break-words">
               {meetingTitle}
             </h2>
           </div>
@@ -181,9 +194,9 @@ export default function LivePlayer() {
               href={TELEGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-11 sm:h-12 px-4 sm:px-6 rounded-full border border-gray-100 font-bold flex items-center gap-2 hover:bg-gray-50 transition-all text-xs sm:text-sm shrink-0 whitespace-nowrap"
+              className="h-11 sm:h-12 px-4 sm:px-6 rounded-full border border-ink/15 text-ink font-semibold uppercase tracking-[0.12em] flex items-center gap-2 hover:border-ink transition-colors text-[11px] sm:text-xs shrink-0 whitespace-nowrap"
             >
-              <Users className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+              <Users className="w-4 h-4 text-primary" strokeWidth={1.75} />
               Join Community
             </a>
 
@@ -191,12 +204,12 @@ export default function LivePlayer() {
             <div className="relative" ref={shareRef}>
               <button
                 onClick={() => setShowShareMenu(!showShareMenu)}
-                className="h-11 sm:h-12 px-4 sm:px-6 rounded-full bg-primary text-white font-bold flex items-center gap-2 hover:scale-105 transition-all text-xs sm:text-sm shrink-0 whitespace-nowrap"
+                className="h-11 sm:h-12 px-4 sm:px-6 rounded-full bg-primary text-white font-semibold uppercase tracking-[0.12em] flex items-center gap-2 hover:bg-ink transition-colors text-[11px] sm:text-xs shrink-0 whitespace-nowrap"
               >
                 {showShareMenu ? (
-                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <X className="w-4 h-4" />
                 ) : (
-                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <Share2 className="w-4 h-4" />
                 )}
                 Share
               </button>
@@ -208,9 +221,9 @@ export default function LivePlayer() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50"
+                    className="absolute right-0 top-full mt-2 w-56 bg-white rounded-sm shadow-xl shadow-ink/10 border border-ink/10 overflow-hidden z-50"
                   >
-                    <div className="p-2 space-y-1">
+                    <div className="py-1 divide-y divide-ink/5">
                       {shareOptions.map((option) => (
                         <a
                           key={option.label}
@@ -218,7 +231,7 @@ export default function LivePlayer() {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => setShowShareMenu(false)}
-                          className={`flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-colors ${option.color}`}
+                          className={`flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors ${option.color}`}
                         >
                           {option.icon}
                           {option.label}
@@ -359,20 +372,26 @@ function LiveChat() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 rounded-3xl border border-gray-100 overflow-hidden">
+    <div className="flex flex-col h-full bg-white rounded-sm border border-ink/10 overflow-hidden">
       {/* Header */}
-      <div className="p-5 border-b border-gray-200 bg-white flex items-center justify-between">
+      <div className="relative px-5 py-4 border-b border-ink/10 bg-ink text-white flex items-center justify-between">
+        <span
+          aria-hidden
+          className="absolute bottom-0 left-0 h-0.5 w-16 bg-primary"
+        />
         <div className="flex items-center gap-3">
-          <h3 className="font-bold text-gray-900">Live Community Chat</h3>
-          <span className="text-xs text-muted-foreground bg-gray-100 px-2 py-0.5 rounded-full font-medium">
+          <h3 className="font-display text-xl">
+            Live Community <em className="italic text-primary">Chat</em>
+          </h3>
+          <span className="text-[10px] font-semibold tabular-nums text-white/70 border border-white/15 px-2 py-0.5 rounded-full">
             {chatMessages.length}
           </span>
         </div>
         <button
           onClick={() => setShowInfo(!showInfo)}
-          className="text-muted-foreground hover:text-primary transition-colors"
+          className="text-white/60 hover:text-primary transition-colors"
         >
-          <Info className="w-4 h-4" />
+          <Info className="w-4 h-4" strokeWidth={1.75} />
         </button>
       </div>
 
@@ -385,13 +404,13 @@ function LiveChat() {
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="px-5 py-3 bg-primary/5 border-b border-primary/10 text-xs text-muted-foreground leading-relaxed space-y-2">
+            <div className="px-5 py-3 bg-paper border-b border-ink/10 text-xs text-ink/60 leading-relaxed space-y-2">
               <p>
                 💬 Messages are visible to all visitors during the current
                 service. Chat history resets at the start of each meeting.
               </p>
               {!isServiceHours && (
-                <p className="text-orange-600 font-medium">
+                <p className="text-primary font-medium">
                   ⏰ Chat is active during service times: Sundays 8 AM,
                   Wednesdays 6 PM, and Fridays 6 PM (WAT)
                 </p>
@@ -404,17 +423,15 @@ function LiveChat() {
       {/* Messages Area */}
       <div
         ref={chatContainerRef}
-        className="flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3"
+        className="flex-1 min-h-0 px-5 py-2 overflow-y-auto overscroll-contain divide-y divide-ink/5 bg-paper/50"
       >
         {chatMessages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-4">
-            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <Send className="w-7 h-7 text-primary/40" />
+            <div className="w-14 h-14 rounded-full border border-ink/10 flex items-center justify-center mb-4">
+              <Send className="w-6 h-6 text-primary/70" strokeWidth={1.5} />
             </div>
-            <p className="text-sm font-semibold text-gray-500">
-              No messages yet
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="font-display text-xl text-ink/70">No messages yet</p>
+            <p className="text-xs text-ink/50 mt-1">
               Be the first to say something during the service!
             </p>
           </div>
@@ -425,27 +442,29 @@ function LiveChat() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="flex gap-3"
+              className="flex gap-3 py-3"
             >
               <div
-                className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0"
                 style={{ backgroundColor: msg.color }}
               >
                 {msg.name.charAt(0).toUpperCase()}
               </div>
-              <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm flex-1 min-w-0">
+              <div className="text-sm flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <p
-                    className="font-bold text-sm truncate"
+                    className="text-[11px] font-semibold uppercase tracking-[0.12em] truncate"
                     style={{ color: msg.color }}
                   >
                     {msg.name}
                   </p>
-                  <span className="text-[10px] text-gray-400 shrink-0">
+                  <span className="text-[10px] text-ink/40 tabular-nums shrink-0">
                     {formatChatTime(msg.timestamp)}
                   </span>
                 </div>
-                <p className="text-gray-700 wrap-break-word">{msg.message}</p>
+                <p className="text-ink/80 leading-relaxed wrap-break-word">
+                  {msg.message}
+                </p>
               </div>
             </motion.div>
           ))
@@ -455,16 +474,16 @@ function LiveChat() {
 
       {/* Input Area */}
       <div
-        className={`p-4 bg-white border-t border-gray-100 transition-opacity ${!isServiceHours ? "opacity-50" : ""}`}
+        className={`p-4 bg-white border-t border-ink/10 transition-opacity ${!isServiceHours ? "opacity-60" : ""}`}
       >
         {!isServiceHours ? (
           /* Chat Disabled Outside Service Hours */
           <div className="space-y-3">
-            <div className="px-4 py-3 bg-gray-100 rounded-2xl text-center">
-              <p className="text-xs font-semibold text-gray-600 mb-1">
+            <div className="px-4 py-3 border border-dashed border-ink/15 rounded-sm text-center">
+              <p className="text-xs font-semibold text-ink/70 mb-1">
                 💬 Chat is only active during service hours
               </p>
-              <p className="text-[10px] text-gray-500">
+              <p className="text-[10px] text-ink/50">
                 Join us on Sundays at 8 AM, Wednesdays at 6 PM, or Fridays at
                 6PM (WAT)
               </p>
@@ -477,12 +496,12 @@ function LiveChat() {
                 value=""
                 onChange={() => {}}
                 disabled
-                className="w-full h-12 pl-6 pr-12 rounded-full bg-gray-100 border border-gray-200 text-gray-400 text-sm disabled:cursor-not-allowed"
+                className="w-full h-11 pl-1 pr-12 border-0 border-b-2 border-ink/10 bg-transparent text-ink/40 text-sm disabled:cursor-not-allowed"
               />
               <button
                 aria-label="Send message"
                 disabled
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gray-300 text-white flex items-center justify-center disabled:opacity-40"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-ink/20 text-white flex items-center justify-center disabled:opacity-40"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -491,7 +510,7 @@ function LiveChat() {
         ) : !hasSetName ? (
           /* Name Entry */
           <div className="space-y-2">
-            <p className="text-xs text-muted-foreground font-medium text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/50">
               Enter your name to join the chat
             </p>
             <div className="relative">
@@ -504,12 +523,12 @@ function LiveChat() {
                 onKeyDown={handleKeyDown}
                 maxLength={30}
                 disabled={!isServiceHours}
-                className="w-full h-12 pl-6 pr-24 rounded-full bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="w-full h-11 pl-1 pr-28 border-0 border-b-2 border-ink/15 bg-transparent focus:border-primary outline-none text-sm text-ink placeholder:text-ink/40 disabled:text-ink/40 disabled:cursor-not-allowed"
               />
               <button
                 onClick={handleSetName}
                 disabled={!nameInput.trim() || !isServiceHours}
-                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 px-4 rounded-full bg-primary text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+                className="absolute right-0 top-1/2 -translate-y-1/2 h-8 px-4 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.12em] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-ink transition-colors"
               >
                 Join Chat
               </button>
@@ -519,9 +538,9 @@ function LiveChat() {
           /* Message Input */
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[10px] uppercase tracking-[0.15em] text-ink/45">
                 Chatting as{" "}
-                <span className="font-bold text-gray-700">{userName}</span>
+                <span className="font-semibold text-ink">{userName}</span>
               </p>
               <button
                 onClick={() => {
@@ -529,7 +548,7 @@ function LiveChat() {
                   setNameInput(userName);
                   localStorage.removeItem("nlwc-chat-name");
                 }}
-                className="text-[10px] text-primary hover:underline font-medium"
+                className="text-[10px] uppercase tracking-[0.15em] text-primary hover:text-ink font-semibold transition-colors"
               >
                 Change name
               </button>
@@ -547,22 +566,19 @@ function LiveChat() {
                 onKeyDown={handleKeyDown}
                 maxLength={500}
                 disabled={!isServiceHours}
-                className="w-full h-12 pl-6 pr-12 rounded-full bg-gray-50 border-none focus:ring-2 focus:ring-primary/20 outline-none text-sm disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="w-full h-11 pl-1 pr-12 border-0 border-b-2 border-ink/15 bg-transparent focus:border-primary outline-none text-sm text-ink placeholder:text-ink/40 disabled:text-ink/40 disabled:cursor-not-allowed"
               />
               <button
                 aria-label="Send message"
                 onClick={handleSend}
                 disabled={!messageInput.trim() || isSending || !isServiceHours}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-ink transition-colors"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
             {sendError && (
-              <p
-                role="status"
-                className="mt-1.5 px-3 text-[11px] text-amber-700"
-              >
+              <p role="status" className="mt-1.5 text-[11px] text-primary">
                 {sendError}
               </p>
             )}
