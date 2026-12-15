@@ -203,8 +203,7 @@ src/
 │   ├── media/                  # Media list/card components
 │   │   ├── ManualsList.tsx     # Paginated manuals with search/filter
 │   │   ├── TranscriptsList.tsx # Paginated transcripts with search/filter
-│   │   ├── AudioSermonsList.tsx # Audio sermon browser
-│   │   ├── SermonsList.tsx     # Sermons list
+│   │   ├── SermonsPageContent.tsx # Audio sermon browser
 │   │   └── VideoMessagesContent.tsx
 │   ├── providers/              # Context providers
 │   ├── quiz/                   # Quiz UI components
@@ -220,7 +219,6 @@ src/
 │   │   ├── ReadingProgressBar.tsx # Scroll progress indicator
 │   │   ├── ShareButton.tsx     # Web Share API button
 │   │   ├── SearchHighlightBanner.tsx
-│   │   ├── ScriptureTooltip.tsx # Bible verse tooltips
 │   │   └── ...
 │   └── ui/                     # shadcn/ui primitives
 ├── data/                       # Static data (centers, services, team; event type + calendar link)
@@ -857,7 +855,7 @@ Next.js API Routes (/api/transcripts, /api/manuals, /api/sermons)
   ↓ Server-side fetch + cache
 React Query (client-side cache, staleTime-based refetch)
   ↓
-List Components (ManualsList, TranscriptsList, AudioSermonsList)
+List Components (ManualsList, TranscriptsList, SermonsPageContent)
   ↓ Click item
 Detail Page (Server Component with ISR, 5-min revalidation)
   ↓ Back button
