@@ -92,47 +92,38 @@ function BankCard({
       viewport={{ once: true }}
       className="group"
     >
-      <Card className="relative overflow-hidden border-none shadow-2xl shadow-black/5 bg-white/70 backdrop-blur-xl rounded-[32px] transition-all duration-500 hover:shadow-primary/10 hover:-translate-y-1">
-        {/* Decorative Gradient Background */}
-        <div
-          className={cn(
-            "absolute top-0 right-0 w-32 h-32 blur-3xl opacity-10 transition-opacity group-hover:opacity-20",
-            option.accentColor === "primary" ? "bg-primary" : "bg-blue-600",
-          )}
+      <Card className="relative gap-0 py-0 overflow-hidden rounded-sm border border-ink/10 bg-white shadow-none transition-colors duration-300 hover:border-ink/30">
+        {/* Orange rule along the top on hover */}
+        <span
+          aria-hidden
+          className="absolute top-0 left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full"
         />
 
-        <CardHeader className="p-5 sm:p-6 pb-2">
+        <CardHeader className="p-6 sm:p-8 pb-0 sm:pb-0">
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-0.5">
-              <CardTitle className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
+            <div className="space-y-2">
+              <CardTitle className="font-display font-medium text-3xl sm:text-4xl leading-tight text-ink">
                 {option.title}
               </CardTitle>
-              <CardDescription className="text-sm font-medium text-gray-500">
+              <CardDescription className="text-sm text-ink/55">
                 {option.description}
               </CardDescription>
             </div>
-            <div
-              className={cn(
-                "w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0",
-                option.accentColor === "primary"
-                  ? "bg-primary/10 border-primary/20 text-primary"
-                  : "bg-blue-50 border-blue-100 text-blue-600",
-              )}
-            >
+            <div className="w-11 h-11 rounded-full border border-ink/10 text-primary flex items-center justify-center shrink-0">
               {option.id === "project" ? (
-                <Zap className="w-6 h-6" />
+                <Zap className="w-5 h-5" strokeWidth={1.5} />
               ) : (
-                <Building2 className="w-6 h-6" />
+                <Building2 className="w-5 h-5" strokeWidth={1.5} />
               )}
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="p-5 sm:p-6 pt-0 space-y-4">
-          {/* Main Info Block */}
-          <div className="bg-gray-50/50 rounded-[24px] border border-gray-100/50 p-5 space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-sm border border-gray-100 shrink-0">
+        <CardContent className="p-6 sm:p-8 pt-6 sm:pt-6 space-y-5">
+          {/* Giving slip */}
+          <div className="border-t border-dashed border-ink/20">
+            <div className="flex items-center gap-4 py-4 border-b border-dashed border-ink/20">
+              <div className="w-11 h-11 rounded-full bg-paper flex items-center justify-center border border-ink/10 shrink-0 overflow-hidden">
                 {/*
                   `unoptimized`: load the logo straight from Cloudinary instead
                   of through Next's /_next/image proxy. These are tiny, fixed
@@ -153,22 +144,22 @@ function BankCard({
                 />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 block mb-1">
                   Bank Name
                 </span>
-                <span className="text-xl font-black text-gray-900 leading-none">
+                <span className="font-display text-2xl text-ink leading-none">
                   {option.bankName}
                 </span>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 block px-1">
+            <div className="py-4 border-b border-dashed border-ink/20">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 block mb-2">
                 Account Number
               </span>
-              <div className="flex flex-col sm:flex-row gap-2 items-stretch">
-                <div className="flex-1 px-4 h-12 bg-white rounded-xl border-2 border-gray-100 flex items-center justify-between group-hover:border-primary/20 transition-all">
-                  <span className="text-xl sm:text-2xl font-black tracking-widest text-gray-900 tabular-nums">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex-1 flex items-center">
+                  <span className="font-display font-medium text-4xl sm:text-5xl tracking-[0.06em] text-ink tabular-nums lining-nums leading-none">
                     {option.accountNumber}
                   </span>
                 </div>
@@ -177,10 +168,10 @@ function BankCard({
                     copyToClipboard(option.accountNumber, option.id)
                   }
                   className={cn(
-                    "h-12 px-6 rounded-xl font-black shadow-lg transition-all active:scale-95 shrink-0",
+                    "h-11 px-5 rounded-full border text-xs font-semibold uppercase tracking-[0.15em] shadow-none transition-colors active:scale-95 shrink-0",
                     isCopied
-                      ? "bg-green-500 hover:bg-green-600 shadow-green-200"
-                      : "bg-primary hover:bg-primary/90 shadow-primary/20",
+                      ? "bg-ink border-ink text-white hover:bg-ink"
+                      : "bg-transparent border-primary text-primary hover:bg-primary hover:text-white",
                   )}
                 >
                   <AnimatePresence mode="wait">
@@ -191,7 +182,7 @@ function BankCard({
                         animate={{ scale: 1, opacity: 1 }}
                         className="flex items-center gap-2"
                       >
-                        <Check className="w-5 h-5" /> COPIED
+                        <Check className="w-4 h-4" /> COPIED
                       </motion.div>
                     ) : (
                       <motion.div
@@ -200,7 +191,7 @@ function BankCard({
                         animate={{ scale: 1, opacity: 1 }}
                         className="flex items-center gap-2"
                       >
-                        <Copy className="w-5 h-5" /> COPY
+                        <Copy className="w-4 h-4" /> COPY
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -208,13 +199,16 @@ function BankCard({
               </div>
             </div>
 
-            <div className="flex items-start gap-3 bg-white/50 p-3 rounded-xl border border-gray-100">
-              <User className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+            <div className="flex items-start gap-3 py-4 border-b border-dashed border-ink/20">
+              <User
+                className="w-4 h-4 text-primary mt-0.5 shrink-0"
+                strokeWidth={1.5}
+              />
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 block mb-1">
                   Account Name
                 </span>
-                <span className="text-sm font-bold text-gray-800 leading-tight">
+                <span className="font-display text-xl text-ink leading-tight">
                   {option.accountName}
                 </span>
               </div>
@@ -222,9 +216,12 @@ function BankCard({
           </div>
 
           {option.note && (
-            <div className="flex gap-3 px-2">
-              <Info className="w-5 h-5 text-primary shrink-0 opacity-50" />
-              <p className="text-sm font-medium text-gray-500 italic leading-snug">
+            <div className="flex gap-3 border-l-2 border-primary pl-4">
+              <Info
+                className="w-4 h-4 text-primary shrink-0 mt-0.5"
+                strokeWidth={1.5}
+              />
+              <p className="font-display italic text-lg text-ink/70 leading-snug">
                 {option.note}
               </p>
             </div>
@@ -247,7 +244,7 @@ export default function GivePage() {
         .replace(/\n/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-      
+
       await navigator.clipboard.writeText(sanitized);
       setCopiedId(id);
       toast.success("Account details copied!");
@@ -258,64 +255,45 @@ export default function GivePage() {
   };
 
   return (
-    <div className="min-h-screen relative bg-linear-to-b from-gray-50 to-white pt-20 pb-16">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-30 overflow-hidden">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px]"
-        />
-        <motion.div
-          animate={{ rotate: -360 }}
-          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-          className="absolute top-1/2 -right-40 w-[500px] h-[500px] bg-amber-200/20 rounded-full blur-[100px]"
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div className="min-h-screen relative bg-paper pt-20 pb-20">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         {/* Header Hero */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-4xl mx-auto mb-8 sm:mb-16"
+          className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-end mb-14 sm:mb-20"
         >
-          {/* <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white shadow-xl shadow-black/5 border border-gray-100 text-primary mb-8"> */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary mb-6">
-            <Heart className="w-3.5 h-3.5 fill-primary" />
-            <span className="text-[9px] font-black uppercase tracking-[0.2em]">
-              Support Our Mission
-            </span>
+          <div className="lg:col-span-7">
+            <div className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55 mb-6">
+              <span aria-hidden className="h-px w-8 bg-primary" />
+              <Heart className="w-3.5 h-3.5 text-primary" strokeWidth={1.5} />
+              <span>Support Our Mission</span>
+            </div>
+            <h1 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-[-0.015em] text-ink">
+              Honour God with <br />
+              <em className="italic text-primary">Your Giving</em>
+            </h1>
           </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-6 tracking-tighter leading-none text-gray-900">
-            Honour God with <br />
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-amber-500">
-              Your Giving
-            </span>
-          </h1>
-          <div className="relative group inline-block">
-            <div className="absolute -inset-4 bg-linear-to-r from-primary/10 to-transparent blur-2xl rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
-            {/* <p className="relative text-lg sm:text-xl md:text-2xl text-gray-500 font-medium leading-relaxed italic max-w-2xl mx-auto px-4"> */}
-            <p className="relative text-lg md:text-xl text-muted-foreground leading-relaxed italic max-w-2xl mx-auto px-4">
-              &quot;Honour the Lord with thy substance, and with the firstfruits
-              of all thine increase...&quot;
-              {/* <span className="block mt-4 font-black text-gray-900 tracking-[0.3em] uppercase text-xs"> */}
-              <span className="block mt-2 font-bold text-foreground">
+          <div className="lg:col-span-5">
+            <div className="border-l-2 border-primary pl-5">
+              <p className="font-display italic text-2xl sm:text-3xl text-ink/80 leading-snug">
+                &quot;Honour the Lord with thy substance, and with the
+                firstfruits of all thine increase...&quot;
+              </p>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">
                 — Proverbs 3:9-10
-              </span>
-            </p>
+              </p>
+            </div>
           </div>
         </motion.div>
 
         {/* Layout Grid */}
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-start max-w-6xl mx-auto text-left">
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start text-left">
           {/* Main Giving Cards */}
-          <div className="space-y-6">
-            <h2 className="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3">
-              <span className="w-8 h-8 rounded-xl bg-gray-900 text-white flex items-center justify-center text-sm">
-                01
-              </span>
+          <div className="lg:col-span-7 space-y-6">
+            <h2 className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55 mb-2">
+              <span aria-hidden className="h-px w-8 bg-primary" />
               Local Transfers
             </h2>
             {GIVING_OPTIONS.map((option) => (
@@ -329,15 +307,13 @@ export default function GivePage() {
           </div>
 
           {/* Context & Support Side */}
-          <div className="space-y-8 lg:sticky lg:top-32">
+          <div className="lg:col-span-5 space-y-10 lg:sticky lg:top-32">
             <div>
-              <h2 className="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center text-sm">
-                  02
-                </span>
+              <h2 className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55 mb-6">
+                <span aria-hidden className="h-px w-8 bg-primary" />
                 The Impact
               </h2>
-              <div className="grid sm:grid-cols-1 gap-6">
+              <div className="grid sm:grid-cols-1 border-t border-ink/15">
                 {[
                   {
                     icon: Zap,
@@ -360,16 +336,16 @@ export default function GivePage() {
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.1 }}
-                    className="flex gap-4 p-5 rounded-[24px] bg-white border border-gray-100 shadow-sm transition-all hover:shadow-md"
+                    className="flex gap-4 py-5 border-b border-ink/10"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                      <item.icon className="w-5 h-5" />
+                    <div className="w-10 h-10 rounded-full border border-ink/10 flex items-center justify-center text-primary shrink-0">
+                      <item.icon className="w-5 h-5" strokeWidth={1.5} />
                     </div>
                     <div>
-                      <h3 className="text-lg font-black mb-0.5">
+                      <h3 className="font-display font-medium text-2xl text-ink mb-1">
                         {item.title}
                       </h3>
-                      <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                      <p className="text-sm text-ink/60 leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
@@ -379,22 +355,25 @@ export default function GivePage() {
             </div>
 
             {/* Help Card */}
-            <Card className="border-none bg-black text-white p-8 rounded-[32px] relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
-                <Heart className="w-24 h-24 rotate-12" />
-              </div>
+            <Card className="gap-0 py-0 border-none bg-ink text-white p-8 rounded-sm shadow-none relative overflow-hidden">
+              <span
+                aria-hidden
+                className="absolute top-0 left-0 h-0.5 w-16 bg-primary"
+              />
               <div className="relative z-10">
-                <h3 className="text-2xl font-black mb-4">Have Questions?</h3>
-                <p className="text-gray-400 mb-8 leading-relaxed">
+                <h3 className="font-display text-3xl leading-tight mb-3">
+                  Have <em className="italic text-primary">Questions?</em>
+                </h3>
+                <p className="text-white/65 text-sm mb-8 leading-relaxed">
                   If you need assistance with your donation or have questions
                   about how funds are used, please reach out to our
                   administration.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <Button
                     asChild
                     variant="outline"
-                    className="rounded-full border-white/20 hover:bg-white/10 text-black hover:text-white h-12 px-6"
+                    className="rounded-full h-12 px-6 bg-primary border-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-white hover:border-white hover:text-ink shadow-none"
                   >
                     <a href={email ? `mailto:${email.raw}` : "#"}>
                       Contact Admin
@@ -402,7 +381,7 @@ export default function GivePage() {
                   </Button>
                   <Button
                     variant="ghost"
-                    className="rounded-full text-white hover:bg-white/5 h-12 px-6 group"
+                    className="rounded-full h-12 px-6 border border-white/25 text-white/85 text-xs font-semibold uppercase tracking-[0.15em] hover:bg-transparent hover:border-white hover:text-white group"
                     asChild
                   >
                     <Link href="/contact" className="flex items-center gap-2">
@@ -414,8 +393,12 @@ export default function GivePage() {
               </div>
             </Card>
 
-            <div className="p-6 rounded-2xl border border-dashed border-muted-foreground/30 flex items-center justify-center text-center">
-              <p className="text-sm text-muted-foreground">
+            <div className="flex items-start gap-3 py-4 border-y border-dashed border-ink/20">
+              <ShieldCheck
+                className="w-4 h-4 text-primary shrink-0 mt-0.5"
+                strokeWidth={1.5}
+              />
+              <p className="text-sm text-ink/60">
                 All donations are securely processed and used directly for
                 ministry operations.
               </p>
@@ -428,19 +411,19 @@ export default function GivePage() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           transition={{ duration: 1 }}
-          className="mt-20 pt-20 border-t border-gray-100 text-center"
+          className="mt-20 sm:mt-28 pt-16 border-t border-ink/10 text-center"
         >
-          <div className="flex justify-center gap-4 mb-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="w-2 h-2 rounded-full bg-primary" />
-            ))}
+          <div className="flex justify-center mb-8">
+            <span aria-hidden className="h-px w-16 bg-primary" />
           </div>
-          <p className="text-muted-foreground max-w-2xl mx-auto italic">
+          <p className="font-display italic text-2xl sm:text-3xl text-ink/80 max-w-3xl mx-auto leading-snug">
             &quot;Every man according as he purposeth in his heart, so let him
             give; not grudgingly, or of necessity: for God loveth a cheerful
             giver.&quot;
           </p>
-          <p className="font-bold mt-2">— 2 Corinthians 9:7</p>
+          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">
+            — 2 Corinthians 9:7
+          </p>
         </motion.div>
       </div>
     </div>
