@@ -27,9 +27,9 @@ const pillars = [
     verse:
       "We seek the hope of Eternal life, which God, that cannot lie, promised before the world began.",
     reference: "Titus 1:2",
-    color: "from-amber-500/20 to-amber-500/5",
-    iconBg: "bg-amber-500/10",
-    iconColor: "text-amber-600",
+    color: "from-primary/20 to-primary/5",
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
   },
   {
     title: "Charity",
@@ -37,9 +37,9 @@ const pillars = [
     verse:
       "And above all these things put on charity, which is the bond of perfectness.",
     reference: "Colossians 3:14",
-    color: "from-rose-500/20 to-rose-500/5",
-    iconBg: "bg-rose-500/10",
-    iconColor: "text-rose-600",
+    color: "from-primary/20 to-primary/5",
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
   },
 ];
 

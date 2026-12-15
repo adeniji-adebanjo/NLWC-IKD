@@ -406,10 +406,12 @@ export default function VideoMessagesContent({
   if (error) {
     return (
       <div className="min-h-100 flex flex-col items-center justify-center text-center px-4">
-        <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4">
-          <Youtube className="w-8 h-8" />
+        <div className="w-16 h-16 border border-ink/10 text-primary rounded-full flex items-center justify-center mb-4">
+          <Youtube className="w-7 h-7" />
         </div>
-        <h3 className="text-xl font-bold text-gray-900 mb-2">Oops!</h3>
+        <h3 className="font-display text-3xl font-semibold text-ink mb-2">
+          <em className="italic text-primary">Oops!</em>
+        </h3>
         <p className="text-muted-foreground max-w-xs">
           {error instanceof Error
             ? error.message

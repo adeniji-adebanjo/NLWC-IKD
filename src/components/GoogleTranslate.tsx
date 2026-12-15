@@ -153,10 +153,10 @@ export default function GoogleTranslate() {
       } else {
         // Fallback: if combo isn't available, try the iframe-based restore
         const frame = document.querySelector(
-          ".goog-te-banner-frame"
+          ".goog-te-banner-frame",
         ) as HTMLIFrameElement;
         const restoreBtn = frame?.contentDocument?.querySelector(
-          "button.goog-close-link"
+          "button.goog-close-link",
         ) as HTMLButtonElement;
         if (restoreBtn) {
           restoreBtn.click();
@@ -219,7 +219,7 @@ export default function GoogleTranslate() {
         onClick={() => setOpen(!open)}
         aria-label="Translate page"
         aria-expanded={open}
-        className="notranslate fixed bottom-[calc(7rem+var(--player-bottom,0px))] sm:bottom-[calc(6rem+var(--player-bottom,0px))] right-2 sm:right-6 z-40 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white/80 sm:bg-white border border-gray-200 shadow-md shadow-black/10 flex items-center justify-center text-gray-500 hover:text-primary hover:border-primary/30 hover:shadow-primary/10 transition-all active:scale-95 cursor-pointer"
+        className="notranslate fixed bottom-[calc(7rem+var(--player-bottom,0px))] sm:bottom-[calc(6rem+var(--player-bottom,0px))] right-2 sm:right-6 z-40 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-paper/90 sm:bg-paper border border-ink/15 shadow-md shadow-ink/10 flex items-center justify-center text-ink/60 hover:text-primary hover:border-primary transition-all active:scale-95 cursor-pointer"
       >
         <Languages className="w-4 h-4 sm:w-5 sm:h-5" />
       </button>
@@ -232,18 +232,22 @@ export default function GoogleTranslate() {
             aria-hidden="true"
             onClick={() => setOpen(false)}
           />
-          <div className="notranslate fixed bottom-[calc(7.5rem+var(--player-bottom,0px))] sm:bottom-[calc(6.5rem+var(--player-bottom,0px))] right-2 sm:right-6 z-50 w-56 bg-white rounded-2xl border border-gray-100 shadow-2xl shadow-black/15 overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="notranslate fixed bottom-[calc(7.5rem+var(--player-bottom,0px))] sm:bottom-[calc(6.5rem+var(--player-bottom,0px))] right-2 sm:right-6 z-50 w-56 bg-white rounded-sm border border-ink/10 shadow-2xl shadow-ink/15 overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80">
+            <div className="relative flex items-center justify-between px-4 py-3 border-b border-ink/10">
+              <span
+                aria-hidden
+                className="absolute left-4 top-0 h-0.5 w-8 bg-primary"
+              />
               <div className="flex items-center gap-2">
                 <Languages className="w-4 h-4 text-primary" />
-                <span className="text-xs font-bold text-gray-700">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink">
                   Translate
                 </span>
               </div>
               <button
                 onClick={() => setOpen(false)}
-                className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-gray-200 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                className="w-6 h-6 flex items-center justify-center rounded-full border border-ink/15 text-ink/50 hover:text-primary hover:border-primary transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -251,13 +255,13 @@ export default function GoogleTranslate() {
 
             {/* Current language indicator */}
             {currentLang !== "en" && (
-              <div className="px-4 py-2 bg-primary/5 border-b border-primary/10 flex items-center justify-between">
-                <span className="text-[11px] text-primary font-medium">
+              <div className="px-4 py-2 bg-paper border-b border-ink/10 flex items-center justify-between">
+                <span className="font-display italic text-sm text-primary">
                   Viewing in {activeLang?.label}
                 </span>
                 <button
                   onClick={() => selectLanguage("en")}
-                  className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                  className="text-[10px] font-semibold uppercase tracking-[0.15em] text-ink hover:text-primary cursor-pointer"
                 >
                   Reset
                 </button>
@@ -271,10 +275,10 @@ export default function GoogleTranslate() {
                   key={lang.code}
                   onClick={() => selectLanguage(lang.code)}
                   disabled={!ready && lang.code !== "en"}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed ${
+                  className={`w-full text-left px-4 py-2.5 font-display text-base transition-colors cursor-pointer flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed ${
                     currentLang === lang.code
-                      ? "bg-primary/10 text-primary font-bold"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      ? "border-l-2 border-primary bg-paper text-primary italic font-semibold"
+                      : "border-l-2 border-transparent text-ink/70 hover:bg-paper hover:text-ink"
                   }`}
                 >
                   {lang.label}
@@ -282,15 +286,15 @@ export default function GoogleTranslate() {
                     <Check className="w-3.5 h-3.5" />
                   )}
                   {!ready && lang.code !== "en" && (
-                    <Loader2 className="w-3 h-3 animate-spin text-gray-300" />
+                    <Loader2 className="w-3 h-3 animate-spin text-ink/25" />
                   )}
                 </button>
               ))}
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2 border-t border-gray-100 bg-gray-50/50">
-              <p className="text-[9px] text-gray-400 text-center">
+            <div className="px-4 py-2 border-t border-ink/10">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-ink/40 text-center">
                 Powered by Google Translate
               </p>
             </div>

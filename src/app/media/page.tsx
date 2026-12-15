@@ -196,7 +196,7 @@ export default function MediaPage() {
       description:
         "Read full written transcripts of Sunday messages, Bible studies, and special teachings.",
       href: "/transcripts",
-      iconBg: "bg-blue-50 text-blue-600",
+      iconBg: "bg-primary/10 text-primary",
       image:
         "https://res.cloudinary.com/dj7rh8h6r/image/upload/v1774247564/nlwc-ikd-assets/zaxi2cv9e51ooer7uvrl.jpg",
     },
@@ -206,7 +206,7 @@ export default function MediaPage() {
       description:
         "Download quarterly study manuals used in our Sunday School and group Bible study sessions.",
       href: "/manuals",
-      iconBg: "bg-amber-50 text-amber-600",
+      iconBg: "bg-primary/10 text-primary",
       image:
         "https://res.cloudinary.com/dj7rh8h6r/image/upload/v1774247566/nlwc-ikd-assets/zeyif8gq4lxoxw06iull.avif",
     },

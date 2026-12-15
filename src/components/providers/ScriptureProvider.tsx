@@ -154,7 +154,7 @@ export function ScriptureProvider({
       try {
         const encodedReference = encodeURIComponent(reference);
         const response = await fetch(`/api/scripture/${encodedReference}`);
-        
+
         if (!response.ok) {
           if (response.status === 404) {
             setTooltip((prev) => ({
@@ -357,11 +357,15 @@ export function ScriptureProvider({
           }}
           onMouseLeave={hideTooltip}
         >
-          <div className="bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+          <div className="relative bg-white rounded-sm shadow-2xl shadow-ink/15 border border-ink/10 overflow-hidden">
+            <span
+              aria-hidden
+              className="absolute left-4 top-0 h-0.5 w-10 bg-primary"
+            />
             {/* Header */}
-            <div className="bg-primary/10 px-4 py-2 border-b border-primary/10">
-              <div className="flex items-center gap-2 text-primary font-bold text-sm">
-                <Book className="w-4 h-4" />
+            <div className="px-4 pt-3.5 pb-2.5 border-b border-ink/10">
+              <div className="flex items-center gap-2 text-ink text-[11px] font-semibold uppercase tracking-[0.2em]">
+                <Book className="w-3.5 h-3.5 text-primary" />
                 {tooltip.verseData?.reference || tooltip.reference}
               </div>
             </div>
@@ -379,10 +383,10 @@ export function ScriptureProvider({
                 </div>
               ) : tooltip.verseData ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-gray-700 leading-relaxed italic">
+                  <p className="font-display text-lg text-ink leading-snug italic">
                     &ldquo;{tooltip.verseData.text.trim()}&rdquo;
                   </p>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                  <div className="text-[10px] font-semibold text-ink/45 uppercase tracking-[0.2em]">
                     {tooltip.verseData.translation} Translation
                   </div>
                 </div>
@@ -390,12 +394,12 @@ export function ScriptureProvider({
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-3 bg-gray-50 border-t border-gray-100">
+            <div className="px-4 py-3 border-t border-ink/10">
               <a
                 href={bibleGatewayUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-primary/80 transition-colors"
+                className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-primary hover:text-ink transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Read More on Bible Gateway

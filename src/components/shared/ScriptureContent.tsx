@@ -33,25 +33,25 @@ export default function ScriptureContent({
 
   return (
     <ScriptureProvider scopeRef={scopeRef}>
-    <div
-      ref={scopeRef}
-      data-scripture-content="true"
-      className={`no-reftagger prose prose-sm sm:prose-base md:prose-lg prose-gray max-w-none text-justify
-        prose-headings:font-bold prose-headings:text-gray-900 prose-headings:text-left
-        prose-p:text-gray-700 prose-p:leading-relaxed prose-p:text-justify
-        prose-strong:text-gray-900
+      <div
+        ref={scopeRef}
+        data-scripture-content="true"
+        className={`no-reftagger prose prose-sm sm:prose-base md:prose-lg prose-gray max-w-none text-justify
+        prose-headings:font-display prose-headings:font-semibold prose-headings:text-ink prose-headings:text-left
+        prose-p:text-ink/80 prose-p:leading-relaxed prose-p:text-justify
+        prose-strong:text-ink
         prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-        prose-blockquote:border-l-primary prose-blockquote:bg-primary/5 prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:rounded-r-lg
+        prose-blockquote:border-l-primary prose-blockquote:bg-primary/5 prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:rounded-r-sm prose-blockquote:font-display prose-blockquote:italic prose-blockquote:text-ink
         prose-ul:my-4 prose-ul:pl-6 prose-ul:list-disc
         prose-ol:my-4 prose-ol:pl-6 prose-ol:list-decimal
-        prose-li:text-gray-700 prose-li:text-justify prose-li:my-2
+        prose-li:text-ink/80 prose-li:text-justify prose-li:my-2
         wrap-break-word
         [&_p:empty]:hidden [&_p:empty+br]:hidden
         [&_p]:mb-4 [&_p]:mt-0
         [&_br+br+br]:hidden
         ${className}`}
-      dangerouslySetInnerHTML={{ __html: cleanedContent }}
-    />
+        dangerouslySetInnerHTML={{ __html: cleanedContent }}
+      />
     </ScriptureProvider>
   );
 }

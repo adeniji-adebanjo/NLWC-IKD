@@ -110,7 +110,7 @@ function formatTime(time: number): string {
 function CardSkeleton() {
   return (
     <div className="space-y-4">
-      <Skeleton className="aspect-video rounded-2xl" />
+      <Skeleton className="aspect-video rounded-sm" />
       <Skeleton className="h-4 w-1/4" />
       <Skeleton className="h-6 w-full" />
       <Skeleton className="h-4 w-1/2" />
@@ -573,7 +573,7 @@ export default function MediaHub() {
                         whileHover={{ y: -5, transition: { duration: 0.3 } }}
                         className="group cursor-pointer"
                       >
-                        <div className="relative aspect-video rounded-2xl overflow-hidden mb-4 shadow-md group-hover:shadow-2xl transition-all duration-500">
+                        <div className="relative aspect-video rounded-sm overflow-hidden mb-4 bg-ink transition-all duration-500">
                           {sermon.thumbnailUrl ? (
                             <Image
                               src={sermon.thumbnailUrl}
@@ -583,14 +583,14 @@ export default function MediaHub() {
                               className="object-cover group-hover:scale-105 transition-transform duration-700"
                             />
                           ) : (
-                            <div className="w-full h-full bg-linear-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                              <Headphones className="w-12 h-12 text-primary/40" />
+                            <div className="w-full h-full bg-paper flex items-center justify-center">
+                              <Headphones className="w-12 h-12 text-primary/50" />
                             </div>
                           )}
-                          <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300" />
+                          <div className="absolute inset-0 bg-ink/20 group-hover:bg-ink/45 transition-colors duration-300" />
 
                           {sermon.series && (
-                            <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black text-primary flex items-center gap-1.5 uppercase tracking-widest shadow-lg z-10">
+                            <div className="absolute top-3 right-3 bg-paper/95 px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-semibold text-ink flex items-center gap-1.5 uppercase tracking-[0.2em] shadow-sm z-10">
                               <Headphones className="w-3 h-3" />
                               {sermon.series}
                             </div>
@@ -610,9 +610,9 @@ export default function MediaHub() {
                             }
                           >
                             <div
-                              className={`w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center shadow-2xl transform transition-all duration-300 ${
+                              className={`w-14 h-14 sm:w-16 sm:h-16 bg-paper rounded-full flex items-center justify-center shadow-xl transform transition-all duration-300 ${
                                 isActive
-                                  ? "scale-100 ring-4 ring-primary/30"
+                                  ? "scale-100 ring-4 ring-primary/40"
                                   : "scale-90 group-hover:scale-100"
                               }`}
                             >
@@ -630,20 +630,20 @@ export default function MediaHub() {
                               so this whole section doesn't have to. */}
                           <AudioProgressBar
                             trackId={sermon.id}
-                            className="absolute bottom-0 left-0 right-0 h-1 bg-black/20 z-10"
+                            className="absolute bottom-0 left-0 right-0 h-1 bg-ink/30 z-10"
                             fillClassName="h-full bg-primary transition-[width] duration-200"
                           />
                         </div>
 
                         <Link href="/sermons">
                           <div className="space-y-1.5">
-                            <p className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-widest">
+                            <p className="text-[10px] sm:text-[11px] font-semibold text-primary uppercase tracking-[0.2em]">
                               {sermon.date}
                             </p>
-                            <h3 className="text-base sm:text-lg font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-1">
+                            <h3 className="font-display text-xl sm:text-2xl font-semibold text-ink leading-tight group-hover:text-primary transition-colors line-clamp-1">
                               {sermon.title}
                             </h3>
-                            <p className="text-xs sm:text-sm text-muted-foreground font-medium">
+                            <p className="text-xs sm:text-sm text-ink/55">
                               {sermon.speaker}
                             </p>
                           </div>
@@ -687,10 +687,10 @@ export default function MediaHub() {
                       key={video.id}
                       variants={cardVariants}
                       whileHover={{ y: -5, transition: { duration: 0.3 } }}
-                      className="group cursor-pointer flex flex-col bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500"
+                      className="group cursor-pointer flex flex-col bg-white rounded-sm border border-ink/10 overflow-hidden hover:border-primary/40 hover:shadow-xl hover:shadow-ink/5 transition-all duration-500"
                       onClick={() => handleVideoPlay(video)}
                     >
-                      <div className="relative aspect-video overflow-hidden bg-gray-900">
+                      <div className="relative aspect-video overflow-hidden bg-ink">
                         <Image
                           src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
                           alt={video.title || "Video thumbnail"}
@@ -698,9 +698,9 @@ export default function MediaHub() {
                           className="object-cover transition-transform duration-700 group-hover:scale-110 opacity-80"
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         />
-                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500" />
+                        <div className="absolute inset-0 bg-ink/20 group-hover:bg-ink/45 transition-colors duration-500" />
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300 shadow-xl">
+                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-ink/30 backdrop-blur-sm border border-white/40 flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300">
                             <Play className="w-5 h-5 sm:w-6 sm:h-6 text-white fill-white ml-1" />
                           </div>
                         </div>
@@ -710,29 +710,29 @@ export default function MediaHub() {
                         <div>
                           <div className="flex items-center justify-between mb-2 sm:mb-3">
                             <div className="flex items-center gap-1.5 sm:gap-2">
-                              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-primary/5 flex items-center justify-center text-primary">
+                              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-ink/10 flex items-center justify-center text-primary">
                                 <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                               </div>
-                              <span className="text-[10px] sm:text-xs font-bold text-gray-500">
+                              <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55">
                                 {video.date}
                               </span>
                             </div>
                             {video.minister && (
-                              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-50 text-gray-600 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full border border-ink/10 text-ink/60 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em]">
                                 <User className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                 {video.minister}
                               </div>
                             )}
                           </div>
-                          <h3 className="text-sm sm:text-lg font-bold text-gray-900 leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                          <h3 className="font-display text-lg sm:text-2xl font-semibold text-ink leading-tight group-hover:text-primary transition-colors line-clamp-2">
                             {video.title}
                           </h3>
                         </div>
-                        <div className="mt-3 sm:mt-5 pt-3 sm:pt-5 border-t border-gray-50 flex items-center justify-between">
-                          <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] text-primary/40">
+                        <div className="mt-3 sm:mt-5 pt-3 sm:pt-5 border-t border-ink/10 flex items-center justify-between">
+                          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45">
                             {video.serviceCategory || "Video Message"}
                           </span>
-                          <Youtube className="w-4 h-4 sm:w-5 sm:h-5 text-gray-300 group-hover:text-red-600 transition-colors" />
+                          <Youtube className="w-4 h-4 sm:w-5 sm:h-5 text-ink/25 group-hover:text-primary transition-colors" />
                         </div>
                       </div>
                     </motion.div>
@@ -778,9 +778,9 @@ export default function MediaHub() {
                       >
                         <Link
                           href={`/transcripts/${transcript.slug}`}
-                          className="group block bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500"
+                          className="group block bg-white rounded-sm border border-ink/10 overflow-hidden hover:border-primary/40 hover:shadow-xl hover:shadow-ink/5 transition-all duration-500"
                         >
-                          <div className="relative aspect-video overflow-hidden bg-gray-100">
+                          <div className="relative aspect-video overflow-hidden bg-paper">
                             {transcript.thumbnail ? (
                               <Image
                                 src={transcript.thumbnail}
@@ -790,32 +790,32 @@ export default function MediaHub() {
                                 className="object-cover group-hover:scale-105 transition-transform duration-700"
                               />
                             ) : (
-                              <div className="w-full h-full bg-linear-to-br from-primary/10 to-amber-500/5 flex items-center justify-center">
-                                <FileText className="w-12 h-12 text-primary/30" />
+                              <div className="w-full h-full bg-paper flex items-center justify-center">
+                                <FileText className="w-12 h-12 text-primary/50" />
                               </div>
                             )}
-                            <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors" />
-                            <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black text-primary uppercase tracking-widest shadow-lg">
-                              <FileText className="w-3 h-3 inline mr-1" />
+                            <div className="absolute inset-0 bg-ink/10 group-hover:bg-ink/25 transition-colors" />
+                            <div className="absolute top-3 left-3 bg-paper/95 px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-semibold text-ink uppercase tracking-[0.2em] shadow-sm">
+                              <FileText className="w-3 h-3 inline mr-1 text-primary" />
                               Transcript
                             </div>
                           </div>
 
                           <div className="p-4 sm:p-6 space-y-2 sm:space-y-3">
                             <div className="flex items-center gap-3">
-                              <p className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-widest">
+                              <p className="text-[10px] sm:text-[11px] font-semibold text-primary uppercase tracking-[0.2em]">
                                 {transcript.formattedDate}
                               </p>
-                              <div className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-primary/60 uppercase tracking-widest">
+                              <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-ink/45 uppercase tracking-[0.2em]">
                                 <Clock className="w-3 h-3" />
                                 <span>{transcript.readingTime} min read</span>
                               </div>
                             </div>
-                            <h3 className="text-sm sm:text-lg font-bold text-gray-900 leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                            <h3 className="font-display text-lg sm:text-2xl font-semibold text-ink leading-tight group-hover:text-primary transition-colors line-clamp-2">
                               {transcript.title}
                             </h3>
                             {transcript.speaker && (
-                              <p className="text-xs sm:text-sm text-muted-foreground font-medium">
+                              <p className="text-xs sm:text-sm text-ink/55">
                                 {transcript.speaker}
                               </p>
                             )}
@@ -862,10 +862,10 @@ export default function MediaHub() {
                     >
                       <Link
                         href={`/manuals/${manual.slug}`}
-                        className="group block bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500"
+                        className="group block bg-white rounded-sm border border-ink/10 overflow-hidden hover:border-primary/40 hover:shadow-xl hover:shadow-ink/5 transition-all duration-500"
                       >
                         {manual.thumbnail ? (
-                          <div className="relative aspect-video overflow-hidden bg-gray-100">
+                          <div className="relative aspect-video overflow-hidden bg-paper">
                             <Image
                               src={manual.thumbnail}
                               alt={manual.title}
@@ -873,9 +873,9 @@ export default function MediaHub() {
                               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                               className="object-cover group-hover:scale-105 transition-transform duration-700"
                             />
-                            <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors" />
-                            <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black text-green-700 uppercase tracking-widest shadow-lg">
-                              <BookOpen className="w-3 h-3 inline mr-1" />
+                            <div className="absolute inset-0 bg-ink/10 group-hover:bg-ink/25 transition-colors" />
+                            <div className="absolute top-3 left-3 bg-paper/95 px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-semibold text-ink uppercase tracking-[0.2em] shadow-sm">
+                              <BookOpen className="w-3 h-3 inline mr-1 text-primary" />
                               Manual
                             </div>
                           </div>
@@ -888,15 +888,15 @@ export default function MediaHub() {
 
                         <div className="p-4 sm:p-6 space-y-2 sm:space-y-3">
                           <div className="flex items-center gap-3">
-                            <p className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-widest">
+                            <p className="text-[10px] sm:text-[11px] font-semibold text-primary uppercase tracking-[0.2em]">
                               {manual.formattedDate}
                             </p>
-                            <div className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-primary/60 uppercase tracking-widest">
+                            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-ink/45 uppercase tracking-[0.2em]">
                               <Clock className="w-3 h-3" />
                               <span>{manual.readingTime} min read</span>
                             </div>
                           </div>
-                          <h3 className="text-sm sm:text-lg font-bold text-gray-900 leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                          <h3 className="font-display text-lg sm:text-2xl font-semibold text-ink leading-tight group-hover:text-primary transition-colors line-clamp-2">
                             {manual.title}
                           </h3>
                         </div>
@@ -938,7 +938,7 @@ export default function MediaHub() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/95 backdrop-blur-md"
+              className="absolute inset-0 bg-ink/95 backdrop-blur-md"
               aria-hidden="true"
             />
             <motion.div
@@ -949,12 +949,12 @@ export default function MediaHub() {
               role="dialog"
               aria-modal="true"
               aria-label={selectedVideo.title || "Video message"}
-              className="relative w-full max-w-5xl aspect-video bg-black rounded-none sm:rounded-3xl overflow-hidden shadow-2xl"
+              className="relative w-full max-w-5xl aspect-video bg-black rounded-none sm:rounded-sm overflow-hidden shadow-2xl ring-1 ring-white/10"
             >
               <button
                 aria-label="Close video"
                 onClick={handleCloseVideoPlayer}
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md flex items-center justify-center text-white transition-all hover:scale-110 active:scale-90 border border-white/10"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-ink/60 hover:bg-primary backdrop-blur-md flex items-center justify-center text-white transition-colors border border-white/20 hover:border-primary"
               >
                 <X className="w-5 h-5" />
               </button>

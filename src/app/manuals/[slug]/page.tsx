@@ -68,8 +68,7 @@ const MANUAL_PROSE = [
   // Lists: orange markers, roomier lines
   "[&_li]:my-2 [&_li]:leading-[1.8] [&_li]:marker:font-bold [&_li]:marker:text-primary",
   // Ornamental section breaks
-  "[&>hr]:my-12 [&>hr]:h-px [&>hr]:border-0 [&>hr]:bg-linear-to-r",
-  "[&>hr]:from-transparent [&>hr]:via-primary/50 [&>hr]:to-transparent",
+  "[&>hr]:mx-auto [&>hr]:my-12 [&>hr]:h-0.5 [&>hr]:w-12 [&>hr]:border-0 [&>hr]:bg-primary",
   // Figures. Deliberately nothing targeting <strong> or other inline elements:
   // scripture references are wrapped in-place by ScriptureProvider and often
   // sit inside bolded text, so this layer stays off inline content entirely.
