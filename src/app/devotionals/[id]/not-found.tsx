@@ -4,19 +4,17 @@ import { AlertCircle, Library } from "lucide-react";
 /** A devotional id that does not exist (or was removed). */
 export default function DevotionalNotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 bg-gray-50/30">
-      <div className="w-24 h-24 rounded-full bg-red-50 flex items-center justify-center shadow-inner">
-        <AlertCircle className="w-10 h-10 text-red-500" />
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 bg-paper">
+      <div className="w-16 h-16 rounded-full border border-red-200 flex items-center justify-center">
+        <AlertCircle className="w-7 h-7 text-red-500" strokeWidth={1.5} />
       </div>
-      <h2 className="text-2xl font-bold text-gray-900 mt-4">
+      <h2 className="font-display text-4xl text-ink mt-4">
         Devotional not found
       </h2>
-      <p className="text-gray-500 mb-6 font-medium">
-        It might have been moved or removed.
-      </p>
+      <p className="text-ink/60 mb-6">It might have been moved or removed.</p>
       <Link
         href="/devotionals"
-        className="inline-flex items-center gap-2 h-14 px-8 rounded-full bg-primary text-white font-bold text-lg shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+        className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-95 transition-colors"
       >
         <Library className="w-5 h-5" />
         Browse Archive

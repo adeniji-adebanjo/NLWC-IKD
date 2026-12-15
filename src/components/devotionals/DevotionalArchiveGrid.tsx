@@ -4,7 +4,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
 import {
-  BookOpen,
   Calendar,
   Loader2,
   FileText,
@@ -97,11 +96,11 @@ export default function DevotionalArchiveGrid() {
       )}
 
       {/* Header with Filters and Search */}
-      <div className="flex flex-col gap-8 mb-16">
+      <div className="flex flex-col gap-8 mb-12">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="relative flex-1 max-w-2xl">
-            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-gray-400" />
+            <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-ink/40" strokeWidth={1.5} />
             </div>
             <input
               type="text"
@@ -109,19 +108,19 @@ export default function DevotionalArchiveGrid() {
               placeholder="Search devotionals by title..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-14 pl-12 pr-4 rounded-2xl border border-gray-100 bg-white/50 backdrop-blur-sm text-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+              className="w-full h-14 pl-8 pr-2 border-0 border-b-2 border-ink/15 bg-transparent font-display text-xl sm:text-2xl text-ink placeholder:text-ink/40 focus:outline-none focus:border-primary transition-colors"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             {/* Layout Toggle */}
-            <div className="flex items-center p-1 bg-gray-100 rounded-xl mr-2">
+            <div className="flex items-center p-1 rounded-full border border-ink/15 mr-1">
               <button
                 onClick={() => setViewLayout("grid")}
-                className={`p-2 rounded-lg transition-all ${
+                className={`p-2 rounded-full transition-colors ${
                   viewLayout === "grid"
-                    ? "bg-white text-primary shadow-sm"
-                    : "text-gray-400 hover:text-gray-600"
+                    ? "bg-ink text-white"
+                    : "text-ink/45 hover:text-ink"
                 }`}
                 title="Grid View"
               >
@@ -141,10 +140,10 @@ export default function DevotionalArchiveGrid() {
               </button>
               <button
                 onClick={() => setViewLayout("list")}
-                className={`p-2 rounded-lg transition-all ${
+                className={`p-2 rounded-full transition-colors ${
                   viewLayout === "list"
-                    ? "bg-white text-primary shadow-sm"
-                    : "text-gray-400 hover:text-gray-600"
+                    ? "bg-ink text-white"
+                    : "text-ink/45 hover:text-ink"
                 }`}
                 title="List View"
               >
@@ -164,7 +163,7 @@ export default function DevotionalArchiveGrid() {
               </button>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+              <label className="text-[11px] font-semibold text-ink/45 uppercase tracking-[0.2em]">
                 Month
               </label>
               <select
@@ -174,7 +173,7 @@ export default function DevotionalArchiveGrid() {
                     e.target.value === "all" ? "all" : parseInt(e.target.value),
                   )
                 }
-                className="h-12 px-4 rounded-xl border border-gray-100 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer shadow-sm"
+                className="h-11 px-4 rounded-full border border-ink/15 bg-transparent text-sm text-ink focus:outline-none focus:border-primary hover:border-ink transition-colors cursor-pointer"
               >
                 <option value="all">All Months</option>
                 {MONTHS.map((m, i) => (
@@ -186,13 +185,13 @@ export default function DevotionalArchiveGrid() {
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+              <label className="text-[11px] font-semibold text-ink/45 uppercase tracking-[0.2em]">
                 Year
               </label>
               <select
                 value={year}
                 onChange={(e) => setYear(parseInt(e.target.value))}
-                className="h-12 px-4 rounded-xl border border-gray-100 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer shadow-sm"
+                className="h-11 px-4 rounded-full border border-ink/15 bg-transparent text-sm text-ink focus:outline-none focus:border-primary hover:border-ink transition-colors cursor-pointer"
               >
                 {yearsList.map((y) => (
                   <option key={y} value={y}>
@@ -208,7 +207,7 @@ export default function DevotionalArchiveGrid() {
                   setMonth("all");
                   setSearchQuery("");
                 }}
-                className="h-12 px-6 rounded-xl bg-gray-50 text-sm font-bold text-gray-500 hover:text-primary hover:bg-primary/5 transition-all shadow-sm"
+                className="h-11 px-5 text-xs font-semibold uppercase tracking-[0.15em] text-primary hover:text-ink transition-colors"
               >
                 Reset
               </button>
@@ -218,29 +217,29 @@ export default function DevotionalArchiveGrid() {
 
         {/* Section Title */}
         <div className="flex items-center gap-4">
-          <h3 className="text-2xl font-bold text-gray-900 whitespace-nowrap">
+          <h3 className="font-display font-medium text-3xl sm:text-4xl text-ink whitespace-nowrap">
             {isFiltering ? "Search Results" : "More Devotionals"}
           </h3>
-          <div className="h-px w-full bg-gray-100" />
+          <div className="h-px w-full bg-ink/10" />
         </div>
       </div>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20">
           <Loader2 className="w-12 h-12 text-primary animate-spin mb-6" />
-          <p className="text-muted-foreground font-medium text-xl">
+          <p className="font-display italic text-ink/60 text-2xl">
             Gathering devotionals...
           </p>
         </div>
       ) : filteredDevotionals.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 px-6 bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">
-          <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center mb-8 shadow-sm">
-            <FileText className="w-12 h-12 text-gray-200" />
+        <div className="flex flex-col items-center justify-center py-24 px-6 rounded-sm border border-dashed border-ink/15">
+          <div className="w-16 h-16 rounded-full border border-ink/10 flex items-center justify-center mb-8">
+            <FileText className="w-7 h-7 text-ink/30" strokeWidth={1.5} />
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-3">
+          <h3 className="font-display text-3xl text-ink mb-3">
             No devotionals found
           </h3>
-          <p className="text-muted-foreground text-center max-w-md text-lg">
+          <p className="text-ink/60 text-center max-w-md text-lg">
             {searchQuery
               ? `We couldn't find anything matching "${searchQuery}".`
               : month === "all"
@@ -253,7 +252,7 @@ export default function DevotionalArchiveGrid() {
                 setMonth("all");
                 setSearchQuery("");
               }}
-              className="mt-8 h-12 px-8 rounded-full bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+              className="mt-8 h-12 px-8 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-95 transition-colors"
             >
               Browse All Devotionals
             </button>
@@ -265,8 +264,8 @@ export default function DevotionalArchiveGrid() {
           <div
             className={
               viewLayout === "grid"
-                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
-                : "flex flex-col gap-4"
+                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+                : "flex flex-col border-t border-ink/15"
             }
           >
             {filteredDevotionals
@@ -281,10 +280,10 @@ export default function DevotionalArchiveGrid() {
                 >
                   <Link
                     href={`/devotionals/${devotional.id}`}
-                    className={`group block overflow-hidden border border-gray-100 transition-all ${
+                    className={`group relative block overflow-hidden transition-colors ${
                       viewLayout === "grid"
-                        ? "h-full rounded-[32px] bg-white p-8 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/5"
-                        : "rounded-2xl bg-white p-4 sm:p-6 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5"
+                        ? "h-full rounded-sm border border-ink/10 bg-white p-7 hover:border-ink/30"
+                        : "border-b border-ink/10 py-5 sm:py-6 hover:bg-white/60"
                     }`}
                   >
                     <div
@@ -294,21 +293,32 @@ export default function DevotionalArchiveGrid() {
                           : "flex items-center gap-4 sm:gap-8"
                       }
                     >
-                      {/* Icon */}
+                      {/* Orange rule along the top on hover */}
+                      {viewLayout === "grid" && (
+                        <span
+                          aria-hidden
+                          className="absolute top-0 left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full"
+                        />
+                      )}
+
+                      {/* Calendar leaf: the day, large */}
                       <div
-                        className={`flex items-center justify-center rounded-2xl bg-primary/5 group-hover:bg-primary/10 transition-colors shrink-0 ${
+                        aria-hidden
+                        className={`flex items-center gap-2 shrink-0 ${
                           viewLayout === "grid"
-                            ? "w-14 h-14 mb-6"
-                            : "w-12 h-12 sm:w-16 sm:h-16"
+                            ? "mb-6"
+                            : "w-16 sm:w-20 flex-col items-start gap-0"
                         }`}
                       >
-                        <BookOpen
-                          className={
+                        <span
+                          className={`font-display leading-none text-ink tabular-nums lining-nums group-hover:text-primary transition-colors ${
                             viewLayout === "grid"
-                              ? "w-7 h-7 text-primary"
-                              : "w-6 h-6 sm:w-8 sm:h-8 text-primary"
-                          }
-                        />
+                              ? "text-6xl"
+                              : "text-4xl sm:text-5xl"
+                          }`}
+                        >
+                          {devotional.scheduledDate.toDate().getDate()}
+                        </span>
                       </div>
 
                       {/* Content */}
@@ -320,7 +330,7 @@ export default function DevotionalArchiveGrid() {
                               : "flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1"
                           }
                         >
-                          <span className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest">
+                          <span className="text-[10px] sm:text-[11px] font-semibold text-primary uppercase tracking-[0.2em]">
                             {devotional.scheduledDate
                               .toDate()
                               .toLocaleDateString("en-US", {
@@ -328,25 +338,23 @@ export default function DevotionalArchiveGrid() {
                                 year: "numeric",
                               })}
                           </span>
-                          {viewLayout === "grid" && (
-                            <div className="text-xs font-bold text-gray-300">
-                              #{(index + 1).toString().padStart(2, "0")}
-                            </div>
-                          )}
                         </div>
 
                         <h3
-                          className={`font-bold text-gray-900 group-hover:text-primary transition-colors leading-tight truncate ${
+                          className={`font-display font-medium text-ink group-hover:text-primary transition-colors leading-tight ${
                             viewLayout === "grid"
-                              ? "text-xl mb-4"
-                              : "text-base sm:text-xl mb-1 sm:mb-2"
+                              ? "text-2xl mb-4 line-clamp-2"
+                              : "text-xl sm:text-2xl mb-1 truncate"
                           }`}
                         >
                           {devotional.title}
                         </h3>
 
-                        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Calendar className="w-4 h-4" />
+                        <p className="flex items-center gap-2 text-sm text-ink/55">
+                          <Calendar
+                            className="w-4 h-4 text-primary"
+                            strokeWidth={1.5}
+                          />
                           {devotional.scheduledDate
                             .toDate()
                             .toLocaleDateString("en-US", {
@@ -359,17 +367,19 @@ export default function DevotionalArchiveGrid() {
 
                       {/* Footer / CTA Action */}
                       {viewLayout === "grid" ? (
-                        <div className="mt-auto pt-6 border-t border-gray-50 flex items-center justify-between">
-                          <span className="text-sm font-bold text-primary opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all duration-300">
+                        <div className="mt-auto pt-5 border-t border-dashed border-ink/15 flex items-center justify-between">
+                          <span className="text-xs font-semibold uppercase tracking-[0.15em] text-ink group-hover:text-primary transition-colors">
                             Read Now
                           </span>
-                          <div className="w-10 h-10 rounded-full bg-gray-50 group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-all duration-300">
+                          <div className="w-10 h-10 rounded-full border border-ink/15 text-ink/60 group-hover:bg-primary group-hover:border-primary group-hover:text-white flex items-center justify-center transition-colors duration-300">
                             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                           </div>
                         </div>
                       ) : (
-                        <div className="hidden sm:flex items-center gap-3 ml-auto px-4 py-2 rounded-xl bg-gray-50 group-hover:bg-primary group-hover:text-white transition-all">
-                          <span className="text-sm font-bold">Read</span>
+                        <div className="hidden sm:flex items-center gap-2 ml-auto h-10 px-5 rounded-full border border-ink/15 text-ink group-hover:bg-primary group-hover:border-primary group-hover:text-white transition-colors">
+                          <span className="text-xs font-semibold uppercase tracking-[0.15em]">
+                            Read
+                          </span>
                           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </div>
                       )}
@@ -381,11 +391,11 @@ export default function DevotionalArchiveGrid() {
 
           {/* Load More */}
           {hasMore && !searchQuery && (
-            <div className="flex justify-center mt-20">
+            <div className="flex justify-center mt-16">
               <button
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="inline-flex items-center gap-3 h-14 px-10 rounded-full bg-white border border-gray-100 text-gray-700 font-bold hover:bg-gray-50 hover:border-primary/20 shadow-sm transition-all disabled:opacity-60 scale-hover"
+                className="inline-flex items-center gap-3 h-12 px-8 rounded-full border border-ink/15 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink transition-colors disabled:opacity-60"
               >
                 {loadingMore ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
