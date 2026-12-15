@@ -1,13 +1,8 @@
 "use client";
 
-import React, {
-  useState,
-  useRef,
-  useCallback,
-  useEffect,
-} from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
-import SectionLabel from "@/components/shared/SectionLabel";
+import WayLabel from "./WayLabel";
 import {
   Play,
   Pause,
@@ -455,7 +450,7 @@ export default function MediaHub() {
   const activeTabConfig = TABS.find((t) => t.key === activeTab)!;
 
   return (
-    <section className="relative bg-white py-12 sm:py-32 overflow-hidden">
+    <section className="relative bg-white border-t border-ink/10 py-20 sm:py-32 overflow-hidden">
       {/* Resume Prompt */}
       {resumePrompt && resumePrompt.savedProgress && (
         <ResumePrompt
@@ -473,28 +468,30 @@ export default function MediaHub() {
       {/* The <audio> element and its progress saving live in
           GlobalAudioProvider now. */}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6">
         {/* Header */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
           variants={headingVariants}
-          className="text-center mb-8 sm:mb-12 space-y-4"
+          className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-10 sm:mb-14"
         >
-          <SectionLabel>Spiritual Nourishment</SectionLabel>
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900">
-            Catch Up on the <span className="text-primary">Word</span>
-          </h2>
-          <p className="text-sm sm:text-lg text-muted-foreground max-w-2xl mx-auto">
+          <div className="lg:col-span-7 space-y-6">
+            <WayLabel>Spiritual Nourishment</WayLabel>
+            <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-[-0.02em] text-ink">
+              Catch Up on the <em className="italic text-primary">Word</em>
+            </h2>
+          </div>
+          <p className="lg:col-span-4 lg:col-start-9 text-lg text-ink/60 leading-relaxed">
             Catch up on the latest messages and series from our pulpit.
             Available in video and audio formats.
           </p>
         </motion.div>
 
-        {/* Tabs */}
-        <div className="flex justify-center mb-8 sm:mb-12">
-          <div className="flex gap-1 p-1.5 bg-gray-100 rounded-2xl overflow-x-auto max-w-full scrollbar-hide">
+        {/* Tabs: an index line, like a table of contents */}
+        <div className="mb-8 sm:mb-10 border-b border-ink/10">
+          <div className="flex gap-6 sm:gap-10 overflow-x-auto max-w-full scrollbar-hide -mb-px">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.key;
@@ -502,10 +499,10 @@ export default function MediaHub() {
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-1.5 px-3 py-2.5 sm:px-5 sm:py-3 cursor-pointer rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 ${
+                  className={`flex items-center gap-2 py-4 cursor-pointer border-b-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] whitespace-nowrap transition-colors duration-200 ${
                     isActive
-                      ? "bg-white text-primary shadow-md"
-                      : "text-gray-500 hover:text-gray-800 hover:bg-white/50"
+                      ? "border-primary text-ink"
+                      : "border-transparent text-ink/45 hover:text-ink"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -529,7 +526,7 @@ export default function MediaHub() {
         <div className="flex justify-end mb-6">
           <Link
             href={activeTabConfig.href}
-            className="inline-flex items-center gap-2 text-primary font-bold text-sm group"
+            className="inline-flex items-center gap-2 text-ink hover:text-primary font-semibold text-sm group transition-colors"
           >
             View All {activeTabConfig.label}
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

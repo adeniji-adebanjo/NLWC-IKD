@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import SectionLabel from "@/components/shared/SectionLabel";
+import WayLabel from "./WayLabel";
 import { Radio } from "lucide-react";
 import Image from "next/image";
 import { cloudinaryLoader } from "@/lib/cloudinaryLoader";
@@ -37,7 +36,7 @@ const itemVariants: Variants = {
 };
 
 const imageVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.9 },
+  hidden: { opacity: 0, scale: 0.96 },
   visible: {
     opacity: 1,
     scale: 1,
@@ -104,187 +103,182 @@ export default function WelcomeSection() {
     useNextServiceCountdown();
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-32 overflow-hidden">
-      <div className="grid lg:grid-cols-2 gap-16 items-center">
-        {/* Image Grid */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={containerVariants}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-        >
-          <div className="space-y-4 pt-0 sm:pt-12">
-            <motion.div
-              variants={imageVariants}
-              className="relative h-[200px] sm:h-[250px] rounded-3xl overflow-hidden shadow-xl transform hover:-rotate-2 transition-transform"
-            >
-              <Image
-                src="https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1774247545/nlwc-ikd-assets/yod0s9qidic53wxu5gmt.webp"
-                loader={cloudinaryLoader}
-                alt="Members of NLWC Ikorodu fellowshipping together"
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-              />
-            </motion.div>
-            <motion.div
-              variants={imageVariants}
-              className="relative h-[200px] sm:h-[250px] rounded-3xl overflow-hidden shadow-xl transform hover:rotate-2 transition-transform"
-            >
-              <Image
-                src="https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1775202695/community-2_vwupj4.jpg"
-                loader={cloudinaryLoader}
-                alt="Congregation gathered for worship at NLWC Ikorodu"
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-              />
-            </motion.div>
-          </div>
+    <section className="bg-paper">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-32 overflow-hidden">
+        <div className="grid lg:grid-cols-12 gap-14 lg:gap-16">
+          {/* Letter */}
           <motion.div
-            variants={imageVariants}
-            className="relative h-[350px] sm:h-[550px] rounded-3xl overflow-hidden shadow-2xl"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={containerVariants}
+            className="lg:col-span-6 lg:order-2 lg:pt-6"
           >
-            <Image
-              src="https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1774247555/nlwc-ikd-assets/nnjinqr23gen813vyqrn.avif"
-              loader={cloudinaryLoader}
-              alt="NLWC Ikorodu leadership during worship service"
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 550px"
-            />
-            <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
-            <div className="absolute bottom-6 left-6 text-white">
-              <p className="text-sm font-medium uppercase tracking-widest text-primary mb-1">
-                Our Leadership
-              </p>
-              <h3 className="text-xl font-bold">Welcome Home</h3>
-            </div>
-          </motion.div>
-        </motion.div>
+            <motion.div variants={itemVariants}>
+              <WayLabel>Who We Are</WayLabel>
+            </motion.div>
 
-        {/* Content */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={containerVariants}
-          className="space-y-8"
-        >
-          <motion.div variants={itemVariants} className="space-y-4">
-            <SectionLabel>Who We Are</SectionLabel>
-            {/* <h2 className="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-              A Place Encountering <br className="hidden sm:block" />{" "}
-              <span className="text-primary">God&apos;s Love</span>
-            </h2> */}
-          </motion.div>
-
-          <motion.div variants={itemVariants} className="space-y-6">
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              We are The New and Living Way Church!
-            </p>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              The right place for you to grow in faith, experience God&apos;s
-              love, and walk closer with Him.
-            </p>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              We believe the Lord has amazing plans for you, and we are excited
-              to be part of your journey. You are loved, valued, and celebrated.
-              Welcome to the family! With an unquenchable love,
-            </p>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              Pst. Emeka & Pst. Lilian Egwuchukwu <br /> Senior Pastors, NLWC
-            </p>
-          </motion.div>
-
-          {/* <motion.div variants={itemVariants} className="pt-4">
-            <Button
-              asChild
-              size="lg"
-              className="rounded-full px-8 h-14 text-md font-semibold"
+            <motion.p
+              variants={itemVariants}
+              className="mt-8 font-display font-medium text-4xl sm:text-5xl lg:text-6xl leading-[1.02] tracking-[-0.015em] text-ink"
             >
-              <Link href="/about">
-                Explore Our Story <ArrowRight className="ml-2 w-5 h-5" />
-              </Link>
-            </Button>
-          </motion.div> */}
+              We are The New and{" "}
+              <em className="italic text-primary">Living Way</em> Church!
+            </motion.p>
 
-          {/* Next Service Countdown. It mounts only once the admin schedule
-              has loaded — after the column's one-time whileInView reveal has
-              already run — so it animates itself in. Relying on the parent's
-              variants left it stuck in the hidden state (opacity 0). */}
-          {(nextService || isLive) && (
             <motion.div
               variants={itemVariants}
-              initial="hidden"
-              animate="visible"
-              className="pt-8 border-t border-gray-100"
+              className="mt-8 space-y-5 text-lg text-ink/70 leading-relaxed max-w-xl"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 justify-between">
-                <div className="space-y-1">
-                  <p className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-widest">
+              <p>
+                The right place for you to grow in faith, experience God&apos;s
+                love, and walk closer with Him.
+              </p>
+              <p>
+                We believe the Lord has amazing plans for you, and we are
+                excited to be part of your journey. You are loved, valued, and
+                celebrated. Welcome to the family! With an unquenchable love,
+              </p>
+            </motion.div>
+
+            <motion.div
+              variants={itemVariants}
+              className="mt-10 pt-6 border-t border-ink/10 max-w-xl"
+            >
+              <p className="font-display italic text-2xl sm:text-3xl text-ink">
+                Pst. Emeka &amp; Pst. Lilian Egwuchukwu
+              </p>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/45">
+                Senior Pastors, NLWC
+              </p>
+            </motion.div>
+
+            {/* Next Service Countdown. It mounts only once the admin schedule
+                has loaded — after the column's one-time whileInView reveal has
+                already run — so it animates itself in. Relying on the parent's
+                variants left it stuck in the hidden state (opacity 0). */}
+            {(nextService || isLive) && (
+              <motion.div
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                className="mt-12 max-w-xl bg-ink text-white rounded-sm"
+              >
+                <div className="flex items-center justify-between gap-4 px-5 py-3 border-b border-white/10">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">
                     {isLive ? "🔴 Now Live" : "Next Up"}
                   </p>
-                  <p className="text-sm sm:text-base font-bold text-gray-900">
+                  <p className="text-sm font-semibold text-white/85 truncate">
                     {isLive ? liveTitle : (nextService?.label ?? "Service")}
                   </p>
                 </div>
 
                 {!isLive ? (
-                  <div className="flex items-center gap-2">
+                  <div className="grid grid-cols-4 divide-x divide-white/10">
                     {[
-                      { value: days, label: "D" },
-                      { value: hours, label: "H" },
-                      { value: minutes, label: "M" },
-                      { value: seconds, label: "S" },
+                      { value: days, label: "Days" },
+                      { value: hours, label: "Hours" },
+                      { value: minutes, label: "Mins" },
+                      { value: seconds, label: "Secs" },
                     ].map((unit) => (
                       <div
                         key={unit.label}
-                        className="flex flex-col items-center justify-center w-12 h-14 sm:w-14 sm:h-16 rounded-xl bg-gray-900 text-white"
+                        className="flex flex-col items-center justify-center py-4 sm:py-5"
                       >
                         <span
                           suppressHydrationWarning
-                          className="text-lg sm:text-xl font-bold leading-none tabular-nums"
+                          className="font-display font-medium text-4xl sm:text-5xl leading-none tabular-nums lining-nums"
                         >
                           {unit.value.toString().padStart(2, "0")}
                         </span>
-                        <span className="text-[9px] font-bold text-white/50 uppercase mt-0.5">
+                        <span className="mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
                           {unit.label}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="relative flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
-                    </span>
-                    <span className="text-sm font-bold text-red-600">LIVE</span>
-                  </div>
-                )}
-
-                {isLive && (
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full px-5 h-10 border-primary/30 text-primary hover:bg-primary hover:text-white font-bold transition-all"
-                  >
+                  <div className="flex items-center justify-between gap-4 px-5 py-5">
+                    <div className="flex items-center gap-3">
+                      <span className="relative flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
+                      </span>
+                      <span className="text-sm font-bold tracking-[0.2em] text-white">
+                        LIVE
+                      </span>
+                    </div>
                     <Link
                       href="/listen-live"
-                      className="flex items-center gap-2"
+                      className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-white hover:text-ink transition-colors"
                     >
                       <Radio className="w-4 h-4" />
                       Join Live
                     </Link>
-                  </Button>
+                  </div>
                 )}
+              </motion.div>
+            )}
+          </motion.div>
+
+          {/* Photographs, captioned like a magazine spread */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={containerVariants}
+            className="lg:col-span-6 lg:order-1 grid grid-cols-6 gap-3 sm:gap-4 content-start pb-12"
+          >
+            <motion.figure variants={imageVariants} className="col-span-6">
+              <div className="relative aspect-16/11 overflow-hidden rounded-sm bg-ink/5">
+                <Image
+                  src="https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1774247555/nlwc-ikd-assets/nnjinqr23gen813vyqrn.avif"
+                  loader={cloudinaryLoader}
+                  alt="NLWC Ikorodu leadership during worship service"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 600px"
+                />
               </div>
-            </motion.div>
-          )}
-        </motion.div>
+              <figcaption className="mt-3 flex items-baseline gap-3">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+                  Our Leadership
+                </span>
+                <span className="font-display italic text-lg text-ink">
+                  Welcome Home
+                </span>
+              </figcaption>
+            </motion.figure>
+
+            <motion.figure variants={imageVariants} className="col-span-3">
+              <div className="relative aspect-square overflow-hidden rounded-sm bg-ink/5">
+                <Image
+                  src="https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1774247545/nlwc-ikd-assets/yod0s9qidic53wxu5gmt.webp"
+                  loader={cloudinaryLoader}
+                  alt="Members of NLWC Ikorodu fellowshipping together"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 50vw, 300px"
+                />
+              </div>
+            </motion.figure>
+            <motion.figure
+              variants={imageVariants}
+              className="col-span-3 translate-y-8 sm:translate-y-12"
+            >
+              <div className="relative aspect-square overflow-hidden rounded-sm bg-ink/5">
+                <Image
+                  src="https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1775202695/community-2_vwupj4.jpg"
+                  loader={cloudinaryLoader}
+                  alt="Congregation gathered for worship at NLWC Ikorodu"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 50vw, 300px"
+                />
+              </div>
+            </motion.figure>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

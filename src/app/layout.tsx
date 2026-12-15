@@ -11,7 +11,7 @@ import RefTaggerReloader from "@/components/shared/RefTaggerReloader";
 import MotionProvider from "@/components/providers/MotionProvider";
 import CustomDialog from "@/components/shared/CustomDialog";
 import { Toaster } from "@/components/ui/sonner";
-import { Jost } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import Providers from "@/components/Providers";
 import { ServiceWorkerProvider } from "@/components/ServiceWorkerProvider";
 import { OfflineDetector } from "@/components/OfflineDetector";
@@ -22,6 +22,16 @@ const jost = Jost({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-jost",
+});
+
+// Display serif for headlines (the `font-display` class). Only the weights
+// and styles in use, so the download stays small.
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-cormorant",
 });
 
 const SITE_URL = "https://ikorodu.nlwc.church";
@@ -189,7 +199,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <html lang="en" className={jost.variable} suppressHydrationWarning={true}>
+    <html
+      lang="en"
+      className={`${jost.variable} ${cormorant.variable}`}
+      suppressHydrationWarning={true}
+    >
       <head>
         {/* Schema.org JSON-LD: a plain <script> in the server HTML (next/script
             injected it from the browser, where crawlers may not see it). */}

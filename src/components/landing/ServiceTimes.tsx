@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { m as motion, Variants } from "framer-motion";
 import Image from "next/image";
+import WayLabel from "./WayLabel";
 import { useQuery } from "@tanstack/react-query";
 import {
   annualMeetings,
@@ -20,7 +21,11 @@ import {
   serviceVisual,
 } from "@/data/services";
 import type { RecurringService } from "@/lib/scheduleService";
-import { GATHERINGS_QUERY_KEY, toGatherings, type Gatherings } from "@/lib/gatherings";
+import {
+  GATHERINGS_QUERY_KEY,
+  toGatherings,
+  type Gatherings,
+} from "@/lib/gatherings";
 
 /** One card in the carousel: a weekly service (admin schedule) or an annual meeting. */
 interface GatheringCard {
@@ -172,155 +177,131 @@ export default function ServiceTimes() {
   };
 
   return (
-    <section className="bg-gray-50 py-16 sm:py-32 overflow-hidden">
-      <div className="max-w-none mx-auto px-4 sm:px-10 lg:px-16 xl:px-20">
+    <section className="bg-paper border-t border-ink/10 py-20 sm:py-32 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6">
+        {/* Heading + arrows */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
           variants={headingVariants}
-          className="text-center mb-16 space-y-4"
+          className="grid lg:grid-cols-12 gap-8 items-end mb-12 sm:mb-16"
         >
-          <h4 className="text-primary font-bold uppercase tracking-widest text-sm">
-            — JOIN OUR COMMUNITY
-          </h4>
-          <h2 className="text-3xl md:text-5xl font-bold text-gray-900">
-            Fellowship <span className="text-primary">Gatherings</span>
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Experience the warmth of community and the power of faith at our
-            regular meetings.
-          </p>
-          <div className="flex items-center justify-center gap-2 text-primary font-semibold">
-            <MapPin className="w-5 h-5" />
-            <span>All meetings hold at the Church Auditorium, Ikorodu</span>
+          <div className="lg:col-span-8 space-y-6">
+            <WayLabel>Join Our Community</WayLabel>
+            <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-[-0.02em] text-ink">
+              Fellowship <em className="italic text-primary">Gatherings</em>
+            </h2>
+            <p className="text-lg text-ink/60 max-w-xl leading-relaxed">
+              Experience the warmth of community and the power of faith at our
+              regular meetings.
+            </p>
+          </div>
+
+          <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-6">
+            <p className="flex items-start gap-2 text-sm text-ink/70 lg:text-right lg:max-w-[16rem]">
+              <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5 lg:order-2" />
+              <span>All meetings hold at the Church Auditorium, Ikorodu</span>
+            </p>
+            <div className="hidden sm:flex items-center gap-2">
+              <button
+                onClick={() => scroll("left")}
+                className="w-12 h-12 rounded-full border border-ink/15 text-ink hover:bg-ink hover:text-white hover:border-ink transition-colors flex items-center justify-center cursor-pointer"
+                aria-label="Scroll left"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => scroll("right")}
+                className="w-12 h-12 rounded-full border border-ink/15 text-ink hover:bg-ink hover:text-white hover:border-ink transition-colors flex items-center justify-center cursor-pointer"
+                aria-label="Scroll right"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </motion.div>
 
-        <div className="relative group/scroll max-w-7xl mx-auto">
-          {/* Scroll Buttons */}
-          <button
-            onClick={() => scroll("left")}
-            className="absolute -left-4 sm:-left-12 top-1/2 -translate-y-1/2 z-20 p-3 bg-white shadow-xl rounded-full text-gray-400 hover:text-primary hover:scale-110 transition-all opacity-0 group-hover/scroll:opacity-100 hidden sm:flex items-center justify-center border border-gray-100"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-
-          <button
-            onClick={() => scroll("right")}
-            className="absolute -right-4 sm:-right-12 top-1/2 -translate-y-1/2 z-20 p-3 bg-white shadow-xl rounded-full text-gray-400 hover:text-primary hover:scale-110 transition-all opacity-0 group-hover/scroll:opacity-100 hidden sm:flex items-center justify-center border border-gray-100"
-            aria-label="Scroll right"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
-
-          {/* Scrollable Container */}
-          <motion.div
-            ref={scrollRef}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={containerVariants}
-            className="flex overflow-x-auto gap-6 scroll-smooth scrollbar-hide pb-12 px-2 -mx-2"
-          >
-            {isLoading &&
-              [0, 1, 2].map((i) => (
-                <div
-                  key={`placeholder-${i}`}
-                  aria-hidden="true"
-                  className="min-w-[300px] sm:min-w-[380px] h-[460px] bg-white rounded-[2.5rem] border border-gray-100/50 animate-pulse"
-                />
-              ))}
-            {cards.map((service) => (
-              <motion.div
-                key={service.id}
-                variants={cardVariants}
-                className="min-w-[300px] sm:min-w-[380px] bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 group border border-gray-100/50 hover:border-primary/10 flex flex-col"
-              >
-                {/* Image Section */}
-                <div className="relative h-64 overflow-hidden">
-                  {service.image ? (
-                    <motion.div
-                      className="relative w-full h-full"
-                      whileHover={{ scale: 1.1 }}
-                      transition={{ duration: 0.6 }}
-                    >
-                      <Image
-                        src={service.image}
-                        alt={service.name}
-                        fill
-                        unoptimized={!isOptimisedImage(service.image)}
-                        className="object-cover transition-transform duration-500"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 380px, 380px"
-                      />
-                    </motion.div>
-                  ) : (
-                    <div className={`w-full h-full ${service.color}`} />
-                  )}
-
-                  {/* Overlay Gradient */}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
-
-                  {/* Icon Overlay */}
-                  <div className="absolute top-6 left-6">
-                    <motion.div
-                      whileHover={{ scale: 1.1, rotate: 5 }}
-                      className={`w-12 h-12 ${service.color} rounded-2xl flex items-center justify-center shadow-lg backdrop-blur-md bg-opacity-90`}
-                    >
-                      <service.icon
-                        className={`w-6 h-6 ${service.iconColor}`}
-                      />
-                    </motion.div>
-                  </div>
-
-                  {/* Badge */}
-                  <div className="absolute bottom-6 left-6">
-                    <span className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-full text-xs font-bold text-gray-900 shadow-sm uppercase tracking-wider">
-                      {service.badge}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Content Section */}
-                <div className="p-8 sm:p-10 flex flex-col grow bg-white">
-                  <h3 className="text-2xl font-extrabold mb-4 text-gray-900 group-hover:text-primary transition-colors tracking-tight">
-                    {service.name}
-                  </h3>
-
-                  <p className="text-muted-foreground mb-8 leading-relaxed line-clamp-2 text-[0.95rem]">
-                    {service.description}
-                  </p>
-
-                  <div className="mt-auto pt-8 border-t border-gray-100">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                          <Clock className="w-5 h-5 text-primary" />
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
-                            {service.timeLabel}
-                          </span>
-                          <span className="font-bold text-sm text-gray-900">
-                            {service.timeValue}
-                          </span>
-                        </div>
-                      </div>
-
-                      <motion.div
-                        whileHover={{ x: 5 }}
-                        className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all duration-300 cursor-pointer"
-                      >
-                        <ChevronRight className="w-5 h-5" />
-                      </motion.div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+        {/* Scrollable row of tickets */}
+        <motion.div
+          ref={scrollRef}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-50px" }}
+          variants={containerVariants}
+          className="flex overflow-x-auto gap-5 sm:gap-6 scroll-smooth snap-x snap-mandatory scrollbar-hide pb-6 -mx-5 px-5 sm:mx-0 sm:px-0"
+        >
+          {isLoading &&
+            [0, 1, 2].map((i) => (
+              <div
+                key={`placeholder-${i}`}
+                aria-hidden="true"
+                className="min-w-[280px] sm:min-w-[340px] h-[470px] bg-white rounded-md animate-pulse"
+              />
             ))}
-          </motion.div>
-        </div>
+          {cards.map((service) => (
+            <motion.article
+              key={service.id}
+              variants={cardVariants}
+              className="snap-start shrink-0 w-[280px] sm:w-[340px] bg-white rounded-md shadow-[0_1px_0_rgba(0,0,0,0.04),0_12px_30px_-18px_rgba(0,0,0,0.25)] hover:-translate-y-1 transition-transform duration-300 group flex flex-col"
+            >
+              {/* Photo */}
+              <div className="relative h-48 m-2 mb-0 overflow-hidden rounded-sm">
+                {service.image ? (
+                  <Image
+                    src={service.image}
+                    alt={service.name}
+                    fill
+                    unoptimized={!isOptimisedImage(service.image)}
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    sizes="(max-width: 640px) 280px, 340px"
+                  />
+                ) : (
+                  <div className={`w-full h-full ${service.color}`} />
+                )}
+                <div className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/95 flex items-center justify-center">
+                  <service.icon className="w-4 h-4 text-ink" />
+                </div>
+              </div>
+
+              {/* Name + description */}
+              <div className="px-6 pt-6 pb-7 grow">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">
+                  {service.badge}
+                </p>
+                <h3 className="mt-2 font-display font-medium text-3xl leading-tight tracking-tight text-ink">
+                  {service.name}
+                </h3>
+                <p className="mt-3 text-ink/60 leading-relaxed line-clamp-2 text-[0.95rem]">
+                  {service.description}
+                </p>
+              </div>
+
+              {/* Tear line with punched notches */}
+              <div aria-hidden="true" className="relative h-5">
+                <span className="absolute -left-2.5 top-0 w-5 h-5 rounded-full bg-paper" />
+                <span className="absolute -right-2.5 top-0 w-5 h-5 rounded-full bg-paper" />
+                <span className="absolute left-5 right-5 top-1/2 border-t-2 border-dashed border-ink/10" />
+              </div>
+
+              {/* Stub */}
+              <div className="px-6 pt-4 pb-6 flex items-end justify-between gap-4">
+                <div>
+                  <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-ink/40">
+                    <Clock className="w-3 h-3" />
+                    {service.timeLabel}
+                  </p>
+                  <p className="mt-1 font-display font-semibold text-2xl leading-none text-ink tabular-nums lining-nums">
+                    {service.timeValue}
+                  </p>
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-ink/30 [writing-mode:vertical-rl] rotate-180 leading-none">
+                  NLWC
+                </span>
+              </div>
+            </motion.article>
+          ))}
+        </motion.div>
       </div>
     </section>
   );
