@@ -33,7 +33,7 @@ export default function ResumePrompt({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm"
       onClick={onDismiss}
     >
       <motion.div
@@ -42,19 +42,19 @@ export default function ResumePrompt({
         exit={{ scale: 0.9, opacity: 0, y: 20 }}
         transition={{ type: "spring", damping: 25, stiffness: 400 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden"
+        className="w-full max-w-md bg-paper rounded-sm border border-ink/10 shadow-2xl shadow-ink/20 overflow-hidden"
       >
         {/* Header */}
-        <div className="relative bg-linear-to-r from-primary to-amber-500 p-6 text-white">
+        <div className="relative bg-ink p-6 text-white">
           <button
             onClick={onDismiss}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 text-white/70 hover:border-primary hover:text-primary flex items-center justify-center transition-colors"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+          <div className="flex items-center gap-4 mb-4 pr-10">
+            <div className="w-11 h-11 shrink-0 rounded-full border border-white/15 flex items-center justify-center text-primary">
               {mediaType === "video" ? (
                 <Play className="w-5 h-5" />
               ) : (
@@ -62,10 +62,10 @@ export default function ResumePrompt({
               )}
             </div>
             <div>
-              <p className="text-white/80 text-xs font-medium uppercase tracking-wider">
+              <p className="text-white/55 text-[11px] font-semibold uppercase tracking-[0.25em]">
                 Resume {mediaType === "video" ? "Watching" : "Listening"}
               </p>
-              <h3 className="font-bold text-sm sm:text-base leading-snug line-clamp-2">
+              <h3 className="mt-1 font-display text-xl sm:text-2xl leading-snug line-clamp-2">
                 {mediaTitle || mediaProgress.title}
               </h3>
             </div>
@@ -73,7 +73,7 @@ export default function ResumePrompt({
 
           {/* Progress Indicator */}
           <div className="mt-2">
-            <div className="flex justify-between text-xs text-white/70 mb-1.5">
+            <div className="flex justify-between font-display text-sm italic text-white/60 tabular-nums lining-nums mb-2">
               <span>
                 {mediaType === "video" ? "Watched" : "Listened"}:{" "}
                 {formatProgressTime(mediaProgress.currentTime)}
@@ -82,14 +82,14 @@ export default function ResumePrompt({
                 <span>Total: {formatProgressTime(mediaProgress.duration)}</span>
               )}
             </div>
-            <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+            <div className="h-1 bg-white/15 overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{
                   width: `${mediaProgress.duration > 0 ? (mediaProgress.currentTime / mediaProgress.duration) * 100 : 0}%`,
                 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className="h-full bg-white rounded-full"
+                className="h-full bg-primary"
               />
             </div>
           </div>
@@ -99,16 +99,16 @@ export default function ResumePrompt({
         <div className="p-5 space-y-3">
           <button
             onClick={onResume}
-            className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-3 h-12 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] tabular-nums hover:bg-ink transition-colors active:scale-[0.98]"
           >
-            <FastForward className="w-5 h-5" />
+            <FastForward className="w-4 h-4" />
             Continue from {formatProgressTime(mediaProgress.currentTime)}
           </button>
           <button
             onClick={onStartOver}
-            className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 transition-all active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-3 h-12 rounded-full border border-ink/20 text-ink text-[11px] font-semibold uppercase tracking-[0.15em] hover:border-primary hover:text-primary transition-colors active:scale-[0.98]"
           >
-            <RotateCcw className="w-5 h-5" />
+            <RotateCcw className="w-4 h-4" />
             {mediaType === "video" ? "Watch Again" : "Listen Again"}
           </button>
         </div>

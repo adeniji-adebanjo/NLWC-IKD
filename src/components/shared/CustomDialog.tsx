@@ -180,21 +180,21 @@ export default function CustomDialog() {
   const variantConfig = {
     success: {
       icon: CheckCircle2,
-      iconBg: "bg-emerald-100",
+      iconBg: "border-emerald-200",
       iconColor: "text-emerald-600",
       buttonBg: "bg-emerald-600 hover:bg-emerald-700",
     },
     warning: {
       icon: AlertCircle,
-      iconBg: "bg-amber-100",
+      iconBg: "border-amber-200",
       iconColor: "text-amber-600",
       buttonBg: "bg-amber-600 hover:bg-amber-700",
     },
     info: {
       icon: MessageSquare,
-      iconBg: "bg-primary/10",
+      iconBg: "border-primary/30",
       iconColor: "text-primary",
-      buttonBg: "bg-primary hover:bg-primary/90",
+      buttonBg: "bg-primary hover:bg-gray-900",
     },
   };
 
@@ -211,7 +211,7 @@ export default function CustomDialog() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-gray-950/50 backdrop-blur-sm"
           onClick={handleCancel}
         >
           <motion.div
@@ -225,25 +225,29 @@ export default function CustomDialog() {
             aria-modal="true"
             aria-labelledby="custom-dialog-title"
             aria-describedby="custom-dialog-message"
-            className="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden"
+            className="relative w-full max-w-sm bg-white rounded-sm border border-gray-200 shadow-2xl overflow-hidden"
           >
+            <span
+              aria-hidden
+              className="absolute left-6 top-0 h-0.5 w-12 bg-primary"
+            />
             {/* Header */}
-            <div className="flex items-start gap-4 p-5 pb-3">
+            <div className="flex items-start gap-4 p-6 pb-3">
               <div
-                className={`w-11 h-11 rounded-xl ${config.iconBg} flex items-center justify-center shrink-0`}
+                className={`w-11 h-11 rounded-full border ${config.iconBg} flex items-center justify-center shrink-0`}
               >
                 <Icon className={`w-5 h-5 ${config.iconColor}`} />
               </div>
               <div className="flex-1 min-w-0">
                 <h3
                   id="custom-dialog-title"
-                  className="text-base font-bold text-gray-900"
+                  className="font-display text-2xl font-semibold leading-tight text-gray-900"
                 >
                   {state.title}
                 </h3>
                 <p
                   id="custom-dialog-message"
-                  className="text-sm text-gray-500 mt-1 leading-relaxed"
+                  className="text-sm text-gray-600 mt-1.5 leading-relaxed"
                 >
                   {state.message}
                 </p>
@@ -251,7 +255,7 @@ export default function CustomDialog() {
               <button
                 aria-label="Close"
                 onClick={handleCancel}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors shrink-0"
+                className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:text-primary hover:border-primary transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -259,24 +263,24 @@ export default function CustomDialog() {
 
             {/* Prompt Input */}
             {state.type === "prompt" && (
-              <div className="px-5 pb-2">
+              <div className="px-6 pb-2">
                 <input
                   ref={inputRef}
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   placeholder={state.placeholder}
-                  className="w-full h-11 px-4 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                  className="w-full h-12 px-0 border-0 border-b-2 border-gray-200 bg-transparent font-display text-lg text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
             )}
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-2.5 p-5 pt-4">
+            <div className="flex items-center justify-end gap-2.5 p-6 pt-5">
               {state.type !== "alert" && (
                 <button
                   onClick={handleCancel}
-                  className="h-10 px-5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
+                  className="h-11 px-6 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary transition-colors"
                 >
                   {state.cancelLabel || "Cancel"}
                 </button>
@@ -284,7 +288,7 @@ export default function CustomDialog() {
               <button
                 onClick={handleConfirm}
                 data-autofocus
-                className={`h-10 px-5 rounded-xl text-sm font-semibold text-white ${config.buttonBg} shadow-sm transition-colors`}
+                className={`h-11 px-6 rounded-full text-[11px] font-semibold uppercase tracking-[0.15em] text-white ${config.buttonBg} transition-colors`}
               >
                 {state.confirmLabel || "OK"}
               </button>

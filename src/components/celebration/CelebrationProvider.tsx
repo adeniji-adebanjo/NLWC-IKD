@@ -50,16 +50,16 @@ export function useCelebration(): CelebrationContextValue {
 }
 
 // ── Palettes ─────────────────────────────────────────────────────────────────
+// Church palette only: brand orange in three weights, ink and a warm stone.
 const FESTIVE = [
   "#FF7C18", // brand orange
-  "#f59e0b", // amber
-  "#eab308", // yellow
-  "#22c55e", // green
-  "#3b82f6", // blue
-  "#ec4899", // pink
-  "#a855f7", // violet
+  "#E5600A", // deep orange
+  "#FFB070", // light orange
+  "#231E1A", // ink
+  "#CDBFB1", // warm stone
 ];
-const GOLD = ["#FFD700", "#FDB931", "#FF7C18", "#f59e0b", "#FFF3B0", "#eab308"];
+// Champion: heavier on orange, with ink and paper ribbons for contrast.
+const GOLD = ["#FF7C18", "#FF7C18", "#E5600A", "#FFB070", "#231E1A", "#F4EDE4"];
 
 interface Ribbon {
   x: number;
@@ -294,18 +294,20 @@ export default function CelebrationProvider({
             className="pointer-events-none fixed inset-x-0 top-20 z-[9999] flex justify-center px-4"
           >
             <div
-              className={`flex items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-bold shadow-xl backdrop-blur-md sm:text-base ${
+              className={`flex items-center gap-3 rounded-full py-2.5 pl-4 pr-6 shadow-xl shadow-ink/20 ${
                 banner.champion
-                  ? "bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-amber-500/30"
-                  : "bg-gray-900/90 text-white shadow-black/20"
+                  ? "bg-primary text-white ring-4 ring-primary/20"
+                  : "bg-ink text-white ring-1 ring-white/10"
               }`}
             >
               {banner.emoji && (
-                <span className="text-lg leading-none sm:text-xl">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-base leading-none">
                   {banner.emoji}
                 </span>
               )}
-              <span>{banner.label}</span>
+              <span className="font-display text-xl font-semibold italic leading-none sm:text-2xl">
+                {banner.label}
+              </span>
             </div>
           </motion.div>
         )}
