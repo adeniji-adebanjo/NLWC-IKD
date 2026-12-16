@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image, { type ImageLoader } from "next/image";
 import { m as motion } from "framer-motion";
 import {
+  Bus,
   CalendarPlus,
   MapPin,
   Loader2,
@@ -17,6 +18,7 @@ import { toast } from "sonner";
 import styles from "./festival.module.css";
 import { FESTIVAL, MAPS_QUERY } from "./eventInfo";
 import { useOverture } from "./useOverture";
+import RegistrationForm from "./RegistrationForm";
 
 /**
  * Cloudinary resizes and converts these images itself (WebP/AVIF with
@@ -157,7 +159,7 @@ export default function FestivalExperience({
 
   // Always the public address, so shared links work wherever they're opened.
   const pageUrl = `https://ikorodu.nlwc.church${FESTIVAL.path}`;
-  const inviteText = `Join me at the ${FESTIVAL.name}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free.`;
+  const inviteText = `Join me at the ${FESTIVAL.name}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free, but please register: there is free transportation too.`;
 
   const share = async () => {
     if (navigator.share) {
@@ -208,9 +210,15 @@ export default function FestivalExperience({
             transition={{ delay: 1.2, duration: 0.8 }}
             className={`${styles.label} flex items-center justify-center gap-3 text-(--lace-dim)`}
           >
-            <span aria-hidden className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block" />
+            <span
+              aria-hidden
+              className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block"
+            />
             {FESTIVAL.hosts[0]} &nbsp;×&nbsp; {FESTIVAL.hosts[1]} present
-            <span aria-hidden className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block" />
+            <span
+              aria-hidden
+              className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block"
+            />
           </motion.p>
 
           <motion.p
@@ -263,13 +271,28 @@ export default function FestivalExperience({
             >
               Attendance is free
             </p>
+            {countdown?.phase !== "after" && (
+              <p className="mx-auto mt-5 max-w-lg text-[1.05rem] leading-relaxed text-(--lace-dim)">
+                Please register, as there will also be free transportation. Fill
+                in the form to see the location or landmark closest to you.
+              </p>
+            )}
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              {countdown?.phase !== "after" && (
+                <a
+                  href="#register"
+                  className={`${styles.btn} ${styles.btnGold}`}
+                >
+                  <Bus className="w-5 h-5" />
+                  Register free
+                </a>
+              )}
               <button
                 type="button"
                 onClick={toggle}
                 aria-pressed={playing}
-                className={`${styles.btn} ${styles.btnGold}`}
+                className={`${styles.btn} ${styles.btnGhost}`}
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -283,7 +306,7 @@ export default function FestivalExperience({
               <button
                 type="button"
                 onClick={() => downloadIcs(venueLine)}
-                className={`${styles.btn} ${styles.btnGhost}`}
+                className={`${styles.btn} ${styles.btnGhost} max-sm:hidden!`}
               >
                 <CalendarPlus className="w-5 h-5" />
                 Add to calendar
@@ -377,7 +400,20 @@ export default function FestivalExperience({
               <p className={styles.label}>Admit all</p>
               <p className={`${styles.display} text-5xl leading-none`}>Free</p>
               <p className="text-sm text-(--lace)/85">
-                No ticket or registration needed. Just come.
+                {countdown?.phase === "after" ? (
+                  "No ticket needed."
+                ) : (
+                  <>
+                    No ticket needed, but please{" "}
+                    <a
+                      href="#register"
+                      className="font-semibold underline underline-offset-4"
+                    >
+                      register
+                    </a>
+                    . There is free transportation too.
+                  </>
+                )}
               </p>
               <span
                 className={`${styles.notch} -bottom-3 -left-3 md:-left-3 md:-top-3 md:bottom-auto md:left-auto md:-right-3`}
@@ -455,6 +491,9 @@ export default function FestivalExperience({
           </div>
         </div>
       </section>
+
+      {/* ── Attendance & free bus registration ───────────────────────── */}
+      {countdown?.phase !== "after" && <RegistrationForm />}
 
       {/* ── The banner on its own stage ──────────────────────────────── */}
       <section

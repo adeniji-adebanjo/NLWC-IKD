@@ -4,7 +4,7 @@ import { SITE_URL } from "@/utils/seo";
 import FestivalExperience from "./FestivalExperience";
 import { FESTIVAL, VENUE_ONE_LINE } from "./eventInfo";
 
-const description = `${FESTIVAL.tagline}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free.`;
+const description = `${FESTIVAL.tagline}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free. Register for free transportation too.`;
 
 export const metadata: Metadata = {
   title: FESTIVAL.name,
