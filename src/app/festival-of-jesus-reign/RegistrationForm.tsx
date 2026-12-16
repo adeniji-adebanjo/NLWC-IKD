@@ -129,7 +129,7 @@ export default function RegistrationForm() {
     const next = { ...values, [name]: value };
     setValues(next);
     // Drop this question's error, and any this answer has settled (choosing
-    // "No" to WhatsApp updates means a phone number is no longer needed).
+    // "No" to the bus means a stop and pickup time are no longer needed).
     const remaining = registrationErrors(next);
     setErrors((shown) =>
       Object.fromEntries(
@@ -352,6 +352,7 @@ export default function RegistrationForm() {
                       }}
                       onChange={(e) => set("phone", limitPhone(e.target.value))}
                       onBlur={() => check("phone")}
+                      aria-required="true"
                       aria-invalid={!!errors.phone}
                       aria-describedby={
                         errors.phone ? "fjr-phone-error" : "fjr-phone-hint"
@@ -363,8 +364,8 @@ export default function RegistrationForm() {
                         id="fjr-phone-hint"
                         className="mt-2 text-sm text-(--night)/70"
                       >
-                        Needed if you&rsquo;d like a reminder or WhatsApp
-                        updates.
+                        So the festival team can reach you about the day or your
+                        bus.
                       </p>
                     )}
                     <ErrorText id="fjr-phone-error">{errors.phone}</ErrorText>

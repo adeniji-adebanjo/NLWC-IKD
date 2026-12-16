@@ -123,9 +123,10 @@ const answers = z.object({
   phone: z
     .string()
     .trim()
+    .min(1, "Please enter your phone number")
     .max(30, "Please check the phone number")
     .refine(
-      (v) => v === "" || normalisePhone(v) !== null,
+      (v) => normalisePhone(v) !== null,
       "Please enter a valid number, like 0813 000 0000",
     )
     .transform((v) => normalisePhone(v) ?? ""),
@@ -147,12 +148,6 @@ function crossChecks(r: Partial<Answers>): [keyof Answers, string][] {
     if (!r.pickupTime) {
       found.push(["pickupTime", "Please choose a pickup time"]);
     }
-  }
-  // Neither promise can be kept without a number.
-  if (!r.phone && r.whatsappUpdates === "Yes") {
-    found.push(["phone", "We need your number to send WhatsApp updates"]);
-  } else if (!r.phone && r.attending === ATTENDANCE[1]) {
-    found.push(["phone", "We need your number to remind you"]);
   }
   return found;
 }
@@ -185,8 +180,7 @@ export function registrationErrors(
   for (const issue of parsed.error?.issues ?? []) {
     errors[issue.path[0] as RegistrationField] ??= issue.message;
   }
-  const typed = { ...values, phone: values.phone.trim() } as Partial<Answers>;
-  for (const [field, message] of crossChecks(typed)) {
+  for (const [field, message] of crossChecks(values as Partial<Answers>)) {
     errors[field] ??= message;
   }
   return errors;

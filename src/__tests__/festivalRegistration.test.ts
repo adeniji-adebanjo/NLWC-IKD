@@ -57,14 +57,12 @@ describe("festival registration answers", () => {
     expect(r.busStop).toBe("Ikorodu Garage");
   });
 
-  it("needs a phone number for WhatsApp updates or a reminder", () => {
+  it("always needs a phone number, even without WhatsApp updates", () => {
     const noPhone = { ...valid, phone: "", whatsappUpdates: "No" };
-    expect(refused(noPhone)).toEqual([]);
-    expect(refused({ ...noPhone, whatsappUpdates: "Yes" })).toEqual(["phone"]);
-    expect(
-      refused({ ...noPhone, attending: "Yes, but I need reminder" }),
-    ).toEqual(["phone"]);
-    expect(refused({ ...valid, phone: "call me" })).toEqual(["phone"]);
+    expect(refused(noPhone)).toEqual(["phone"]);
+    expect(registrationErrors(noPhone).phone).toBe(
+      "Please enter your phone number",
+    );
   });
 
   it("treats a phone number of only spaces as missing", () => {
