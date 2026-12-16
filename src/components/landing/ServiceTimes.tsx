@@ -229,24 +229,24 @@ export default function ServiceTimes() {
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
           variants={containerVariants}
-          className="flex overflow-x-auto gap-5 sm:gap-6 scroll-smooth snap-x snap-mandatory scrollbar-hide pb-6 -mx-5 px-5 sm:mx-0 sm:px-0"
+          className="flex overflow-x-auto gap-5 sm:gap-6 scroll-smooth snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 scrollbar-hide pb-6 -mx-5 px-5 sm:mx-0 sm:px-0"
         >
           {isLoading &&
             [0, 1, 2].map((i) => (
               <div
                 key={`placeholder-${i}`}
                 aria-hidden="true"
-                className="min-w-[280px] sm:min-w-[340px] h-[470px] bg-white rounded-md animate-pulse"
+                className="shrink-0 w-[84vw] max-w-[420px] sm:w-[340px] h-[470px] bg-white rounded-md animate-pulse"
               />
             ))}
           {cards.map((service) => (
             <motion.article
               key={service.id}
               variants={cardVariants}
-              className="snap-start shrink-0 w-[280px] sm:w-[340px] bg-white rounded-md shadow-[0_1px_0_rgba(0,0,0,0.04),0_12px_30px_-18px_rgba(0,0,0,0.25)] hover:-translate-y-1 transition-transform duration-300 group flex flex-col"
+              className="snap-start shrink-0 w-[84vw] max-w-[420px] sm:w-[340px] bg-white rounded-md shadow-[0_1px_0_rgba(0,0,0,0.04),0_12px_30px_-18px_rgba(0,0,0,0.25)] hover:-translate-y-1 transition-transform duration-300 group flex flex-col"
             >
               {/* Photo */}
-              <div className="relative h-48 m-2 mb-0 overflow-hidden rounded-sm">
+              <div className="relative h-56 sm:h-48 m-2 mb-0 overflow-hidden rounded-sm">
                 {service.image ? (
                   <Image
                     src={service.image}
@@ -254,7 +254,7 @@ export default function ServiceTimes() {
                     fill
                     unoptimized={!isOptimisedImage(service.image)}
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    sizes="(max-width: 640px) 280px, 340px"
+                    sizes="(max-width: 640px) 84vw, 340px"
                   />
                 ) : (
                   <div className={`w-full h-full ${service.color}`} />
@@ -272,7 +272,7 @@ export default function ServiceTimes() {
                 <h3 className="mt-2 font-display font-medium text-3xl leading-tight tracking-tight text-ink">
                   {service.name}
                 </h3>
-                <p className="mt-3 text-ink/60 leading-relaxed line-clamp-2 text-[0.95rem]">
+                <p className="mt-3 text-ink/60 leading-relaxed line-clamp-3 sm:line-clamp-2 text-base sm:text-[0.95rem]">
                   {service.description}
                 </p>
               </div>
