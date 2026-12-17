@@ -474,7 +474,7 @@ Custom not-found page with helpful navigation back to main content
 
 ### Prerequisites
 
-- Node.js 20.9+ (required by Next.js 16; CI uses Node 22)
+- Node.js 22+ (required by firebase-admin 14; CI uses Node 22)
 - npm (the repo's lockfile is `package-lock.json`)
 
 ### Installation

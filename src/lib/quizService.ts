@@ -1,4 +1,4 @@
-import * as admin from "firebase-admin";
+import type { Query } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { getAudioSermonDetail, getAudioSermons } from "@/lib/audioSermons";
@@ -25,7 +25,7 @@ export async function fetchQuizQuestions(
   excludeIds: string[] = [],
 ): Promise<QuizQuestion[]> {
   const adminDb = getAdminDb();
-  let q: admin.firestore.Query = adminDb.collection("quiz_questions");
+  let q: Query = adminDb.collection("quiz_questions");
 
   if (category) {
     q = q.where("category", "==", category);

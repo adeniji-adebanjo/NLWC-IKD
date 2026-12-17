@@ -14,7 +14,8 @@
  * key is derived from the Cloudinary id, so a re-run overwrites, not duplicates.
  */
 import { readFileSync } from "node:fs";
-import * as admin from "firebase-admin";
+import { cert, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 import { headObject, s3Config } from "../src/lib/s3.server";
 import {
   DEVOTIONALS_PREFIX,
@@ -55,8 +56,8 @@ async function main() {
       "S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY missing from .env.local",
     );
 
-  admin.initializeApp({
-    credential: admin.credential.cert({
+  initializeApp({
+    credential: cert({
       projectId:
         process.env.FIREBASE_ADMIN_PROJECT_ID ||
         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
@@ -64,7 +65,7 @@ async function main() {
       privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n"),
     }),
   });
-  const db = admin.firestore();
+  const db = getFirestore();
 
   const snap = await db.collection("devotionals").get();
   console.log(
