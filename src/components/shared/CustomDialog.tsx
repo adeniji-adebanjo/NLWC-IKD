@@ -36,30 +36,6 @@ let dialogSetter: React.Dispatch<React.SetStateAction<DialogState>> | null =
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
- * Show a styled alert dialog (replaces window.alert)
- */
-export function showAlert(
-  message: string,
-  options?: {
-    title?: string;
-    variant?: "success" | "warning" | "info";
-    confirmLabel?: string;
-  },
-): Promise<void> {
-  return new Promise((resolve) => {
-    dialogSetter?.({
-      isOpen: true,
-      type: "alert",
-      title: options?.title || "Notice",
-      message,
-      variant: options?.variant || "info",
-      confirmLabel: options?.confirmLabel || "OK",
-      resolve: () => resolve(),
-    });
-  });
-}
-
-/**
  * Show a styled confirm dialog (replaces window.confirm)
  */
 export function showConfirm(

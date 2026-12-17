@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTranscriptCategoryIds } from "@/lib/wordpress";
+import { WP_URL } from "@/lib/wpConfig";
 
 /**
  * GET /api/wp/transcript-slugs
@@ -13,8 +14,6 @@ import { getTranscriptCategoryIds } from "@/lib/wordpress";
  */
 export const revalidate = 3600;
 
-const WP_API =
-  process.env.NEXT_PUBLIC_WORDPRESS_URL || "https://ikdadmin.nlwc.church";
 // Every transcript category — read live from WordPress (children of
 // "Transcripts"), so a sermon matches its transcript whichever category it was
 // filed under, including ones added from the admin (e.g. "Family Life
@@ -36,7 +35,7 @@ type WPTranscriptPost = {
 };
 
 const buildUrl = (categoryIds: string, page: number) =>
-  `${WP_API}/wp-json/wp/v2/posts?categories=${categoryIds}&per_page=${PER_PAGE}&page=${page}&_fields=title,slug,id,categories,date&orderby=date&order=desc`;
+  `${WP_URL}/wp-json/wp/v2/posts?categories=${categoryIds}&per_page=${PER_PAGE}&page=${page}&_fields=title,slug,id,categories,date&orderby=date&order=desc`;
 
 export async function GET() {
   try {

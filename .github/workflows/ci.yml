@@ -1,13 +1,18 @@
 # Continuous integration: every push to main or mobile-dev and every pull
-# request is linted, type-checked and tested. Netlify does the production
-# build and deploy; this catches broken code before (or as) it reaches it.
+# request is linted, type-checked, tested and built. The live host (Netlify or
+# Vercel) does the real build and deploy; this catches broken code before (or
+# as) it reaches it.
 #
-# Lint fails on any error, and on more warnings than today's count (106, from
+# Lint fails on any error, and on more warnings than today's count (76, from
 # rules the older code predates): fix warnings and lower the number in
 # package.json "lint:ci", never raise it.
 #
-# None of these steps talk to WordPress, Firebase, Supabase or Cloudinary, so
-# no secrets are needed here.
+# No step needs a secret: the build runs with placeholder Firebase settings
+# (pages that can't load their data fall back). Keep it that way, because
+# Dependabot's PRs aren't given secrets.
+#
+# Dependency updates merge themselves once these checks pass, only in the repo
+# where the AUTO_MERGE_DEPS variable is "true": see the last job.
 name: CI
 
 on:
@@ -50,9 +55,52 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ci-placeholder
+          NEXT_PUBLIC_FIREBASE_APP_ID: ci-placeholder
+
       # Known vulnerabilities in production dependencies. Reported, not
       # blocking: a new advisory shouldn't fail an unrelated change.
       # Dependabot (.github/dependabot.yml) opens the update PRs.
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
+
+  # Merges Dependabot's minor and patch updates for the website once `check`
+  # has passed; merging to main is what deploys them. Left for a person:
+  # major versions, the mobile app (Expo versions move together) and GitHub
+  # Actions updates.
+  #
+  # Switch it on in ONE repo, the one the live site deploys from: Settings >
+  # Secrets and variables > Actions > Variables > AUTO_MERGE_DEPS = true.
+  # Then pull main before starting new work, as it moves on its own.
+  auto-merge-dependencies:
+    needs: check
+    if: >-
+      vars.AUTO_MERGE_DEPS == 'true' &&
+      github.event_name == 'pull_request' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/') &&
+      !startsWith(github.head_ref, 'dependabot/npm_and_yarn/mobile/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Read what the update changes
+        id: update
+        uses: dependabot/fetch-metadata@v2
+
+      - name: Merge
+        if: >-
+          steps.update.outputs.update-type == 'version-update:semver-minor' ||
+          steps.update.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}

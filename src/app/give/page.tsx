@@ -249,7 +249,7 @@ export default function GivePage() {
       setCopiedId(id);
       toast.success("Account details copied!");
       setTimeout(() => setCopiedId(null), 2000);
-    } catch (err) {
+    } catch {
       toast.error("Failed to copy");
     }
   };

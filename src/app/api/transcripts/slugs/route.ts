@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { WP_URL } from "@/lib/wpConfig";
 
-const WP_API =
-  process.env.NEXT_PUBLIC_WORDPRESS_URL || "https://ikdadmin.nlwc.church";
 const CATEGORY_ID = 20; // Sunday Message Transcripts
 const MAX_PAGES = 5;
 const PER_PAGE = 100;
@@ -21,7 +20,7 @@ export async function GET() {
     let totalPages = MAX_PAGES;
 
     for (let page = 1; page <= totalPages; page++) {
-      const url = `${WP_API}/wp-json/wp/v2/posts?categories=${CATEGORY_ID}&per_page=${PER_PAGE}&page=${page}&_fields=title,slug,id,categories&orderby=date&order=desc`;
+      const url = `${WP_URL}/wp-json/wp/v2/posts?categories=${CATEGORY_ID}&per_page=${PER_PAGE}&page=${page}&_fields=title,slug,id,categories&orderby=date&order=desc`;
 
       const res = await fetch(url, {
         signal: AbortSignal.timeout(10000),

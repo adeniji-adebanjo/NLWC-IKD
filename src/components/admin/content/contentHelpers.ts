@@ -27,7 +27,4 @@ export function toDateInputValue(value?: string): string {
 // The "Minister:" line helpers moved to utils/speakerLine once the public
 // audio message page needed them too. Re-exported here so the admin keeps a
 // single import for its content helpers.
-export {
-  stripLeadingSpeakerLine,
-  withSpeakerLine,
-} from "@/utils/speakerLine";
+export { stripLeadingSpeakerLine, withSpeakerLine } from "@/utils/speakerLine";

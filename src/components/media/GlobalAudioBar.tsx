@@ -17,17 +17,7 @@ import {
   Repeat2,
   Shuffle,
 } from "lucide-react";
-
-function formatTime(time: number): string {
-  if (!time || isNaN(time)) return "0:00";
-  const total = Math.floor(time);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0)
-    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
+import { formatProgressTime } from "@/lib/mediaProgress";
 
 interface GlobalAudioBarProps {
   title: string;
@@ -234,7 +224,7 @@ export default function GlobalAudioBar({
           </button>
 
           <span className="px-2 font-display text-sm tabular-nums lining-nums text-white/50">
-            {formatTime(currentTime)} / {formatTime(duration)}
+            {formatProgressTime(currentTime)} / {formatProgressTime(duration)}
           </span>
         </div>
 

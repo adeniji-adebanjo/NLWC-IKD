@@ -121,31 +121,6 @@ function vBarPath(x: number, y: number, w: number, h: number, r0: number) {
 // ════════════════════════════════════════════════════════════════════════════
 // Legend
 // ════════════════════════════════════════════════════════════════════════════
-export function Legend({
-  items,
-}: {
-  items: { label: string; value?: number | string; color: string }[];
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-      {items.map((it) => (
-        <div key={it.label} className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-[3px]"
-            style={{ background: it.color }}
-          />
-          <span className="text-xs text-gray-600">{it.label}</span>
-          {it.value !== undefined && (
-            <span className="text-xs font-semibold text-gray-900 tabular-nums">
-              {typeof it.value === "number" ? nf(it.value) : it.value}
-            </span>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ════════════════════════════════════════════════════════════════════════════
 // Donut — composition / status breakdown
 // ════════════════════════════════════════════════════════════════════════════

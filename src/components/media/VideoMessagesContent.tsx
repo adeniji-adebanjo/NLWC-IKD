@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { m as motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
@@ -11,65 +11,22 @@ import {
   Search,
   Loader2,
   User,
-  X,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Tag,
   Share2,
 } from "lucide-react";
-import ResumePrompt from "@/components/media/ResumePrompt";
-import {
-  saveMediaProgress,
-  getMediaProgress,
-  clearMediaProgress,
-  formatProgressTime,
-  type MediaProgress,
-} from "@/lib/mediaProgress";
-import { loadYouTubeIframeAPI } from "@/lib/youtubePlayer";
 import { videoSlug, findVideoBySlug } from "@/lib/videoSlug";
-import { useDialogA11y } from "@/hooks/useDialogA11y";
 import {
   fetchVideoMessages,
   VIDEO_MESSAGES_QUERY_KEY,
-  type VideoMessage,
 } from "@/lib/videoMessagesClient";
+import { useVideoPlayer } from "@/hooks/useVideoPlayer";
+import { VideoPlayerDialogs } from "@/components/media/VideoPlayerDialogs";
+import { VideoProgressBar } from "@/components/media/VideoProgressBar";
 
 const VIDEOS_PER_PAGE = 12;
-
-// =============================================================================
-// Progress bar indicator on video cards
-// =============================================================================
-
-function VideoProgressBar({ videoId }: { videoId: string }) {
-  const [progress, setProgress] = useState<MediaProgress | null>(null);
-
-  useEffect(() => {
-    setProgress(getMediaProgress(videoId));
-  }, [videoId]);
-
-  if (!progress || progress.duration <= 0) return null;
-
-  const percent = Math.min(
-    (progress.currentTime / progress.duration) * 100,
-    100,
-  );
-
-  return (
-    <div className="absolute bottom-0 left-0 right-0 z-10">
-      <div className="h-1 bg-ink/40">
-        <div
-          className="h-full bg-primary transition-[width] duration-300"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      <div className="absolute right-2 bottom-2 bg-ink/80 text-white text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-sm">
-        {formatProgressTime(progress.currentTime)} /{" "}
-        {formatProgressTime(progress.duration)}
-      </div>
-    </div>
-  );
-}
 
 // =============================================================================
 // Main Component
@@ -84,22 +41,10 @@ export default function VideoMessagesContent({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMinister, setSelectedMinister] = useState<string>("All");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [selectedVideo, setSelectedVideo] = useState<VideoMessage | null>(null);
-  const [resumeStartTime, setResumeStartTime] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Resume prompt state
-  const [resumePrompt, setResumePrompt] = useState<{
-    video: VideoMessage;
-    savedProgress: MediaProgress;
-  } | null>(null);
-
-  // YouTube player instance ref
-  const ytPlayerRef = useRef<YT.Player | null>(null);
-  const ytPlayerContainerRef = useRef<HTMLDivElement | null>(null);
-  const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
-    null,
-  );
+  const player = useVideoPlayer();
+  const { selectedVideo, play: playVideo } = player;
 
   // TanStack Query integration
   const {
@@ -164,188 +109,6 @@ export default function VideoMessagesContent({
   }, [searchQuery, selectedMinister, selectedCategory]);
 
   // ===========================================================================
-  // YouTube IFrame Player API integration for progress tracking
-  // ===========================================================================
-
-  // Save current video progress from the YT player
-  const saveCurrentProgress = useCallback(() => {
-    if (!ytPlayerRef.current || !selectedVideo) return;
-    try {
-      const time = ytPlayerRef.current.getCurrentTime();
-      const dur = ytPlayerRef.current.getDuration();
-      if (time > 0 && dur > 0) {
-        saveMediaProgress(
-          selectedVideo.id,
-          time,
-          dur,
-          selectedVideo.title || "Video Message",
-          "video",
-        );
-      }
-    } catch {
-      // Player may have been destroyed — ignore
-    }
-  }, [selectedVideo]);
-
-  // Start periodic progress saving when a video is playing
-  const startProgressInterval = useCallback(() => {
-    if (progressIntervalRef.current) {
-      clearInterval(progressIntervalRef.current);
-    }
-    progressIntervalRef.current = setInterval(() => {
-      saveCurrentProgress();
-    }, 5000);
-  }, [saveCurrentProgress]);
-
-  const stopProgressInterval = useCallback(() => {
-    if (progressIntervalRef.current) {
-      clearInterval(progressIntervalRef.current);
-      progressIntervalRef.current = null;
-    }
-  }, []);
-
-  // Initialise the YouTube player when selectedVideo changes
-  useEffect(() => {
-    if (!selectedVideo || !ytPlayerContainerRef.current) return;
-
-    let cancelled = false;
-
-    async function initPlayer() {
-      await loadYouTubeIframeAPI();
-      if (cancelled || !ytPlayerContainerRef.current) return;
-
-      // Destroy previous player if any
-      if (ytPlayerRef.current) {
-        try {
-          ytPlayerRef.current.destroy();
-        } catch {
-          // ignore
-        }
-        ytPlayerRef.current = null;
-      }
-
-      ytPlayerRef.current = new window.YT.Player(
-        ytPlayerContainerRef.current!,
-        {
-          videoId: selectedVideo!.id,
-          playerVars: {
-            autoplay: 1,
-            rel: 0,
-            modestbranding: 1,
-            start: Math.floor(resumeStartTime),
-          },
-          events: {
-            onStateChange: (event: YT.OnStateChangeEvent) => {
-              if (event.data === window.YT.PlayerState.PLAYING) {
-                startProgressInterval();
-              } else if (
-                event.data === window.YT.PlayerState.PAUSED ||
-                event.data === window.YT.PlayerState.BUFFERING
-              ) {
-                stopProgressInterval();
-                saveCurrentProgress();
-              } else if (event.data === window.YT.PlayerState.ENDED) {
-                stopProgressInterval();
-                // Clear progress when video finishes
-                if (selectedVideo) {
-                  clearMediaProgress(selectedVideo.id);
-                }
-              }
-            },
-          },
-        },
-      );
-    }
-
-    initPlayer();
-
-    return () => {
-      cancelled = true;
-      stopProgressInterval();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVideo]);
-
-  // Clean up player and interval on unmount
-  useEffect(() => {
-    return () => {
-      stopProgressInterval();
-      if (ytPlayerRef.current) {
-        try {
-          ytPlayerRef.current.destroy();
-        } catch {
-          // ignore
-        }
-        ytPlayerRef.current = null;
-      }
-    };
-  }, [stopProgressInterval]);
-
-  // Save progress on page unload
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      saveCurrentProgress();
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [saveCurrentProgress]);
-
-  // ===========================================================================
-  // Video play handlers (with resume prompt)
-  // ===========================================================================
-
-  const handleVideoClick = useCallback((video: VideoMessage) => {
-    const saved = getMediaProgress(video.id);
-    if (saved && saved.currentTime > 0) {
-      setResumePrompt({ video, savedProgress: saved });
-    } else {
-      setResumeStartTime(0);
-      setSelectedVideo(video);
-    }
-  }, []);
-
-  const handleResume = useCallback(() => {
-    if (!resumePrompt) return;
-    setResumeStartTime(resumePrompt.savedProgress.currentTime);
-    setSelectedVideo(resumePrompt.video);
-    setResumePrompt(null);
-  }, [resumePrompt]);
-
-  const handleStartOver = useCallback(() => {
-    if (!resumePrompt) return;
-    clearMediaProgress(resumePrompt.video.id);
-    setResumeStartTime(0);
-    setSelectedVideo(resumePrompt.video);
-    setResumePrompt(null);
-  }, [resumePrompt]);
-
-  const handleDismissResume = useCallback(() => {
-    setResumePrompt(null);
-  }, []);
-
-  const handleClosePlayer = useCallback(() => {
-    // Save progress before closing
-    saveCurrentProgress();
-    stopProgressInterval();
-
-    // Destroy player
-    if (ytPlayerRef.current) {
-      try {
-        ytPlayerRef.current.destroy();
-      } catch {
-        // ignore
-      }
-      ytPlayerRef.current = null;
-    }
-
-    setSelectedVideo(null);
-    setResumeStartTime(0);
-  }, [saveCurrentProgress, stopProgressInterval]);
-
-  // The player is a modal dialog: Escape closes it, focus stays inside it.
-  const videoDialogRef = useDialogA11y(!!selectedVideo, handleClosePlayer);
-
-  // ===========================================================================
   // Deep linking — a shared /video-messages?v=<id> link opens that video, and
   // the URL stays in sync with whichever video is open so it can be re-shared.
   // ===========================================================================
@@ -369,8 +132,8 @@ export default function VideoMessagesContent({
     const target = openSlug || legacyShareIdRef.current;
     if (!target) return;
     const match = findVideoBySlug(videos, target);
-    if (match) handleVideoClick(match);
-  }, [videos, openSlug, handleVideoClick]);
+    if (match) playVideo(match);
+  }, [videos, openSlug, playVideo]);
 
   // Reflect the open video in the URL as /video-messages/<slug> so it can be
   // re-shared from the address bar. Skips the first run so a deep-linked slug
@@ -423,22 +186,6 @@ export default function VideoMessagesContent({
 
   return (
     <div className="space-y-8 sm:space-y-12">
-      {/* ===== RESUME PROMPT ===== */}
-      <AnimatePresence>
-        {resumePrompt && (
-          <ResumePrompt
-            isOpen={!!resumePrompt}
-            mediaProgress={resumePrompt.savedProgress}
-            mediaTitle={resumePrompt.video.title}
-            mediaThumbnailUrl={`https://img.youtube.com/vi/${resumePrompt.video.id}/maxresdefault.jpg`}
-            mediaType="video"
-            onResume={handleResume}
-            onStartOver={handleStartOver}
-            onDismiss={handleDismissResume}
-          />
-        )}
-      </AnimatePresence>
-
       {/* Controls: Search + Filters */}
       <div className="flex flex-col md:flex-row md:items-end gap-4">
         {/* Search */}
@@ -518,7 +265,7 @@ export default function VideoMessagesContent({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
                 className="group relative flex flex-col bg-white rounded-sm border border-ink/10 overflow-hidden hover:border-ink/30 transition-colors duration-300 cursor-pointer"
-                onClick={() => handleVideoClick(video)}
+                onClick={() => playVideo(video)}
               >
                 {/* Orange rule that grows along the top on hover */}
                 <span
@@ -727,64 +474,7 @@ export default function VideoMessagesContent({
         </div>
       )}
 
-      {/* ===== VIDEO PLAYER MODAL (YouTube IFrame API) ===== */}
-      <AnimatePresence>
-        {selectedVideo && (
-          <div className="fixed inset-0 z-100 flex items-center justify-center p-0 sm:p-6 lg:p-8">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-ink/95 backdrop-blur-md"
-              aria-hidden="true"
-            />
-
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              ref={videoDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label={selectedVideo.title || "Video message"}
-              className="relative w-full max-w-5xl aspect-video bg-black rounded-none sm:rounded-sm overflow-hidden shadow-2xl ring-1 ring-white/10"
-            >
-              {/* Close Button */}
-              <button
-                aria-label="Close video"
-                onClick={handleClosePlayer}
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-ink/60 hover:bg-primary backdrop-blur-md flex items-center justify-center text-white transition-colors active:scale-90 border border-white/20"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {/* YouTube Player Container (managed by YT IFrame API) */}
-              <div
-                ref={ytPlayerContainerRef}
-                className="w-full h-full relative z-10"
-              />
-
-              {/* Info Overlay - Hidden on Mobile */}
-              <div className="hidden sm:block absolute bottom-0 left-0 right-0 p-6 sm:p-10 bg-linear-to-t from-ink/85 to-transparent pointer-events-none z-20">
-                <div className="max-w-3xl">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="flex items-center gap-3 text-primary text-[11px] font-semibold uppercase tracking-[0.25em]">
-                      <span aria-hidden className="h-px w-8 bg-primary" />
-                      Now Playing
-                    </span>
-                    <span className="text-white/60 text-sm font-medium">
-                      {selectedVideo.date} • {selectedVideo.minister}
-                    </span>
-                  </div>
-                  <h2 className="font-display font-medium text-2xl sm:text-3xl text-white leading-tight">
-                    {selectedVideo.title}
-                  </h2>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <VideoPlayerDialogs player={player} />
     </div>
   );
 }

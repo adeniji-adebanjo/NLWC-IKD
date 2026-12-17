@@ -42,20 +42,6 @@ const COLLECTION = "devotionals";
 // Public Queries
 // ──────────────────────────────────────────────
 
-/** Get the most recent devotional whose scheduledDate <= now */
-export async function getLatestDevotional(): Promise<Devotional | null> {
-  const q = query(
-    collection(db, COLLECTION),
-    where("scheduledDate", "<=", Timestamp.now()),
-    orderBy("scheduledDate", "desc"),
-    limit(1),
-  );
-  const snap = await getDocs(q);
-  if (snap.empty) return null;
-  const d = snap.docs[0];
-  return { id: d.id, ...d.data() } as Devotional;
-}
-
 /** Get a single devotional by ID */
 export async function getDevotionalById(
   id: string,

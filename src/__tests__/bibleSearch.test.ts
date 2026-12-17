@@ -5,7 +5,7 @@ import {
   isCanonicalBook,
   normalizeApiBibleResults,
   CANONICAL_BOOKS,
-} from "@/lib/bibleApi";
+} from "@/lib/bibleSearchResults";
 import { searchBible, initBibleSearch } from "@/lib/bibleSearch";
 
 // =============================================================================

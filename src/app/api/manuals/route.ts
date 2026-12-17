@@ -2,24 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { perQueryCache } from "@/lib/cacheHeaders";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { getSundaySchoolManuals } from "@/lib/wordpress";
+import { wpAuthHeader } from "@/lib/wpConfig";
 
-// Buffer is used to build the WP Basic-auth header below.
+// wpAuthHeader() needs Node's Buffer.
 export const runtime = "nodejs";
 
 /**
- * Basic-auth header so the public listing can also read SCHEDULED manuals.
+ * GET /api/manuals: the public listing, SCHEDULED manuals included, which
+ * takes the site's WordPress login.
  *
  * The credentials never leave the server: the listing renders scheduled
  * manuals greyed out and unclickable, and their body is dropped by
  * `transformToManualListing` (content: ""), so nothing unreleased is served.
  */
-function getManualsAuth(): string | undefined {
-  const user = process.env.WP_APPLICATION_USER || "admin";
-  const pass = process.env.WP_APPLICATION_PASSWORD || "";
-  if (!pass) return undefined;
-  return `Basic ${Buffer.from(`${user}:${pass}`).toString("base64")}`;
-}
-
 export async function GET(request: NextRequest) {
   // Rate limited: proxies WordPress.
   const limited = await rateLimitMiddleware(request, "public");
@@ -34,7 +29,7 @@ export async function GET(request: NextRequest) {
     // Scheduled manuals ride along with the published ones so the listing can
     // show what's coming. WordPress orders date-desc, so their future dates put
     // them at the top of the grid.
-    const authHeader = getManualsAuth();
+    const authHeader = wpAuthHeader();
 
     let result;
     try {

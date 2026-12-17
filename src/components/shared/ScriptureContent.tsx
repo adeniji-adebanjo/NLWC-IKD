@@ -56,13 +56,3 @@ export default function ScriptureContent({
   );
 }
 
-/**
- * Wrapper component for prose content that processes scripture references
- * with custom accent color support
- */
-export function ScriptureProseContent({
-  content,
-  className = "",
-}: ScriptureContentProps) {
-  return <ScriptureContent content={content} className={className} />;
-}

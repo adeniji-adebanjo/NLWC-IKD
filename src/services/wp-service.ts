@@ -16,21 +16,12 @@ import type {
 } from "@/types/wp-types";
 import type { SpeakerItem, SeriesItem } from "@/lib/audioSermons";
 import { toStreamableAudioUrl } from "@/utils/audioUrl";
+import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
 
-const WP_URL =
-  process.env.NEXT_PUBLIC_WORDPRESS_URL || "https://ikdadmin.nlwc.church";
-const WP_USER = process.env.WP_APPLICATION_USER || "admin";
-const WP_APP_PASSWORD = process.env.WP_APPLICATION_PASSWORD || "";
 
 // =============================================================================
 // HELPERS
 // =============================================================================
-
-/** Build Basic Auth header from application password credentials */
-function getAuthHeader(): string {
-  const token = Buffer.from(`${WP_USER}:${WP_APP_PASSWORD}`).toString("base64");
-  return `Basic ${token}`;
-}
 
 /** Map content type to WordPress category IDs */
 function getCategoryIds(payload: WPPublishPayload): number[] {
@@ -109,7 +100,7 @@ export async function publishToWordPress(
   payload: WPPublishPayload,
   options?: { featuredMediaId?: number; date?: string },
 ): Promise<WPPublishResult> {
-  if (!WP_APP_PASSWORD) {
+  if (!wpAuthHeader()) {
     return {
       success: false,
       error: "WP_APPLICATION_PASSWORD is not configured on the server.",
@@ -144,7 +135,7 @@ export async function publishToWordPress(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: getAuthHeader(),
+        Authorization: wpAuthHeader() ?? "",
       },
       body: JSON.stringify(body),
     });
@@ -194,7 +185,7 @@ export async function publishToWordPress(
 export async function createSermonInSeriesEngine(
   payload: WPSermonCreatePayload,
 ): Promise<WPPublishResult> {
-  if (!WP_APP_PASSWORD) {
+  if (!wpAuthHeader()) {
     return {
       success: false,
       error: "WP_APPLICATION_PASSWORD is not configured on the server.",
@@ -219,7 +210,7 @@ export async function createSermonInSeriesEngine(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: getAuthHeader(),
+        Authorization: wpAuthHeader() ?? "",
       },
       body: JSON.stringify(body),
     });
@@ -280,7 +271,7 @@ async function createSeriesEngineRow<T>(
   body: Record<string, unknown>,
   context: string,
 ): Promise<WPTaxonomyResult<T>> {
-  if (!WP_APP_PASSWORD) {
+  if (!wpAuthHeader()) {
     return {
       success: false,
       error: "WP_APPLICATION_PASSWORD is not configured on the server.",
@@ -292,7 +283,7 @@ async function createSeriesEngineRow<T>(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: getAuthHeader(),
+        Authorization: wpAuthHeader() ?? "",
       },
       body: JSON.stringify(body),
     });
@@ -360,7 +351,7 @@ export function createSpeakerInSeriesEngine(
 export async function createTranscriptCategory(
   payload: WPTranscriptCategoryCreatePayload,
 ): Promise<WPTaxonomyResult<TranscriptCategory>> {
-  if (!WP_APP_PASSWORD) {
+  if (!wpAuthHeader()) {
     return {
       success: false,
       error: "WP_APPLICATION_PASSWORD is not configured on the server.",
@@ -379,7 +370,7 @@ export async function createTranscriptCategory(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: getAuthHeader(),
+        Authorization: wpAuthHeader() ?? "",
       },
       body: JSON.stringify({
         name: payload.name,

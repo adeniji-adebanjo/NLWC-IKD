@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { TranscriptPost, SundaySchoolManual } from "@/lib/wordpress";
 
 // =============================================================================
@@ -98,23 +98,6 @@ export function useTranscripts(
 }
 
 /**
- * Hook to fetch infinite scroll transcripts
- */
-export function useInfiniteTranscripts(perPage = 10, search?: string) {
-  return useInfiniteQuery({
-    queryKey: ["transcripts-infinite", perPage, search],
-    queryFn: ({ pageParam = 1 }) =>
-      fetchTranscripts(pageParam, perPage, search),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) => {
-      const { page, totalPages } = lastPage.pagination;
-      return page < totalPages ? page + 1 : undefined;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-}
-
-/**
  * Hook to fetch a single transcript by slug
  */
 export function useTranscript(slug: string, enabled = true) {
@@ -142,22 +125,6 @@ export function useManuals(
     // Short so revisiting the manuals page after a new one is published refetches
     // and surfaces it (incl. the "This Week's Lesson" hero) promptly.
     staleTime: 60 * 1000,
-  });
-}
-
-/**
- * Hook to fetch infinite scroll manuals
- */
-export function useInfiniteManuals(perPage = 10, search?: string) {
-  return useInfiniteQuery({
-    queryKey: ["manuals-infinite", perPage, search],
-    queryFn: ({ pageParam = 1 }) => fetchManuals(pageParam, perPage, search),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) => {
-      const { page, totalPages } = lastPage.pagination;
-      return page < totalPages ? page + 1 : undefined;
-    },
-    staleTime: 5 * 60 * 1000,
   });
 }
 

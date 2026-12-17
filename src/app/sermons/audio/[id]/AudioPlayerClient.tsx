@@ -274,18 +274,6 @@ export default function AudioPlayerClient({
     [audio, duration],
   );
 
-  const formatTime = (time: number) => {
-    if (!time || isNaN(time)) return "0:00";
-    const totalSeconds = Math.floor(time);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-    }
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
-
   const handleShare = useCallback(async () => {
     const url = window.location.href;
     const title = sermon?.title || "Audio Message";
@@ -625,8 +613,8 @@ export default function AudioPlayerClient({
               </div>
             </div>
             <div className="flex justify-between mt-3 text-xs text-white/45 tabular-nums">
-              <span>{formatTime(currentTime)}</span>
-              <span>{formatTime(duration)}</span>
+              <span>{formatProgressTime(currentTime)}</span>
+              <span>{formatProgressTime(duration)}</span>
             </div>
 
             {/* Main Controls */}

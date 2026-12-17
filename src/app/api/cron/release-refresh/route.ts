@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rejectUnlessCron } from "@/lib/cronAuth";
 import { TARGETS_BY_TYPE, revalidateTargets } from "@/lib/revalidateTargets";
+import { WP_URL } from "@/lib/wpConfig";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const WP_URL =
-  process.env.NEXT_PUBLIC_WORDPRESS_URL || "https://ikdadmin.nlwc.church";
 
 /**
  * GET /api/cron/release-refresh — daily, shortly after the 00:30 WAT release

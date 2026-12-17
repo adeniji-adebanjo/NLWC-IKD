@@ -12,8 +12,6 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
-import { toast } from "sonner";
 import { usePathname } from "next/navigation";
 import ObfuscatedContact from "@/components/ObfuscatedContact";
 
@@ -52,38 +50,10 @@ const CONNECT_LINKS = [
 
 export default function Footer() {
   const pathname = usePathname();
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
 
   // Hide Footer on admin and offline routes
   if (pathname?.startsWith("/admin") || pathname === "/offline") return null;
 
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-
-    setLoading(true);
-    try {
-      const response = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success(data.message);
-        setEmail("");
-      } else {
-        toast.error(data.error || "Failed to subscribe");
-      }
-    } catch {
-      toast.error("An error occurred. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
   const year = new Date().getFullYear();
 
   const socials = [
@@ -186,26 +156,6 @@ export default function Footer() {
           <p className="mt-6 text-sm text-white/60">
             Don&apos;t miss our future updates. Follow us today!
           </p>
-
-          {/* <form onSubmit={handleSubscribe} className="space-y-3 mb-6">
-            <div className="relative">
-              <input
-                type="email"
-                placeholder="Your email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full h-12 pl-4 pr-16 rounded-full bg-gray-700 border border-gray-600 text-white placeholder:text-gray-400 focus:outline-none focus:border-primary transition-colors text-sm"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="absolute right-1 top-1 h-10 px-4 rounded-full bg-primary text-white font-bold text-xs hover:bg-opacity-90 transition-all disabled:opacity-50"
-              >
-                {loading ? "..." : "JOIN"}
-              </button>
-            </div>
-          </form> */}
 
           <div className="mt-5 flex items-center gap-2">
             {socials.map((s) => (

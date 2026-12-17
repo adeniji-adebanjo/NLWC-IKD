@@ -4,7 +4,7 @@ import type { Instrumentation } from "next";
  * Every error thrown while the server renders a page, runs a route handler
  * or a server action ends up here (Next's onRequestError hook), and is
  * written to the host's function logs as ONE line of JSON, so it can be
- * searched and alerted on in Netlify → Logs instead of getting lost.
+ * searched and alerted on in the host's logs (Vercel or Netlify) instead of getting lost.
  *
  * This is also the hook an error-tracking service plugs into: with
  * @sentry/nextjs installed, export its captureRequestError from here.

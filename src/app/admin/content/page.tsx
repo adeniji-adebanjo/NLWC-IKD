@@ -1,25 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { m as motion, AnimatePresence } from "framer-motion";
-import {
-  Send,
-  Loader2,
-  CheckCircle2,
-  Eye,
-  X,
-  RefreshCw,
-  Plus,
-  Pencil,
-  Save,
-  List,
-  Layers,
-} from "lucide-react";
-import { SearchInput } from "@/components/shared/SearchInput";
+import { CheckCircle2, Eye, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import ManualThemeBoard from "@/components/admin/ManualThemeBoard";
 import { scheduledPublishDateTime } from "@/utils/publishSchedule";
 import { authFetch, getAuthorizationHeader } from "@/lib/authClient";
 import {
@@ -27,99 +13,31 @@ import {
   TRANSCRIPT_TYPE_TO_CATEGORY,
   type ContentItem,
   type ContentType,
-  type PostStatus,
   type SermonFormData,
   type TextFormData,
   type TranscriptType,
   type ViewMode,
 } from "@/components/admin/content/types";
 
-/** Whether editor HTML holds any visible text (vs. empty tags). */
-const hasText = (html: string | undefined) =>
-  !!html && html.replace(/<[^>]*>|&nbsp;/g, "").trim().length > 0;
-
-/** Default transcript category for new posts (Sunday Message Transcripts). */
-const DEFAULT_TRANSCRIPT_CATEGORY = String(
-  TRANSCRIPT_TYPE_TO_CATEGORY["sunday-message"],
-);
 import {
   todayInputValue,
   toDateInputValue,
   withSpeakerLine,
   stripLeadingSpeakerLine,
 } from "@/components/admin/content/contentHelpers";
-import { ContentListItem } from "@/components/admin/content/ContentListItem";
 import { useSermonTaxonomy } from "@/components/admin/content/useSermonTaxonomy";
 import { useTranscriptCategories } from "@/components/admin/content/useTranscriptCategories";
-import { DocxImportButton } from "@/components/admin/content/DocxImportButton";
-import {
-  ThumbnailField,
-  useThumbnailUpload,
-} from "@/components/admin/content/ThumbnailField";
-import {
-  AUDIO_URL_PATTERN,
-  AudioUrlField,
-  ContentField,
-  MinisterField,
-  PublishDateField,
-  SeriesField,
-  StatusField,
-  TitleField,
-  TranscriptCategoryField,
-} from "@/components/admin/content/fields";
+import { useThumbnailUpload } from "@/components/admin/content/ThumbnailField";
+import type { EditState } from "@/components/admin/content/editState";
+import { ContentList } from "@/components/admin/content/ContentList";
+import { SermonForm } from "@/components/admin/content/SermonForm";
+import { TextForm } from "@/components/admin/content/TextForm";
+import { EditContentModal } from "@/components/admin/content/EditContentModal";
 
-// ─── Edit modal state ─────────────────────────────────────────────────────────
-interface EditState {
-  title: string;
-  content: string;
-  status: PostStatus;
-  date: string;
-  speaker: string;
-  seriesId: string;
-  audioUrl: string;
-  /** Transcript category id (string, "" when unknown). */
-  categoryId: string;
-  /** The category the post had when the modal opened. Saving only writes a
-   *  category back when this differs from the selector, so opening a
-   *  transcript and editing (say) its title can never silently re-file it. */
-  originalCategoryId: string;
-}
-
-/** Status pill + submit button that closes every create form. */
-function SubmitBar({
-  statusField,
-  publishing,
-  label,
-}: {
-  statusField: React.ReactNode;
-  publishing: boolean;
-  label: string;
-}) {
-  return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4 border-t border-gray-100">
-      {statusField}
-      <Button
-        type="submit"
-        variant="brand"
-        size="none"
-        disabled={publishing}
-        className="flex-1 sm:flex-none sm:min-w-[200px] py-4 rounded-full shadow-none hover:scale-100 active:scale-100 hover:bg-primary/90 text-xs font-semibold uppercase tracking-[0.15em]"
-      >
-        {publishing ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Publishing…
-          </>
-        ) : (
-          <>
-            <Send className="w-4 h-4" />
-            {label}
-          </>
-        )}
-      </Button>
-    </div>
-  );
-}
+/** Default transcript category for new posts (Sunday Message Transcripts). */
+const DEFAULT_TRANSCRIPT_CATEGORY = String(
+  TRANSCRIPT_TYPE_TO_CATEGORY["sunday-message"],
+);
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function AdminChurchContentPage() {
@@ -654,181 +572,22 @@ export default function AdminChurchContentPage() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="relative bg-white rounded-sm border border-gray-200 overflow-hidden">
-              <span
-                aria-hidden
-                className="absolute left-0 top-0 h-0.5 w-24 bg-primary"
-              />
-              <div className="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center">
-                    <currentTab.icon className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <h2 className="font-display text-xl sm:text-2xl text-gray-900 leading-tight">
-                      Published {currentTab.label}
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                      {currentTab.description}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  {activeTab === "manual" && (
-                    <div className="inline-flex items-center gap-1 p-1 rounded-full border border-gray-200">
-                      <button
-                        onClick={() => {
-                          setManualGroupMode(false);
-                          setContentPage(1);
-                        }}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
-                          !manualGroupMode
-                            ? "bg-primary text-white"
-                            : "text-gray-500 hover:text-primary"
-                        }`}
-                      >
-                        <List className="w-3.5 h-3.5" />
-                        List
-                      </button>
-                      <button
-                        onClick={() => {
-                          setManualGroupMode(true);
-                          setContentPage(1);
-                        }}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
-                          manualGroupMode
-                            ? "bg-primary text-white"
-                            : "text-gray-500 hover:text-primary"
-                        }`}
-                      >
-                        <Layers className="w-3.5 h-3.5" />
-                        Group by theme
-                      </button>
-                    </div>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      fetchContent(activeTab, contentPage, debouncedSearch)
-                    }
-                    className="rounded-full border border-gray-200 text-gray-500 hover:bg-transparent hover:border-primary hover:text-primary"
-                    title="Refresh"
-                  >
-                    <RefreshCw
-                      className={`w-4 h-4 ${loadingContent ? "animate-spin" : ""}`}
-                    />
-                  </Button>
-                </div>
-              </div>
-
-              <div className="px-5 sm:px-6 py-4 border-b border-gray-100">
-                <SearchInput
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  placeholder={`Search ${currentTab.label.toLowerCase()}…`}
-                  className="h-11 pl-11 pr-4 rounded-sm border-gray-200 bg-gray-50 focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                />
-              </div>
-
-              <div className="p-4 sm:p-6">
-                {loadingContent ? (
-                  <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                    <Loader2 className="w-8 h-8 animate-spin mb-3" />
-                    <p className="font-display text-lg italic text-gray-500">
-                      Loading content…
-                    </p>
-                  </div>
-                ) : contentItems.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                    <currentTab.icon
-                      className="w-10 h-10 mb-4 opacity-40"
-                      strokeWidth={1.25}
-                    />
-                    {debouncedSearch ? (
-                      <>
-                        <p className="font-display text-xl text-gray-700">
-                          No {currentTab.label.toLowerCase()} match “
-                          {debouncedSearch}”
-                        </p>
-                        <button
-                          onClick={() => setSearchQuery("")}
-                          className="mt-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-primary hover:underline cursor-pointer"
-                        >
-                          Clear search
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-display text-xl text-gray-700">
-                          No {currentTab.label.toLowerCase()} found
-                        </p>
-                        <p className="text-xs mt-1">
-                          Create your first one by clicking the button above
-                        </p>
-                      </>
-                    )}
-                  </div>
-                ) : activeTab === "manual" && manualGroupMode ? (
-                  <ManualThemeBoard
-                    items={contentItems.map((it) => ({
-                      id: it.id,
-                      title: it.title,
-                      theme: it.theme,
-                      lesson: it.lesson,
-                      date: it.date,
-                    }))}
-                    getAuthHeader={getAuthorizationHeader}
-                    onEditItem={(id) => {
-                      const item = contentItems.find((x) => x.id === id);
-                      if (item) handleEditItem(item);
-                    }}
-                  />
-                ) : (
-                  <div className="divide-y divide-gray-100 border-y border-gray-100">
-                    {contentItems.map((item) => (
-                      <ContentListItem
-                        key={item.id}
-                        item={item}
-                        type={activeTab}
-                        onEdit={handleEditItem}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {totalPages > 1 && (
-                  <div className="flex flex-wrap items-center justify-center gap-2 mt-6 pt-4 border-t border-gray-100">
-                    <button
-                      onClick={() => setContentPage((p) => Math.max(1, p - 1))}
-                      disabled={contentPage <= 1}
-                      className="h-9 px-4 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    >
-                      Prev
-                    </button>
-                    <span className="font-display text-lg text-gray-900 tabular-nums lining-nums px-2 sm:px-4">
-                      {contentPage} / {totalPages}
-                    </span>
-                    <button
-                      onClick={() =>
-                        setContentPage((p) => Math.min(totalPages, p + 1))
-                      }
-                      disabled={contentPage >= totalPages}
-                      className="h-9 px-4 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    >
-                      Next
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="px-6 py-4 border-t border-dashed border-gray-200">
-                <p className="text-xs text-gray-500 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  Content synced from WordPress at ikdadmin.nlwc.church
-                </p>
-              </div>
-            </div>
+            <ContentList
+              currentTab={currentTab}
+              activeTab={activeTab}
+              setManualGroupMode={setManualGroupMode}
+              setContentPage={setContentPage}
+              manualGroupMode={manualGroupMode}
+              fetchContent={fetchContent}
+              contentPage={contentPage}
+              debouncedSearch={debouncedSearch}
+              loadingContent={loadingContent}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              contentItems={contentItems}
+              handleEditItem={handleEditItem}
+              totalPages={totalPages}
+            />
           </motion.div>
         ) : (
           /* ══════════════ CREATE VIEW ══════════════ */
@@ -862,234 +621,27 @@ export default function AdminChurchContentPage() {
 
               {/* ─────── SERMON FORM ─────── */}
               {activeTab === "sermon" && (
-                <form
-                  onSubmit={sermonForm.handleSubmit(onSermonSubmit)}
-                  className="p-6 sm:p-8 space-y-6"
-                >
-                  <Controller
-                    name="title"
-                    control={sermonForm.control}
-                    rules={{ required: "Title is required" }}
-                    render={({ field, fieldState }) => (
-                      <TitleField
-                        label="Sermon Title"
-                        value={field.value}
-                        onChange={field.onChange}
-                        error={fieldState.error?.message}
-                        placeholder="Enter sermon title…"
-                      />
-                    )}
-                  />
-
-                  <Controller
-                    name="speaker"
-                    control={sermonForm.control}
-                    render={({ field }) => (
-                      <MinisterField
-                        value={field.value}
-                        onChange={field.onChange}
-                        {...ministerProps}
-                      />
-                    )}
-                  />
-
-                  <Controller
-                    name="seriesId"
-                    control={sermonForm.control}
-                    render={({ field }) => (
-                      <SeriesField
-                        value={field.value}
-                        onChange={field.onChange}
-                        {...seriesProps}
-                      />
-                    )}
-                  />
-
-                  <Controller
-                    name="description"
-                    control={sermonForm.control}
-                    render={({ field }) => (
-                      <ContentField
-                        type="sermon"
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-
-                  <Controller
-                    name="sermonDate"
-                    control={sermonForm.control}
-                    render={({ field }) => (
-                      <PublishDateField
-                        type="sermon"
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-
-                  <ThumbnailField upload={createThumb} />
-
-                  <Controller
-                    name="audioUrl"
-                    control={sermonForm.control}
-                    rules={{
-                      required: "Audio MP3 URL is required",
-                      pattern: {
-                        value: AUDIO_URL_PATTERN,
-                        message: "Enter a valid URL starting with http(s)://",
-                      },
-                    }}
-                    render={({ field, fieldState }) => (
-                      <AudioUrlField
-                        required
-                        value={field.value}
-                        onChange={field.onChange}
-                        error={fieldState.error?.message}
-                      />
-                    )}
-                  />
-
-                  <SubmitBar
-                    publishing={publishing}
-                    label="Publish Sermon"
-                    statusField={
-                      <Controller
-                        name="status"
-                        control={sermonForm.control}
-                        render={({ field }) => (
-                          <StatusField
-                            value={field.value}
-                            onChange={field.onChange}
-                          />
-                        )}
-                      />
-                    }
-                  />
-                </form>
+                <SermonForm
+                  sermonForm={sermonForm}
+                  onSermonSubmit={onSermonSubmit}
+                  ministerProps={ministerProps}
+                  seriesProps={seriesProps}
+                  createThumb={createThumb}
+                  publishing={publishing}
+                />
               )}
 
               {/* ─────── TRANSCRIPT & MANUAL FORMS ─────── */}
               {activeTab !== "sermon" && (
-                <form
-                  onSubmit={textForm.handleSubmit(onTextSubmit)}
-                  className="p-6 sm:p-8 space-y-6"
-                >
-                  <Controller
-                    name="title"
-                    control={textForm.control}
-                    rules={{ required: "Title is required" }}
-                    render={({ field, fieldState }) => (
-                      <TitleField
-                        value={field.value}
-                        onChange={field.onChange}
-                        error={fieldState.error?.message}
-                        placeholder={`Enter ${activeTab} title…`}
-                      />
-                    )}
-                  />
-
-                  {activeTab === "transcript" && (
-                    <>
-                      <Controller
-                        name="categoryId"
-                        control={textForm.control}
-                        render={({ field }) => (
-                          <TranscriptCategoryField
-                            value={field.value}
-                            onChange={field.onChange}
-                            {...categoryProps}
-                          />
-                        )}
-                      />
-                      <Controller
-                        name="speaker"
-                        control={textForm.control}
-                        render={({ field }) => (
-                          <MinisterField
-                            value={field.value}
-                            onChange={field.onChange}
-                            {...ministerProps}
-                          />
-                        )}
-                      />
-                    </>
-                  )}
-
-                  {(activeTab === "manual" || activeTab === "transcript") && (
-                    <div className="flex items-center justify-between gap-3 -mb-2">
-                      <p className="text-xs text-gray-400">
-                        Have the {activeTab} in Word? Import it instead of
-                        retyping.
-                      </p>
-                      <DocxImportButton
-                        titleFrom={
-                          activeTab === "transcript" ? "heading" : "topic"
-                        }
-                        hasContent={hasText(textForm.watch("content"))}
-                        onImport={({ html, title }) => {
-                          textForm.setValue("content", html, {
-                            shouldDirty: true,
-                            shouldValidate: true,
-                          });
-                          // Only fill an empty title — never overwrite one
-                          // the admin has typed.
-                          if (title && !textForm.getValues("title").trim()) {
-                            textForm.setValue("title", title, {
-                              shouldDirty: true,
-                              shouldValidate: true,
-                            });
-                          }
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  <Controller
-                    name="content"
-                    control={textForm.control}
-                    rules={{ required: "Content is required" }}
-                    render={({ field, fieldState }) => (
-                      <ContentField
-                        required
-                        type={activeTab}
-                        value={field.value}
-                        onChange={field.onChange}
-                        error={fieldState.error?.message}
-                      />
-                    )}
-                  />
-
-                  <Controller
-                    name="publishDate"
-                    control={textForm.control}
-                    render={({ field }) => (
-                      <PublishDateField
-                        type={activeTab}
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-
-                  <SubmitBar
-                    publishing={publishing}
-                    label={`Publish ${currentTab.label.slice(0, -1)}`}
-                    statusField={
-                      <Controller
-                        name="status"
-                        control={textForm.control}
-                        render={({ field }) => (
-                          <StatusField
-                            value={field.value}
-                            onChange={field.onChange}
-                          />
-                        )}
-                      />
-                    }
-                  />
-                </form>
+                <TextForm
+                  textForm={textForm}
+                  onTextSubmit={onTextSubmit}
+                  activeTab={activeTab}
+                  categoryProps={categoryProps}
+                  ministerProps={ministerProps}
+                  publishing={publishing}
+                  currentTab={currentTab}
+                />
               )}
 
               <div className="px-6 sm:px-8 py-4 border-t border-dashed border-gray-200">
@@ -1105,165 +657,20 @@ export default function AdminChurchContentPage() {
       </AnimatePresence>
 
       {/* ══════════════ EDIT MODAL ══════════════ */}
-      <AnimatePresence>
-        {editingItem && edit && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.4 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black z-50"
-              onClick={closeEdit}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl sm:max-h-[85vh] bg-white rounded-sm border border-gray-200 shadow-2xl z-50 flex flex-col overflow-hidden"
-            >
-              <div className="relative flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <span
-                  aria-hidden
-                  className="absolute left-0 top-0 h-0.5 w-20 bg-primary"
-                />
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center">
-                    <Pencil className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-xl text-gray-900 leading-tight">
-                      Edit {currentTab.label.slice(0, -1)}
-                    </h3>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-500 tabular-nums">
-                      Post #{editingItem.id}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={closeEdit}
-                  className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 hover:border-primary hover:text-primary text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-6 space-y-5">
-                <TitleField
-                  required={false}
-                  value={edit.title}
-                  onChange={(title) => patchEdit({ title })}
-                />
-
-                {activeTab !== "manual" && (
-                  <MinisterField
-                    value={edit.speaker}
-                    onChange={(speaker) => patchEdit({ speaker })}
-                    {...ministerProps}
-                  />
-                )}
-
-                {activeTab === "transcript" && (
-                  <TranscriptCategoryField
-                    value={edit.categoryId}
-                    onChange={(categoryId) => patchEdit({ categoryId })}
-                    {...categoryProps}
-                  />
-                )}
-
-                {activeTab === "sermon" && (
-                  <SeriesField
-                    value={edit.seriesId}
-                    onChange={(seriesId) => patchEdit({ seriesId })}
-                    {...seriesProps}
-                  />
-                )}
-
-                {(activeTab === "manual" || activeTab === "transcript") && (
-                  <div className="flex justify-end -mb-2">
-                    <DocxImportButton
-                      titleFrom={
-                        activeTab === "transcript" ? "heading" : "topic"
-                      }
-                      hasContent={hasText(edit.content)}
-                      onImport={({ html, title }) =>
-                        patchEdit({
-                          content: html,
-                          ...(title && !edit.title.trim() ? { title } : {}),
-                        })
-                      }
-                    />
-                  </div>
-                )}
-
-                <ContentField
-                  type={activeTab}
-                  value={edit.content}
-                  onChange={(content) => patchEdit({ content })}
-                  placeholder={
-                    activeTab === "sermon"
-                      ? "Description / notes…"
-                      : "Edit content…"
-                  }
-                />
-
-                <PublishDateField
-                  type={activeTab}
-                  value={edit.date}
-                  onChange={(date) => patchEdit({ date })}
-                  originalIso={editingItem.dateIso}
-                />
-
-                {activeTab === "sermon" && (
-                  <>
-                    <ThumbnailField upload={editThumb} compact />
-                    <AudioUrlField
-                      value={edit.audioUrl}
-                      onChange={(audioUrl) => patchEdit({ audioUrl })}
-                      hint="Link to the hosted MP3 (e.g. AWS S3). Leave unchanged to keep the current audio."
-                    />
-                  </>
-                )}
-
-                <StatusField
-                  variant="block"
-                  value={edit.status}
-                  onChange={(status) => patchEdit({ status })}
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50">
-                <Button
-                  variant="ghost"
-                  size="none"
-                  onClick={closeEdit}
-                  className="px-5 h-10 rounded-full bg-transparent border border-gray-300 text-gray-700 hover:bg-transparent hover:border-primary hover:text-primary text-xs font-semibold uppercase tracking-[0.15em]"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="brand"
-                  size="none"
-                  onClick={handleSaveEdit}
-                  disabled={saving}
-                  className="px-6 h-10 rounded-full shadow-none hover:scale-100 active:scale-100 hover:bg-primary/90 text-xs font-semibold uppercase tracking-[0.15em]"
-                >
-                  {saving ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Saving…
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4" />
-                      Save Changes
-                    </>
-                  )}
-                </Button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <EditContentModal
+        editingItem={editingItem}
+        edit={edit}
+        closeEdit={closeEdit}
+        currentTab={currentTab}
+        patchEdit={patchEdit}
+        activeTab={activeTab}
+        ministerProps={ministerProps}
+        categoryProps={categoryProps}
+        seriesProps={seriesProps}
+        editThumb={editThumb}
+        handleSaveEdit={handleSaveEdit}
+        saving={saving}
+      />
     </div>
   );
 }

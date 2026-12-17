@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import TranscriptContent from "@/components/shared/TranscriptContent";
+import { formatProgressTime } from "@/lib/mediaProgress";
 
 interface AudioSermon {
   id: number;
@@ -32,18 +33,6 @@ interface InlineResourceDrawerProps {
   variant: "listen" | "read";
   title?: string;
   onInteracted?: () => void;
-}
-
-function formatTime(time: number) {
-  if (!time || isNaN(time)) return "0:00";
-  const totalSeconds = Math.floor(time);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  }
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
 export function InlineResourceDrawer({
@@ -334,8 +323,8 @@ export function InlineResourceDrawer({
                           </div>
                         </div>
                         <div className="flex justify-between mt-1.5 text-[11px] text-white/45 tabular-nums lining-nums">
-                          <span>{formatTime(currentTime)}</span>
-                          <span>{formatTime(duration)}</span>
+                          <span>{formatProgressTime(currentTime)}</span>
+                          <span>{formatProgressTime(duration)}</span>
                         </div>
                       </div>
 

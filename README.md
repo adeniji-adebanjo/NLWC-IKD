@@ -697,7 +697,7 @@ const manual = await getManualBySlug("manual-slug");
 
 ## ⏰ Scheduled Jobs
 
-Run by GitHub Actions (`.github/workflows/daily-jobs.yml` and `service-reminders.yml`; times in UTC, Lagos is UTC+1), since Netlify has no equivalent of Vercel Cron. Each route lives under `src/app/api/cron/` and requires `CRON_SECRET`, stored as a repository secret (Settings → Secrets and variables → Actions) with the same value as on the host. Any job can be run by hand from the Actions tab → **Scheduled jobs** → Run workflow.
+Run by GitHub Actions (`.github/workflows/daily-jobs.yml` and `service-reminders.yml`; times in UTC, Lagos is UTC+1), so they work whichever host (Vercel or Netlify) is live. Each route lives under `src/app/api/cron/` and requires `CRON_SECRET`, stored as a repository secret (Settings → Secrets and variables → Actions) with the same value as on the host. Any job can be run by hand from the Actions tab → **Scheduled jobs** → Run workflow.
 
 | Job                | Schedule (UTC) | What it does                                                                                                                        |
 | ------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

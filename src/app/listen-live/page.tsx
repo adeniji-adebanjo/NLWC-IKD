@@ -35,18 +35,7 @@ import MobileFullPlayer from "@/components/media/MobileFullPlayer";
 import { MarqueeText } from "@/components/media/MarqueeText";
 import { isServiceLive, loadScheduleFromApi } from "@/lib/liveSchedule";
 import { useAutoScrollTo } from "@/hooks/useAutoScrollTo";
-
-function formatTime(time: number): string {
-  if (!time || isNaN(time)) return "0:00";
-  const totalSeconds = Math.floor(time);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  }
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-}
+import { formatProgressTime } from "@/lib/mediaProgress";
 
 export default function ListenLivePage() {
   const [isLive, setIsLive] = useState(false);
@@ -573,9 +562,9 @@ export default function ListenLivePage() {
 
                 {/* Time Display */}
                 <div className="hidden sm:flex items-center gap-1 text-xs text-white/45 tabular-nums shrink-0">
-                  <span>{formatTime(currentTime)}</span>
+                  <span>{formatProgressTime(currentTime)}</span>
                   <span>/</span>
-                  <span>{formatTime(duration)}</span>
+                  <span>{formatProgressTime(duration)}</span>
                 </div>
 
                 {/* Controls */}

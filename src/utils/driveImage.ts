@@ -1,5 +1,4 @@
 // utils/driveImage.ts
-import type { NormalizedColumn } from "@/app/api/sheet/route";
 
 /**
  * Detect the source type of a Google image URL.
@@ -292,67 +291,6 @@ export function toGoogleImageURL(url: string): string {
     default:
       return cleanedUrl;
   }
-}
-
-/**
- * Convert an array of Google image URLs (Drive or Photos) into displayable format.
- * For Google Photos share links, performs async resolution.
- */
-export async function convertGoogleImageArray(
-  urls: string[] = [],
-): Promise<string[]> {
-  const results = await Promise.all(
-    urls.map(async (url) => {
-      const source = detectGoogleImageSource(url);
-      if (source === "googlephotos") {
-        return resolveGooglePhotosShareLink(url);
-      }
-      return toGoogleImageURL(url);
-    }),
-  );
-  return results;
-}
-
-/**
- * Clean any column with a `values` and/or `images` array —
- * converts all image URLs (Drive & Photos share links) to direct lh3 URLs.
- * Handles async resolution of Google Photos share links.
- *
- * IMPORTANT: The raw Google Sheets data stores URLs in `values`.
- * The `images` array only exists after groupColumnsToDates() merges them.
- * We must process `values` here so the URLs are resolved BEFORE grouping.
- */
-export async function cleanImageColumns(
-  columns: NormalizedColumn[],
-): Promise<NormalizedColumn[]> {
-  const results = await Promise.all(
-    columns.map(async (col) => ({
-      ...col,
-      // Process the `values` array (raw URLs from Google Sheets)
-      values: Array.isArray(col.values)
-        ? await convertGoogleImageArray(col.values)
-        : col.values,
-      // Also process `images` if it exists (for post-grouped data)
-      images: Array.isArray(col.images)
-        ? await convertGoogleImageArray(col.images)
-        : col.images,
-    })),
-  );
-  return results;
-}
-
-/**
- * Check whether a URL is a Google Photos direct link (lh3 /pw/ path).
- */
-export function isGooglePhotosDirectLink(url: string): boolean {
-  return /lh3\.googleusercontent\.com\/pw\//.test(url);
-}
-
-/**
- * Check whether a URL is a Google Drive direct link (lh3 /d/ path).
- */
-export function isGoogleDriveDirectLink(url: string): boolean {
-  return /lh3\.googleusercontent\.com\/d\//.test(url);
 }
 
 /**

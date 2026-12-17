@@ -64,7 +64,6 @@ export default function AdminDevotionalsPage() {
   const [editTitle, setEditTitle] = useState("");
   const [editDate, setEditDate] = useState("");
   const [replacingId, setReplacingId] = useState<string | null>(null);
-  const [replaceProgress, setReplaceProgress] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -229,11 +228,8 @@ export default function AdminDevotionalsPage() {
     const file = e.target.files?.[0];
     if (!file || !replacingId) return;
 
-    setReplaceProgress(0);
     try {
-      await replaceDevotionalPdf(replacingId, file, (p) =>
-        setReplaceProgress(p),
-      );
+      await replaceDevotionalPdf(replacingId, file);
       setReplacingId(null);
       await refresh();
     } catch (err) {

@@ -29,7 +29,3 @@ export async function verifyTurnstileToken(
   }
 }
 
-/** True when the form must carry a Turnstile token. */
-export function turnstileRequired(): boolean {
-  return !!process.env.TURNSTILE_SECRET_KEY;
-}

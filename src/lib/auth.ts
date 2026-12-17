@@ -336,9 +336,3 @@ export function verifyWebhookSecret(request: NextRequest): {
   return { isValid: true };
 }
 
-/**
- * Helper to create generic error response (don't expose internal details)
- */
-export function createErrorResponse(message: string, status: number = 500) {
-  return NextResponse.json({ error: message }, { status });
-}

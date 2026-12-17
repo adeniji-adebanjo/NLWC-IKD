@@ -37,12 +37,6 @@ interface QuizPlayerProps {
   onComplete: (result: QuizResult) => void;
 }
 
-interface Answer {
-  question_id: string;
-  category: string;
-  selected_answer: number;
-}
-
 /** Fire-and-forget analytics event (non-blocking) */
 function trackEvent(event: QuizAnalyticsEvent) {
   try {

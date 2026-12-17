@@ -9,7 +9,6 @@ interface ResumePromptProps {
   isOpen: boolean;
   mediaProgress: MediaProgress | null;
   mediaTitle?: string;
-  mediaThumbnailUrl?: string;
   mediaType?: "audio" | "video";
   onResume: () => void;
   onStartOver: () => void;
@@ -20,7 +19,6 @@ export default function ResumePrompt({
   isOpen,
   mediaProgress,
   mediaTitle,
-  mediaThumbnailUrl,
   mediaType = "audio",
   onResume,
   onStartOver,

@@ -2,11 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuthActor } from "@/lib/auth";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { fixThumbnailUrl } from "@/lib/audioSermons";
+import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
 
-const WP_URL =
-  process.env.NEXT_PUBLIC_WORDPRESS_URL || "https://ikdadmin.nlwc.church";
-const WP_USER = process.env.WP_APPLICATION_USER || "admin";
-const WP_APP_PASSWORD = process.env.WP_APPLICATION_PASSWORD || "";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +39,8 @@ export async function GET(request: NextRequest) {
   const rateLimitError = await rateLimitMiddleware(request, "authenticated");
   if (rateLimitError) return rateLimitError;
 
-  if (!WP_APP_PASSWORD) {
+  const authorization = wpAuthHeader();
+  if (!authorization) {
     return NextResponse.json(
       { error: "Server configuration error" },
       { status: 500 },
@@ -73,13 +71,12 @@ export async function GET(request: NextRequest) {
   });
   if (search) params.set("search", search);
 
-  const token = Buffer.from(`${WP_USER}:${WP_APP_PASSWORD}`).toString("base64");
 
   try {
     const response = await fetch(
       `${WP_URL}/wp-json/wp/v2/media?${params.toString()}`,
       {
-        headers: { Authorization: `Basic ${token}` },
+        headers: { Authorization: authorization },
         ...(refresh ? { cache: "no-store" as const } : { next: { revalidate: 30 } }),
       },
     );

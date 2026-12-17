@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * The live site's CDN (Netlify) ignores query parameters in its cache key, so
+ * Netlify's CDN (one of the site's hosts) ignores query parameters in its cache key, so
  * a route that reads its query AND asks shared caches to keep the response
  * (s-maxage) serves the first answer to every query. That broke sermon lists,
  * quiz audio and Bible search. See lib/cacheHeaders.ts.

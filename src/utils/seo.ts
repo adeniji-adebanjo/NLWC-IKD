@@ -48,8 +48,6 @@ export function manualShareImage(slug: string, featured?: OgImage): OgImage {
   );
 }
 
-export const SITE_NAME ="The New & Living Way Church, Ikorodu";
-
 /** Organization/publisher node reused across structured data. */
 export const PUBLISHER = {
   "@type": "Organization",
@@ -80,13 +78,6 @@ export function stripHtml(html: string | undefined | null): string {
     .replace(/&hellip;/g, "…")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-/** Build an absolute URL from a path, or pass an absolute one through. */
-export function absoluteUrl(pathOrUrl: string): string {
-  if (!pathOrUrl) return SITE_URL;
-  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
-  return `${SITE_URL}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
 }
 
 /** Convert a date-ish string to ISO 8601, or undefined if unparseable. */

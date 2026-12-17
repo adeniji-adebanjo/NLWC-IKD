@@ -2,11 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuthActor } from "@/lib/auth";
 import { recordAudit } from "@/lib/auditLog";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
+import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
 
-const WP_URL =
-  process.env.NEXT_PUBLIC_WORDPRESS_URL || "https://ikdadmin.nlwc.church";
-const WP_USER = process.env.WP_APPLICATION_USER || "admin";
-const WP_APP_PASSWORD = process.env.WP_APPLICATION_PASSWORD || "";
 
 /**
  * POST /api/wp/upload-media
@@ -30,7 +27,8 @@ export async function POST(request: NextRequest) {
     return rateLimitError;
   }
 
-  if (!WP_APP_PASSWORD) {
+  const authorization = wpAuthHeader();
+  if (!authorization) {
     return NextResponse.json(
       { error: "Server configuration error" },
       { status: 500 },
@@ -49,16 +47,11 @@ export async function POST(request: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Build Basic Auth header
-    const token = Buffer.from(`${WP_USER}:${WP_APP_PASSWORD}`).toString(
-      "base64",
-    );
-
     // Upload to WordPress Media Library
     const response = await fetch(`${WP_URL}/wp-json/wp/v2/media`, {
       method: "POST",
       headers: {
-        Authorization: `Basic ${token}`,
+        Authorization: authorization,
         "Content-Type": file.type || "application/octet-stream",
         "Content-Disposition": `attachment; filename="${encodeURIComponent(file.name)}"`,
       },

@@ -444,11 +444,6 @@ let streamCheckedAt = 0;
 let streamAnsweredAt = 0;
 let streamPromise: Promise<void> | null = null;
 
-/** The stream state last fetched (tests can set it with setStreamState). */
-export function getStreamState(): StreamState {
-  return streamState;
-}
-
 export function setStreamState(state: StreamState): void {
   streamState = state;
   streamCheckedAt = Date.now();
