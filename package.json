@@ -75,6 +75,9 @@
   "overrides": {
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^6.1.5"
+    },
+    "jwks-rsa": {
+      "jose": "^5.10.0"
     }
   }
 }
