@@ -108,29 +108,26 @@ export default function SermonsPageContent() {
   // never be started); the query is cleaned up when it's sent.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(normalizeSearchQuery(search));
+      const next = normalizeSearchQuery(search);
+      // Unchanged on first load, so a shared ?page=3 link stays on page 3.
+      if (next === debouncedSearch) return;
+      setDebouncedSearch(next);
       setPage(1);
     }, 400);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch]);
 
   // Fetch data
-  const {
-    sermons,
-    isLoading,
-    error,
-    pagination,
-    fetchPage,
-    fetchSermonDetail,
-  } = useAudioSermons({
-    page,
-    perPage: 12,
-    search: debouncedSearch || undefined,
-    seriesId: selectedSeries,
-    speakerId: selectedSpeaker,
-    year: selectedYear,
-    order: sortOrder,
-  });
+  const { sermons, isLoading, error, pagination, fetchSermonDetail } =
+    useAudioSermons({
+      page,
+      perPage: 12,
+      search: debouncedSearch || undefined,
+      seriesId: selectedSeries,
+      speakerId: selectedSpeaker,
+      year: selectedYear,
+      order: sortOrder,
+    });
 
   const { series, speakers, isLoading: filtersLoading } = useFilterOptions();
 
@@ -142,15 +139,13 @@ export default function SermonsPageContent() {
     gcTime: 24 * 60 * 60 * 1000, // 24 hours — keep in cache to prevent frequent refetches
   });
 
-  // Page changes
-  useEffect(() => {
-    fetchPage(page);
-  }, [page, fetchPage]);
-
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [selectedSeries, selectedSpeaker, selectedYear, sortOrder]);
+  /** Wraps a filter's setter so changing the filter goes back to page 1. */
+  const fromFirstPage =
+    <T,>(setFilter: React.Dispatch<React.SetStateAction<T>>) =>
+    (value: React.SetStateAction<T>) => {
+      setFilter(value);
+      setPage(1);
+    };
 
   // ========================================================================
   // Sync filter state → URL query params (shareable links)
@@ -337,18 +332,18 @@ export default function SermonsPageContent() {
         setShowFilters={setShowFilters}
         showFilters={showFilters}
         activeFilterCount={activeFilterCount}
-        setSortOrder={setSortOrder}
+        setSortOrder={fromFirstPage(setSortOrder)}
         sortOrder={sortOrder}
         selectedSpeaker={selectedSpeaker}
         speakers={speakers}
-        setSelectedSpeaker={setSelectedSpeaker}
+        setSelectedSpeaker={fromFirstPage(setSelectedSpeaker)}
         filtersLoading={filtersLoading}
         selectedSeries={selectedSeries}
         series={series}
-        setSelectedSeries={setSelectedSeries}
+        setSelectedSeries={fromFirstPage(setSelectedSeries)}
         selectedYear={selectedYear}
         years={years}
-        setSelectedYear={setSelectedYear}
+        setSelectedYear={fromFirstPage(setSelectedYear)}
         clearAllFilters={clearAllFilters}
       />
 

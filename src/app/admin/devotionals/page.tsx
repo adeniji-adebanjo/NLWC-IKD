@@ -298,14 +298,10 @@ export default function AdminDevotionalsPage() {
     setSearchTerm("");
     setFilterStartDate("");
     setFilterEndDate("");
+    setCurrentPage(1);
   };
 
   const isFiltered = searchTerm || filterStartDate || filterEndDate;
-
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, filterStartDate, filterEndDate]);
 
   // Pagination logic
   const totalPages = Math.ceil(filteredDevotionals.length / ITEMS_PER_PAGE);
@@ -333,7 +329,10 @@ export default function AdminDevotionalsPage() {
             {/* Search Input */}
             <SearchInput
               value={searchTerm}
-              onChange={setSearchTerm}
+              onChange={(value) => {
+                setSearchTerm(value);
+                setCurrentPage(1);
+              }}
               placeholder="Search by title..."
               wrapperClassName="flex-1 min-w-0 sm:min-w-[280px]"
               iconClassName="left-3 sm:left-4 text-muted-foreground"
@@ -345,7 +344,10 @@ export default function AdminDevotionalsPage() {
               <div className="flex items-center h-10 sm:h-11 px-3 sm:px-4 rounded-sm border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all flex-1 sm:flex-none min-w-0">
                 <CustomDatePicker
                   value={filterStartDate}
-                  onChange={setFilterStartDate}
+                  onChange={(value) => {
+                    setFilterStartDate(value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="From"
                   wrapperClassName="w-full min-w-0"
                   className="w-full flex items-center justify-between gap-2 bg-transparent text-xs sm:text-sm text-left focus:outline-none cursor-pointer"
@@ -359,7 +361,10 @@ export default function AdminDevotionalsPage() {
               <div className="flex items-center h-10 sm:h-11 px-3 sm:px-4 rounded-sm border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all flex-1 sm:flex-none min-w-0">
                 <CustomDatePicker
                   value={filterEndDate}
-                  onChange={setFilterEndDate}
+                  onChange={(value) => {
+                    setFilterEndDate(value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="To"
                   wrapperClassName="w-full min-w-0"
                   className="w-full flex items-center justify-between gap-2 bg-transparent text-xs sm:text-sm text-left focus:outline-none cursor-pointer"

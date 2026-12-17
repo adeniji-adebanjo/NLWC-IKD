@@ -8,6 +8,7 @@ import React, {
   useCallback,
   useRef,
 } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { createPortal } from "react-dom";
 import { m as motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Book, Loader2 } from "lucide-react";
@@ -65,7 +66,7 @@ export function ScriptureProvider({
   children: React.ReactNode;
   scopeRef?: React.RefObject<HTMLElement | null>;
 }) {
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useHydrated();
   const [tooltip, setTooltip] = useState<TooltipState>({
     isOpen: false,
     reference: "",
@@ -76,10 +77,6 @@ export function ScriptureProvider({
   });
   const cacheRef = useRef<Map<string, BibleVerse>>(new Map());
   const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   const calculatePosition = useCallback((triggerRect: DOMRect) => {
     const tooltipWidth = 320;

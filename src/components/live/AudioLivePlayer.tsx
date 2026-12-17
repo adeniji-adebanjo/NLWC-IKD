@@ -13,7 +13,16 @@ const WAYSTREAM_EMBED_URL =
   process.env.NEXT_PUBLIC_WAYSTREAM_EMBED_URL ||
   "https://app.waystream.io/embed/nlwcikorodu?orientation=portrait";
 
+/** Height (px) and duration (s) of each bar in the moving waveform. */
+const randomWaveform = () =>
+  Array.from({ length: 30 }, () => ({
+    peak: Math.random() * 40 + 8,
+    duration: 0.5 + Math.random(),
+  }));
+
 export default function AudioLivePlayer() {
+  // Picked once, so the bars keep their rhythm when the player updates.
+  const [waveform] = useState(randomWaveform);
   const [isExpanded, setIsExpanded] = useState(true);
   const [isLive, setIsLive] = useState(false);
 
@@ -81,14 +90,14 @@ export default function AudioLivePlayer() {
 
             {/* Waveform Visualization */}
             <div className="h-12 flex items-center justify-center md:justify-start gap-1">
-              {[...Array(30)].map((_, i) => (
+              {waveform.map(({ peak, duration }, i) => (
                 <motion.div
                   key={i}
                   animate={{
-                    height: [8, Math.random() * 40 + 8, 8],
+                    height: [8, peak, 8],
                   }}
                   transition={{
-                    duration: 0.5 + Math.random(),
+                    duration,
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}

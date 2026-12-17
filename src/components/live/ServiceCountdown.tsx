@@ -20,6 +20,19 @@ interface TimeLeftState {
   seconds: number;
 }
 
+function TimeUnit({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-1 flex-col items-center px-1 py-2 sm:py-3 min-w-[54px] xs:min-w-[65px] sm:min-w-[80px] [&:not(:first-child)]:border-l border-ink/10">
+      <span className="font-display font-medium text-4xl xs:text-5xl sm:text-6xl leading-none text-ink tabular-nums lining-nums">
+        {value.toString().padStart(2, "0")}
+      </span>
+      <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 mt-2">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 export default function ServiceCountdown() {
   const [timeLeft, setTimeLeft] = useState<TimeLeftState>({
     days: 0,
@@ -74,17 +87,6 @@ export default function ServiceCountdown() {
     const timer = setInterval(calculateTimeLeft, 1000);
     return () => clearInterval(timer);
   }, []);
-
-  const TimeUnit = ({ value, label }: { value: number; label: string }) => (
-    <div className="flex flex-1 flex-col items-center px-1 py-2 sm:py-3 min-w-[54px] xs:min-w-[65px] sm:min-w-[80px] [&:not(:first-child)]:border-l border-ink/10">
-      <span className="font-display font-medium text-4xl xs:text-5xl sm:text-6xl leading-none text-ink tabular-nums lining-nums">
-        {value.toString().padStart(2, "0")}
-      </span>
-      <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 mt-2">
-        {label}
-      </span>
-    </div>
-  );
 
   // Live Now State
   if (isLive) {

@@ -12,6 +12,13 @@ interface SearchHighlightBannerProps {
   backLabel: string;
 }
 
+function scrollToHighlight(el: HTMLElement) {
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  // Briefly emphasize the current highlight
+  el.classList.add("search-highlight-active");
+  setTimeout(() => el.classList.remove("search-highlight-active"), 1500);
+}
+
 /**
  * Banner displayed at the top of a detail page when the user
  * arrived via a search. Shows the matched keyword and provides
@@ -43,13 +50,6 @@ export default function SearchHighlightBanner({
 
     return () => clearTimeout(timer);
   }, [query]);
-
-  const scrollToHighlight = (el: HTMLElement) => {
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    // Briefly emphasize the current highlight
-    el.classList.add("search-highlight-active");
-    setTimeout(() => el.classList.remove("search-highlight-active"), 1500);
-  };
 
   const goToNextHighlight = () => {
     const marks = document.querySelectorAll("mark.search-highlight");

@@ -92,7 +92,8 @@ export default function QuizPlayer({
   const [batchQuestions, setBatchQuestions] = useState<AnsweredQuestion[]>([]);
   const [masteryState, setMasteryState] =
     useState<MasteryState>(loadMasteryState);
-  const questionStartTimeRef = useRef<number>(Date.now());
+  // Set when each question arrives.
+  const questionStartTimeRef = useRef(0);
 
   // Mutable ref is the SINGLE SOURCE OF TRUTH for answered IDs.
   // Updated synchronously before fetching next question to prevent repeats.

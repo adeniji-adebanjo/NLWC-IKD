@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Loader2, CheckCircle2, X, Save, BrainCircuit } from "lucide-react";
 import { toast } from "sonner";
 import type { QuizCategory, QuizQuestion } from "@/types/quiz";
@@ -22,30 +22,21 @@ export function QuestionModal({
   saving: boolean;
   categories: QuizCategory[];
 }) {
-  const [formQuestion, setFormQuestion] = useState("");
-  const [options, setOptions] = useState(["", "", "", ""]);
-  const [correctAnswer, setCorrectAnswer] = useState(0);
-  const [category, setCategory] = useState<QuizCategory>("Sunday Message");
-  const [sermonRef, setSermonRef] = useState("");
-  const [explain, setExplain] = useState("");
-
-  useEffect(() => {
-    if (question && mode === "edit") {
-      setFormQuestion(question.question);
-      setOptions([...question.options]);
-      setCorrectAnswer(question.correctAnswer);
-      setCategory(question.category);
-      setSermonRef(question.sermon_ref || "");
-      setExplain(question.explain || "");
-    } else {
-      setFormQuestion("");
-      setOptions(["", "", "", ""]);
-      setCorrectAnswer(0);
-      setCategory("Sunday Message");
-      setSermonRef("");
-      setExplain("");
-    }
-  }, [question, mode]);
+  // The form starts from the question being edited. The page gives each
+  // question its own `key`, so switching question starts a fresh form.
+  const initial = mode === "edit" ? question : null;
+  const [formQuestion, setFormQuestion] = useState(initial?.question ?? "");
+  const [options, setOptions] = useState(
+    initial ? [...initial.options] : ["", "", "", ""],
+  );
+  const [correctAnswer, setCorrectAnswer] = useState(
+    initial?.correctAnswer ?? 0,
+  );
+  const [category, setCategory] = useState<QuizCategory>(
+    initial?.category ?? "Sunday Message",
+  );
+  const [sermonRef, setSermonRef] = useState(initial?.sermon_ref || "");
+  const [explain, setExplain] = useState(initial?.explain || "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

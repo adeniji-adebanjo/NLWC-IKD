@@ -482,6 +482,7 @@ export default function AdminLayout({
               {user.photoURL ? (
                 // comes from an arbitrary provider host; not worth a
                 // next.config remotePatterns entry for one 32px image.
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={user.photoURL}
                   alt=""

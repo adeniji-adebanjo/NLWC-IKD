@@ -31,6 +31,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -172,7 +173,6 @@ export default function GlobalAudioProvider({
   const [isShuffled, setIsShuffled] = useState(false);
 
   const trackRef = useRef<GlobalAudioTrack | null>(null);
-  trackRef.current = track;
 
   // Queue state is held in refs: it's only ever read inside `onEnded`, and refs
   // keep that handler from needing to be rebuilt (and the <audio> re-rendered)
@@ -180,7 +180,12 @@ export default function GlobalAudioProvider({
   const queueRef = useRef<GlobalAudioTrack[]>([]);
   const resolverRef = useRef<SrcResolver | null>(null);
   const isShuffledRef = useRef(false);
-  isShuffledRef.current = isShuffled;
+
+  // Keep the refs in step with state as soon as each change is on screen.
+  useLayoutEffect(() => {
+    trackRef.current = track;
+    isShuffledRef.current = isShuffled;
+  }, [track, isShuffled]);
 
   // ── Actions ───────────────────────────────────────────────────────────────
   const play = useCallback((next: GlobalAudioTrack, startTime = 0) => {
@@ -272,9 +277,10 @@ export default function GlobalAudioProvider({
     setDuration(0);
   }, []);
 
+  // Read while components render, so it uses the state rather than the ref.
   const isCurrent = useCallback(
-    (id: number | string) => trackRef.current?.id === id,
-    [],
+    (id: number | string) => track?.id === id,
+    [track],
   );
 
   const setQueue = useCallback(

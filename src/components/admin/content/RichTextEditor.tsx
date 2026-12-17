@@ -12,6 +12,7 @@ import {
   AlignJustify,
   Link as LinkIcon,
   Quote,
+  type LucideIcon,
 } from "lucide-react";
 import { showPrompt } from "@/components/shared/CustomDialog";
 import { SelectField } from "@/components/shared/SelectField";
@@ -32,6 +33,40 @@ const BLOCK_FORMATS = [
 ] as const;
 
 const BLOCK_FORMAT_TAGS = new Set(BLOCK_FORMATS.map((f) => f.tag as string));
+
+interface ToolbarItem {
+  /** null for a divider. */
+  icon: LucideIcon | null;
+  action: (() => void) | null;
+  title: string;
+}
+
+function ToolbarButtons({ buttons }: { buttons: ToolbarItem[] }) {
+  return (
+    <>
+      {buttons.map((btn, i) => {
+        if (btn.title === "divider") {
+          return <div key={`div-${i}`} className="w-px h-5 bg-gray-200 mx-1" />;
+        }
+        const Icon = btn.icon!;
+        return (
+          <button
+            key={btn.title + i}
+            type="button"
+            title={btn.title}
+            onMouseDown={(e) => {
+              e.preventDefault();
+            }}
+            onClick={btn.action ?? undefined}
+            className="w-9 h-9 flex items-center justify-center rounded-full text-gray-500 hover:text-primary hover:bg-white transition-colors cursor-pointer"
+          >
+            <Icon className="w-4 h-4" />
+          </button>
+        );
+      })}
+    </>
+  );
+}
 
 export function RichTextEditor({
   value,
@@ -216,7 +251,7 @@ export function RichTextEditor({
     handleInput();
   };
 
-  const toolbarButtons = [
+  const toolbarButtons: ToolbarItem[] = [
     { icon: Bold, action: () => execBasicCommand("bold"), title: "Bold" },
     { icon: Italic, action: () => execBasicCommand("italic"), title: "Italic" },
     {
@@ -280,28 +315,7 @@ export function RichTextEditor({
           ))}
         </SelectField>
         <div className="w-px h-5 bg-gray-200 mx-1" />
-        {toolbarButtons.map((btn, i) => {
-          if (btn.title === "divider") {
-            return (
-              <div key={`div-${i}`} className="w-px h-5 bg-gray-200 mx-1" />
-            );
-          }
-          const Icon = btn.icon!;
-          return (
-            <button
-              key={btn.title + i}
-              type="button"
-              title={btn.title}
-              onMouseDown={(e) => {
-                e.preventDefault();
-              }}
-              onClick={() => btn.action?.()}
-              className="w-9 h-9 flex items-center justify-center rounded-full text-gray-500 hover:text-primary hover:bg-white transition-colors cursor-pointer"
-            >
-              <Icon className="w-4 h-4" />
-            </button>
-          );
-        })}
+        <ToolbarButtons buttons={toolbarButtons} />
       </div>
 
       <div

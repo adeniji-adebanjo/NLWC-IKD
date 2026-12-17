@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SelectField } from "@/components/shared/SelectField";
 import { CustomDatePicker } from "@/components/shared/CustomDatePicker";
+import { isInFuture } from "@/lib/date-utils";
 import { scheduledPublishDateTime } from "@/utils/publishSchedule";
 import { isGoogleDriveUrl } from "@/utils/audioUrl";
 import { RichTextEditor } from "./RichTextEditor";
@@ -393,7 +394,7 @@ export function PublishDateField({
     ? null
     : scheduledPublishDateTime(value, originalIso);
   const scheduledAt = combined ? new Date(combined) : null;
-  const isFuture = scheduledAt ? scheduledAt.getTime() > Date.now() : false;
+  const isFuture = scheduledAt ? isInFuture(scheduledAt) : false;
 
   return (
     <div>

@@ -103,11 +103,6 @@ export default function VideoMessagesContent({
     currentPage * VIDEOS_PER_PAGE,
   );
 
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, selectedMinister, selectedCategory]);
-
   // ===========================================================================
   // Deep linking — a shared /video-messages?v=<id> link opens that video, and
   // the URL stays in sync with whichever video is open so it can be re-shared.
@@ -199,7 +194,10 @@ export default function VideoMessagesContent({
             aria-label="Search video messages"
             placeholder="Search by title, date, minister, or category..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
             className="w-full h-12 sm:h-14 pl-8 pr-2 border-0 border-b-2 border-ink/15 bg-transparent focus:outline-none focus:border-primary transition-colors text-ink placeholder:text-ink/40 font-display text-lg sm:text-2xl"
           />
         </div>
@@ -212,7 +210,10 @@ export default function VideoMessagesContent({
           />
           <select
             value={selectedMinister}
-            onChange={(e) => setSelectedMinister(e.target.value)}
+            onChange={(e) => {
+              setSelectedMinister(e.target.value);
+              setCurrentPage(1);
+            }}
             className="w-full h-11 sm:h-12 pl-11 pr-10 rounded-full border border-ink/15 bg-transparent appearance-none hover:border-ink focus:border-primary focus:outline-none transition-colors text-ink text-sm font-medium cursor-pointer"
           >
             {ministers.map((m) => (
@@ -233,7 +234,10 @@ export default function VideoMessagesContent({
             />
             <select
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
+              onChange={(e) => {
+                setSelectedCategory(e.target.value);
+                setCurrentPage(1);
+              }}
               className="w-full h-11 sm:h-12 pl-11 pr-10 rounded-full border border-ink/15 bg-transparent appearance-none hover:border-ink focus:border-primary focus:outline-none transition-colors text-ink text-sm font-medium cursor-pointer"
             >
               {serviceCategories.map((c) => (
@@ -384,6 +388,7 @@ export default function VideoMessagesContent({
               setSearchQuery("");
               setSelectedMinister("All");
               setSelectedCategory("All");
+              setCurrentPage(1);
             }}
             className="mt-6 px-6 py-3 rounded-full border border-ink/15 text-xs font-semibold uppercase tracking-[0.15em] text-ink hover:border-primary hover:text-primary transition-colors"
           >

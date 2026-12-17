@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { createPortal } from "react-dom";
 import {
   Calendar as CalendarIcon,
@@ -67,7 +68,7 @@ export function CustomDatePicker({
   wrapperClassName,
 }: CustomDatePickerProps) {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [coords, setCoords] = useState<{ top: number; left: number } | null>(
     null,
   );
@@ -77,8 +78,6 @@ export function CustomDatePicker({
 
   const selected = parseISO(value);
   const [viewDate, setViewDate] = useState<Date>(selected ?? new Date());
-
-  useEffect(() => setMounted(true), []);
 
   // Keep the visible month in sync when the value changes from outside.
   useEffect(() => {

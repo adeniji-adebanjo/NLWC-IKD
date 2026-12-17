@@ -37,6 +37,8 @@ import { isServiceLive, loadScheduleFromApi } from "@/lib/liveSchedule";
 import { useAutoScrollTo } from "@/hooks/useAutoScrollTo";
 import { formatProgressTime } from "@/lib/mediaProgress";
 
+const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
+
 export default function ListenLivePage() {
   const [isLive, setIsLive] = useState(false);
 
@@ -144,8 +146,6 @@ export default function ListenLivePage() {
     );
   }, []);
 
-  // Playback speed
-  const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
   const cycleSpeed = useCallback(() => {
     setPlaybackRate((prev) => {
       const idx = SPEED_OPTIONS.indexOf(prev);

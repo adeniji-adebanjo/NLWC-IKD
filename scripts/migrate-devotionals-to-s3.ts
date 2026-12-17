@@ -88,6 +88,7 @@ async function main() {
   }
 
   const counts = { moved: 0, skipped: 0, failed: 0 };
+  let attempted = 0;
   for (const doc of snap.docs) {
     const d = doc.data() as {
       title?: string;
@@ -105,6 +106,11 @@ async function main() {
       console.log(`✗ FAIL   ${title}: no pdfUrl`);
       continue;
     }
+    if (attempted >= LIMIT) {
+      console.log(`· stop   --limit=${LIMIT} reached`);
+      break;
+    }
+    attempted++;
     const key = keyFor(d.storagePath, title, doc.id);
     if (!APPLY) {
       console.log(`→ move   ${title}\n         ${d.pdfUrl}\n         → ${key}`);

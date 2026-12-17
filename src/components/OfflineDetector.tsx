@@ -41,6 +41,9 @@ export function OfflineDetector({ children }: { children: React.ReactNode }) {
           window.location.search +
           window.location.hash,
       );
+      // A full page load, which the service worker can answer from its cache.
+      // The router would need the network to fetch the page.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/offline";
       return;
     }

@@ -3,7 +3,7 @@
 # Vercel) does the real build and deploy; this catches broken code before (or
 # as) it reaches it.
 #
-# Lint fails on any error, and on more warnings than today's count (76, from
+# Lint fails on any error, and on more warnings than today's count (38, from
 # rules the older code predates): fix warnings and lower the number in
 # package.json "lint:ci", never raise it.
 #

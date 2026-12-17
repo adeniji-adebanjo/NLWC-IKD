@@ -144,20 +144,18 @@ export function Donut({
   const C = 2 * Math.PI * r;
   const gap = total > 0 && data.filter((d) => d.value > 0).length > 1 ? 2 : 0;
 
-  let offset = 0;
   const segs = data
     .filter((d) => d.value > 0)
-    .map((d) => {
+    .map((d, i, shown) => {
+      const before = shown.slice(0, i).reduce((s, x) => s + x.value, 0);
       const frac = total > 0 ? d.value / total : 0;
       const len = frac * C;
-      const seg = {
+      return {
         ...d,
         frac,
         dash: Math.max(len - gap, 0.001),
-        offset,
+        offset: total > 0 ? (before / total) * C : 0,
       };
-      offset += len;
-      return seg;
     });
 
   return (

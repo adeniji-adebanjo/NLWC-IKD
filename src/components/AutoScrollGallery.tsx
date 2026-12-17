@@ -22,6 +22,7 @@ import {
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 const fetcher = () =>
@@ -119,20 +120,6 @@ function useStageWidth() {
   return [ref, width] as const;
 }
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = React.useState(false);
-
-  React.useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(query.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-
-  return reduced;
-}
-
 /* ────────────────────────────────────────────────────────────────────────────
  * Component
  * ──────────────────────────────────────────────────────────────────────────── */
@@ -149,7 +136,9 @@ export default function AutoScrollGallery() {
   const [stageRef, stageWidth] = useStageWidth();
   const reducedMotion = usePrefersReducedMotion();
 
-  const [active, setActive] = React.useState(0);
+  const [focused, setFocused] = React.useState(0);
+  // Stays valid when the sheet loses rows.
+  const active = count === 0 ? 0 : Math.min(focused, count - 1);
   const [playing, setPlaying] = React.useState(true);
   const [hovering, setHovering] = React.useState(false);
   const [lightbox, setLightbox] = React.useState<string | null>(null);
@@ -165,15 +154,10 @@ export default function AutoScrollGallery() {
   const step = React.useCallback(
     (delta: number) => {
       if (count === 0) return;
-      setActive((prev) => (prev + delta + count) % count);
+      setFocused((prev) => (Math.min(prev, count - 1) + delta + count) % count);
     },
     [count],
   );
-
-  // Keep the focused index valid when the sheet gains or loses rows.
-  React.useEffect(() => {
-    setActive((prev) => (count === 0 ? 0 : Math.min(prev, count - 1)));
-  }, [count]);
 
   const autoplayOn =
     playing &&

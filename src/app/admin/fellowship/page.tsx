@@ -58,16 +58,23 @@ function CenterModal({
   onSave: (data: FellowshipCenterInput & { id?: string }) => void;
   saving: boolean;
 }) {
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
-  const [coordinator, setCoordinator] = useState("");
-  const [meetingTime, setMeetingTime] = useState("Every Sunday, 6:00 PM");
-  const [mapLink, setMapLink] = useState("");
-  const [whatsappLink, setWhatsappLink] = useState("");
-  const [lat, setLat] = useState("");
-  const [lng, setLng] = useState("");
-  const [areaKeywords, setAreaKeywords] = useState("");
-  const [active, setActive] = useState(true);
+  // The form starts from the center being edited. The page gives each center
+  // its own `key`, so switching center starts a fresh form.
+  const initial = mode === "edit" ? center : null;
+  const [name, setName] = useState(initial?.name ?? "");
+  const [address, setAddress] = useState(initial?.address ?? "");
+  const [coordinator, setCoordinator] = useState(initial?.coordinator ?? "");
+  const [meetingTime, setMeetingTime] = useState(
+    initial?.meetingTime ?? "Every Sunday, 6:00 PM",
+  );
+  const [mapLink, setMapLink] = useState(initial?.mapLink ?? "");
+  const [whatsappLink, setWhatsappLink] = useState(initial?.whatsappLink ?? "");
+  const [lat, setLat] = useState(initial ? String(initial.lat) : "");
+  const [lng, setLng] = useState(initial ? String(initial.lng) : "");
+  const [areaKeywords, setAreaKeywords] = useState(
+    (initial?.areaKeywords || []).join(", "),
+  );
+  const [active, setActive] = useState(initial?.active ?? true);
   // Coordinates read from the map link, kept to check the typed ones against.
   const [linkCoords, setLinkCoords] = useState<{
     link: string;
@@ -149,33 +156,6 @@ function CenterModal({
     const km = haversineKm(la, ln, linkCoords.lat, linkCoords.lng);
     return km > 0.2 ? km : null;
   })();
-
-  useEffect(() => {
-    if (center && mode === "edit") {
-      setName(center.name);
-      setAddress(center.address);
-      setCoordinator(center.coordinator);
-      setMeetingTime(center.meetingTime);
-      setMapLink(center.mapLink);
-      setWhatsappLink(center.whatsappLink);
-      setLat(String(center.lat));
-      setLng(String(center.lng));
-      setAreaKeywords((center.areaKeywords || []).join(", "));
-      setActive(center.active);
-    } else {
-      setName("");
-      setAddress("");
-      setCoordinator("");
-      setMeetingTime("Every Sunday, 6:00 PM");
-      setMapLink("");
-      setWhatsappLink("");
-      setLat("");
-      setLng("");
-      setAreaKeywords("");
-      setActive(true);
-    }
-    setLinkCoords(null);
-  }, [center, mode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -830,6 +810,7 @@ export default function FellowshipAdminPage() {
       <AnimatePresence>
         {modalMode && (
           <CenterModal
+            key={editing?.id ?? "new"}
             mode={modalMode}
             center={editing}
             nextOrder={centers.length}

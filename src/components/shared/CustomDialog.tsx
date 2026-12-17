@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { m as motion, AnimatePresence } from "framer-motion";
 import { X, AlertCircle, CheckCircle2, MessageSquare } from "lucide-react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -94,11 +95,10 @@ export default function CustomDialog() {
   const [state, setState] = useState<DialogState>(INITIAL_STATE);
   const [inputValue, setInputValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
 
   useEffect(() => {
     dialogSetter = setState;
-    setMounted(true);
     return () => {
       dialogSetter = null;
     };

@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { showConfirm } from "@/components/shared/CustomDialog";
 import { authFetch } from "@/lib/authClient";
+import { isInFuture } from "@/lib/date-utils";
 import {
   FREQUENCY_LABEL,
   KIND_LABEL,
@@ -125,9 +126,7 @@ export default function PopupsAdminPage() {
     if (data.active && !wasLive) {
       const ok = await showConfirm(
         `“${data.name || data.title}” will start showing to visitors within about a minute${
-          data.startsAt && Date.parse(data.startsAt) > Date.now()
-            ? " of its start date"
-            : ""
+          data.startsAt && isInFuture(data.startsAt) ? " of its start date" : ""
         }. Use “Preview on site” first if you haven't.`,
         { title: "Publish this pop-up?", confirmLabel: "Publish" },
       );

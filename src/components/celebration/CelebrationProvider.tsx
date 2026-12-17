@@ -123,7 +123,7 @@ export default function CelebrationProvider({
   }, [sizeCanvas]);
 
   // ── The render loop (runs only while particles are alive) ──
-  const tick = useCallback(() => {
+  const tick = useCallback(function drawFrame() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -176,7 +176,7 @@ export default function CelebrationProvider({
     }
 
     if (parts.length > 0) {
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAnimationFrame(drawFrame);
     } else {
       ctx.clearRect(0, 0, W, H);
       rafRef.current = null;

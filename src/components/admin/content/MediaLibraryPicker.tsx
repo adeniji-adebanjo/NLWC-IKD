@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ImageIcon, Loader2, Check, X, RefreshCw } from "lucide-react";
 import { ModalShell } from "@/components/shared/ModalShell";
 import { SearchInput } from "@/components/shared/SearchInput";
+import { useHydrated } from "@/hooks/useHydrated";
 import { authFetch } from "@/lib/authClient";
 
 export interface MediaLibraryItem {
@@ -43,8 +44,7 @@ export function MediaLibraryPicker({
   // Portalled to <body>: the picker can open from inside the edit modal, whose
   // animated panel would otherwise become the containing block for this fixed
   // overlay (and clip it with overflow-hidden).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
 
   // Debounce the search box; a new query also resets to page 1.
   useEffect(() => {

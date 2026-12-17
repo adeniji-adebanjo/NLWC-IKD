@@ -811,6 +811,7 @@ export default function AdminQuizPage() {
       <AnimatePresence>
         {modalMode && (
           <QuestionModal
+            key={editingQuestion?.id ?? "new"}
             mode={modalMode}
             question={editingQuestion}
             onClose={() => {

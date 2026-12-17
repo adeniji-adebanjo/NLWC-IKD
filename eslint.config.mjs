@@ -11,14 +11,14 @@ export default defineConfig([
       // console.error / console.warn are how server errors reach the host's
       // logs; console.log is debugging left behind (use lib/devLog).
       "no-console": ["warn", { allow: ["warn", "error", "info", "debug"] }],
-      // New in eslint-config-next 16 (React Compiler rules). The existing
-      // code predates them, so they warn rather than fail while it's moved
-      // over; CI's --max-warnings stops the count from growing.
+      // `({ secret: _, ...rest }) => rest` is how a field is left out.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { ignoreRestSiblings: true },
+      ],
+      // New in eslint-config-next 16. Older code predates it, so it warns
+      // rather than fails; CI's --max-warnings stops the count from growing.
       "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/purity": "warn",
-      "react-hooks/refs": "warn",
-      "react-hooks/immutability": "warn",
-      "react-hooks/static-components": "warn",
     },
   },
   {
