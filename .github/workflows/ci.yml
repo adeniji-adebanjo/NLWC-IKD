@@ -93,7 +93,7 @@ jobs:
     steps:
       - name: Read what the update changes
         id: update
-        uses: dependabot/fetch-metadata@v2
+        uses: dependabot/fetch-metadata@v3
 
       - name: Merge
         if: >-
