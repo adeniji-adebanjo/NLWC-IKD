@@ -42,7 +42,7 @@ export default function ContactForm() {
         if (!value) return "Name is required";
         if (value.length < 2) return "Name must be at least 2 characters";
         if (value.length > 100) return "Name must be under 100 characters";
-        if (!/^[a-zA-Z\s'-]+$/.test(value))
+        if (!/^[\p{L}\p{M} .'’-]+$/u.test(value))
           return "Name contains invalid characters";
         return undefined;
 
@@ -98,7 +98,7 @@ export default function ContactForm() {
       return;
     }
 
-    if (!turnstileToken) {
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken) {
       setStatus("error");
       setErrorMessage("Please complete the verification check.");
       return;
@@ -113,7 +113,10 @@ export default function ContactForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ...formData, turnstileToken }),
+        body: JSON.stringify({
+          ...formData,
+          turnstileToken: turnstileToken ?? undefined,
+        }),
       });
 
       const data = await response.json();
@@ -148,6 +151,9 @@ export default function ContactForm() {
         setStatus("idle");
       }, 5000);
     } catch (error) {
+      // A bot-check token works once, so trying again needs a new one.
+      setTurnstileToken(null);
+      turnstileRef.current?.reset();
       setStatus("error");
       setErrorMessage(
         error instanceof Error
@@ -171,8 +177,8 @@ export default function ContactForm() {
           Message Sent!
         </h3>
         <p className="text-base sm:text-lg text-ink/65 mb-8 max-w-sm leading-relaxed">
-          Thank you for reaching out. Your information has been received and
-          acknowledged. We will get back to you as soon as possible.
+          Thank you for reaching out. We will get back to you as soon as
+          possible.
         </p>
       </motion.div>
     );

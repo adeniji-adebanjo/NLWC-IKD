@@ -60,7 +60,7 @@ The Android and iPhone app lives in [mobile/](./mobile/README.md) and reuses thi
 
 ### 📬 Contact
 
-- Contact form with Zod validation and Cloudflare Turnstile. **Messages are checked but not stored or emailed yet**, although the sender sees a thank-you message
+- Contact form with Zod validation and Cloudflare Turnstile. Each message is emailed to `CHURCH_EMAIL_ADDRESS`, and replying to that email answers the sender. If it can't be sent, the form says so. WhatsApp also opens with the message filled in. Messages aren't stored on the site
 - Contact details on the pages are decoded in the browser to make scraping harder
 
 ### 🎪 Festival of Jesus' Reign (`/festival-of-jesus-reign`)
@@ -147,7 +147,7 @@ src/
 │       ├── audio-sermons/      # Audio sermons and their filters
 │       ├── autoscroll-gallery/, sheet/ # Gallery data from Google Sheets
 │       ├── bible/, scripture/  # Bible search, verse lookup for tooltips
-│       ├── contact/            # Contact form check
+│       ├── contact/            # Emails contact messages to the church
 │       ├── cron/               # Scheduled jobs (see Scheduled Jobs)
 │       ├── devotionals/        # Upload, delete, latest and PDF
 │       ├── fellowship/         # Centers and the Maps-link resolver
@@ -344,7 +344,7 @@ Offline fallback rendered by the Service Worker when the user has no connectivit
 
 Church communication hub:
 
-- **Contact Form** - Not delivered to the church yet (see [Contact](#-contact))
+- **Contact Form** - Emailed to the church (see [Contact](#-contact))
 - **Location Map** - Embedded Google Maps showing church location
 - **Contact Information** - Phone numbers and email addresses
 - **Social Media Links** - Connect on various platforms
@@ -801,27 +801,27 @@ Admin Login (Firebase Authentication; API calls carry the ID token)
 
 ### Data Flow Summary
 
-| Data              | Source                 | Storage                           | Cache                     |
-| ----------------- | ---------------------- | --------------------------------- | ------------------------- |
-| Transcripts       | WordPress REST API     | None (fetched on demand)          | ISR 5min + React Query    |
-| Manuals           | WordPress REST API     | None (fetched on demand)          | ISR 5min + React Query    |
-| Quiz Questions    | Firebase Firestore     | `quiz_questions` collection       | None (real-time)          |
-| Quiz Sessions     | Supabase               | `sessions`, `quiz_attempts`       | None                      |
-| Quiz Recovery     | Supabase               | `session_security` (hashed)       | None                      |
-| Recovery Codes    | Supabase               | `session_recovery_codes` (hashed) | None                      |
-| Leaderboard       | Supabase               | `sessions` (aggregated)           | React Query               |
-| Testimonies       | Firebase Firestore     | `testimonies` collection          | None                      |
-| Fellowship        | Firebase Firestore     | `fellowship_centers` collection   | s-maxage 60 + React Query |
-| Gallery Images    | Google Sheets          | Spreadsheet rows                  | API route cache           |
-| Audio Sermons     | WordPress + Amazon S3  | None                              | React Query               |
-| Devotionals       | Firestore + Amazon S3  | `devotionals` collection + PDFs   | ISR / 5 min (latest)      |
-| Schedule          | Firebase Firestore     | `schedule_*` collections          | s-maxage 30               |
-| Live Chat         | Firebase Firestore     | `live-chat` (purged after 7 days) | None (real-time)          |
-| Site Pop-ups      | Firebase Firestore     | `site_popups` collection          | —                         |
-| Festival Sign-ups | Registration form      | Google Sheet                      | None                      |
-| Contact Form      | — (validated only)     | Not stored yet                    | None                      |
-| Media Progress    | Browser `localStorage` | Per-device                        | None                      |
-| List Pagination   | URL query params       | `sessionStorage` (for back nav)   | None                      |
+| Data              | Source                 | Storage                            | Cache                     |
+| ----------------- | ---------------------- | ---------------------------------- | ------------------------- |
+| Transcripts       | WordPress REST API     | None (fetched on demand)           | ISR 5min + React Query    |
+| Manuals           | WordPress REST API     | None (fetched on demand)           | ISR 5min + React Query    |
+| Quiz Questions    | Firebase Firestore     | `quiz_questions` collection        | None (real-time)          |
+| Quiz Sessions     | Supabase               | `sessions`, `quiz_attempts`        | None                      |
+| Quiz Recovery     | Supabase               | `session_security` (hashed)        | None                      |
+| Recovery Codes    | Supabase               | `session_recovery_codes` (hashed)  | None                      |
+| Leaderboard       | Supabase               | `sessions` (aggregated)            | React Query               |
+| Testimonies       | Firebase Firestore     | `testimonies` collection           | None                      |
+| Fellowship        | Firebase Firestore     | `fellowship_centers` collection    | s-maxage 60 + React Query |
+| Gallery Images    | Google Sheets          | Spreadsheet rows                   | API route cache           |
+| Audio Sermons     | WordPress + Amazon S3  | None                               | React Query               |
+| Devotionals       | Firestore + Amazon S3  | `devotionals` collection + PDFs    | ISR / 5 min (latest)      |
+| Schedule          | Firebase Firestore     | `schedule_*` collections           | s-maxage 30               |
+| Live Chat         | Firebase Firestore     | `live-chat` (purged after 7 days)  | None (real-time)          |
+| Site Pop-ups      | Firebase Firestore     | `site_popups` collection           | —                         |
+| Festival Sign-ups | Registration form      | Google Sheet                       | None                      |
+| Contact Form      | Contact form           | Not stored (emailed to the church) | None                      |
+| Media Progress    | Browser `localStorage` | Per-device                         | None                      |
+| List Pagination   | URL query params       | `sessionStorage` (for back nav)    | None                      |
 
 ## 📚 Documentation
 
