@@ -18,6 +18,9 @@ npm run check            # typecheck, lint, shared-code guard, tests
 npx expo start           # scan the QR code with Expo Go (SDK 58)
 ```
 
+If type-checking reports an unknown route after a screen is added, run
+`npx expo start` once: it regenerates the list of routes.
+
 Background audio, notifications and location need a development build:
 `npx expo run:android`, `npx expo run:ios`, or `eas build --profile development`.
 
@@ -86,6 +89,18 @@ installed by scanning its QR code. Store submission:
 | `src/theme/` | Design tokens and theme hook |
 | `src/lib/` | Platform adapters (API fetch, storage, Firebase) |
 | `src/shared.ts` | **The only import point for web code** (checked by `npm run check:shared`) |
+
+## Firebase
+
+The app uses Firebase 13, the same major version as the website; upgrade the
+two together. Automated tests run Firebase's Node build, not the phone one, so
+after an upgrade check these on a real phone before releasing:
+
+1. Live chat: send a message, close the app fully, reopen it and send another.
+2. Two messages within 3 seconds: the second is refused.
+3. Devotionals load, and more load on scrolling.
+4. Testimonies load, and a test one can be submitted (delete it in the admin).
+5. Turn the internet off and on with the chat open: it reconnects.
 
 ## Reusing web code
 
