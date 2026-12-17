@@ -33,7 +33,7 @@ const EMPTY: Record<RegistrationField, string> = {
 };
 
 const question = `${styles.display} text-2xl leading-snug`;
-const textInput = `${styles.display} mt-1 h-12 w-full rounded-none border-0 border-b-2 border-(--night)/20 bg-transparent px-0 text-xl outline-none transition-colors focus:border-(--crimson) aria-invalid:border-red-600`;
+const textInput = `${styles.display} mt-1 h-12 w-full rounded-none border-0 border-b-2 border-(--night)/20 bg-transparent px-0 text-xl outline-none transition-colors placeholder:text-(--night)/60 placeholder:italic focus:border-(--crimson) aria-invalid:border-red-600`;
 
 function ErrorText({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
@@ -280,6 +280,7 @@ export default function RegistrationForm() {
                       id="fjr-fullName"
                       name="fullName"
                       autoComplete="name"
+                      placeholder="e.g. Ada Obi"
                       maxLength={100}
                       value={values.fullName}
                       onChange={(e) => set("fullName", e.target.value)}
@@ -333,6 +334,7 @@ export default function RegistrationForm() {
                       name="phone"
                       type="tel"
                       autoComplete="tel"
+                      placeholder="e.g. 0813 000 0000"
                       maxLength={30}
                       value={values.phone}
                       // A letter or a digit too many is stopped before it appears
