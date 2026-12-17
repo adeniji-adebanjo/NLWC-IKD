@@ -223,8 +223,7 @@ export default function RegistrationForm() {
             </p>
             <p className="mt-5 max-w-xl border-l-2 border-(--crimson) pl-4 text-[0.95rem] leading-relaxed text-(--lace-dim)">
               Bus seats are limited and given first come, first served at each
-              pickup location, so register early. Registering does not guarantee
-              a seat.
+              pickup location, so register early.
             </p>
           </div>
         </div>

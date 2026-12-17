@@ -519,7 +519,6 @@ export default function FestivalExperience({
                   .join(", ")}
                 sizes="(max-width: 1024px) 92vw, 960px"
               />
-              {}
               <img
                 src={flagUrl(720)}
                 srcSet={[480, 720, 960]
