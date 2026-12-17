@@ -326,6 +326,35 @@ html.admin-dark body :where(input, select, textarea)::placeholder {
   color: #6b7280;
 }
 
+/*
+ * The content editor (RichTextEditor). Tailwind's "prose" text colours are
+ * fixed values, not the grays remapped above, so they stayed dark on dark.
+ */
+html.admin-dark body .prose:not(:where([data-admin-light] *)) {
+  --tw-prose-body: var(--color-gray-800);
+  --tw-prose-headings: var(--color-gray-900);
+  --tw-prose-lead: var(--color-gray-700);
+  --tw-prose-links: var(--color-gray-900);
+  --tw-prose-bold: var(--color-gray-900);
+  --tw-prose-counters: var(--color-gray-500);
+  --tw-prose-bullets: var(--color-gray-500);
+  --tw-prose-hr: var(--color-gray-200);
+  --tw-prose-quotes: var(--color-gray-800);
+  --tw-prose-quote-borders: var(--color-gray-300);
+  --tw-prose-captions: var(--color-gray-500);
+  --tw-prose-code: var(--color-gray-900);
+  --tw-prose-pre-code: var(--color-gray-800);
+  --tw-prose-pre-bg: var(--color-gray-100);
+  --tw-prose-th-borders: var(--color-gray-300);
+  --tw-prose-td-borders: var(--color-gray-200);
+}
+/* Colours saved inside older posts (black text, white highlights). Only how
+   the editor shows them: the saved content isn't changed. */
+html.admin-dark body .prose[contenteditable] :is([style*="color"], [style*="background"], font[color]) {
+  color: inherit !important;
+  background: transparent !important;
+}
+
 /* Back to the public site's light look (previews). */
 html.admin-dark body [data-admin-light] {
   --color-gray-50: var(--admin-orig-color-gray-50);

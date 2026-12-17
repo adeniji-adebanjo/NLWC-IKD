@@ -53,6 +53,26 @@ const SHADCN_DARK = {
   "--border": "#2a2f39",
   "--input": "#2a2f39",
 };
+// @tailwindcss/typography's colour variables, from the remapped grays.
+const gray = (shade) => `var(--color-gray-${shade})`;
+const PROSE = {
+  body: gray(800),
+  headings: gray(900),
+  lead: gray(700),
+  links: gray(900),
+  bold: gray(900),
+  counters: gray(500),
+  bullets: gray(500),
+  hr: gray(200),
+  quotes: gray(800),
+  "quote-borders": gray(300),
+  captions: gray(500),
+  code: gray(900),
+  "pre-code": gray(800),
+  "pre-bg": gray(100),
+  "th-borders": gray(300),
+  "td-borders": gray(200),
+};
 // Light values (copied from globals.css :root) for the [data-admin-light] reset.
 const root = fs.readFileSync("src/app/globals.css", "utf8").replace(/\r\n/g, "\n");
 const rootBlock = /:root\s*{([\s\S]*?)\n}/.exec(root)[1];
@@ -171,6 +191,20 @@ html.admin-dark body svg text:not([fill]):not(:where([data-admin-light] *)) {
 }
 html.admin-dark body :where(input, select, textarea)::placeholder {
   color: #6b7280;
+}
+
+/*
+ * The content editor (RichTextEditor). Tailwind's "prose" text colours are
+ * fixed values, not the grays remapped above, so they stayed dark on dark.
+ */
+html.admin-dark body .prose:not(:where([data-admin-light] *)) {
+${Object.entries(PROSE).map(([k, v]) => `  --tw-prose-${k}: ${v};`).join("\n")}
+}
+/* Colours saved inside older posts (black text, white highlights). Only how
+   the editor shows them: the saved content isn't changed. */
+html.admin-dark body .prose[contenteditable] :is([style*="color"], [style*="background"], font[color]) {
+  color: inherit !important;
+  background: transparent !important;
 }
 
 /* Back to the public site's light look (previews). */
