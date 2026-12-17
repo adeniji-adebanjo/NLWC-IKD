@@ -17,6 +17,8 @@ import {
   RECOVERY_LINK_PARAM,
 } from "@/lib/quizSecurity";
 
+vi.stubEnv("QUIZ_SECURITY_PEPPER", "test-pepper");
+
 describe("recovery codes", () => {
   it("generates 8 chars from the unambiguous alphabet", () => {
     for (let i = 0; i < 50; i++) {

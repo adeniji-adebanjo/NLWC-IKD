@@ -14,7 +14,6 @@ import type {
   QuizAttempt,
   QuizCategory,
   WeakArea,
-  QuizResult,
   Recommendation,
   ContentMapping,
 } from "@/types/quiz";
@@ -326,51 +325,4 @@ async function addCategoryRecommendations(
   } catch {
     // content_mapping query failed — skip category fallback
   }
-}
-
-// ── Build quiz result after submission ──
-export async function buildQuizResult(
-  sessionId: string,
-  attempts: Omit<QuizAttempt, "id" | "answered_at">[],
-  failedSermonRefs: { slug: string; category: string }[] = [],
-): Promise<QuizResult> {
-  await saveQuizAttempts(sessionId, attempts);
-
-  const correct = attempts.filter((a) => a.is_correct).length;
-  const total = attempts.length;
-
-  const byCategory: QuizResult["by_category"] = {};
-  for (const a of attempts) {
-    if (!byCategory[a.category]) {
-      byCategory[a.category] = { correct: 0, total: 0 };
-    }
-    byCategory[a.category]!.total++;
-    if (a.is_correct) byCategory[a.category]!.correct++;
-  }
-
-  // Get failed questions with explanations
-  const failedQuestions: Array<{
-    question: QuizQuestion;
-    explanation?: string;
-  }> = [];
-  const [questions, weakAreas] = await Promise.all([
-    fetchQuestionsByIds(
-      attempts.filter((a) => !a.is_correct).map((a) => a.question_id),
-    ),
-    getWeakAreas(sessionId),
-  ]);
-  for (const question of questions) {
-    failedQuestions.push({ question, explanation: question.explain });
-  }
-
-  const recommendations = await getRecommendations(weakAreas, failedSermonRefs);
-
-  return {
-    total_questions: total,
-    correct_answers: correct,
-    score_percent: total > 0 ? Math.round((correct / total) * 100) : 0,
-    by_category: byCategory,
-    recommendations,
-    failed_questions: failedQuestions,
-  };
 }

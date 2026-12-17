@@ -90,15 +90,9 @@ export async function GET() {
     );
   } catch (err: unknown) {
     console.error("Sheets API Error:", err);
-    const message =
-      err instanceof Error
-        ? err.message
-        : typeof err === "string"
-          ? err
-          : JSON.stringify(err);
-
+    // The reason stays in the log: it can name the sheet or service account.
     return NextResponse.json(
-      { error: "Sheets API error", details: message },
+      { error: "Couldn't load the gallery. Please try again." },
       { status: 500 },
     );
   }

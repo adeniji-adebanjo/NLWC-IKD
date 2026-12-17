@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { exactILike } from "@/lib/ilike";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { saveSecurityAnswer } from "@/lib/quizSecurity.server";
 import { z } from "zod";
@@ -18,11 +19,6 @@ const usernameSchema = z
   .trim()
   .min(2, "Username must be at least 2 characters")
   .max(30, "Username must be under 30 characters");
-
-/** Escape LIKE wildcards so a name like "a_b" matches only itself. */
-function exactILike(value: string): string {
-  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 /**
  * GET /api/quiz/session?session_id=<uuid> — the caller's own session (they

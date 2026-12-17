@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { requireAuthActor } from "@/lib/auth";
 import { recordAudit } from "@/lib/auditLog";
+import { exactILike } from "@/lib/ilike";
 
 /**
  * NOTE: GET is deliberately PUBLIC — the player-facing QuizLauncher reads this
@@ -58,7 +59,7 @@ export async function POST(req: NextRequest) {
     const { data: existing } = await sb
       .from("quiz_categories")
       .select("id")
-      .ilike("name", name)
+      .ilike("name", exactILike(name))
       .limit(1);
 
     if (existing && existing.length > 0) {

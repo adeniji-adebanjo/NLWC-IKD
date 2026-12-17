@@ -230,7 +230,7 @@ module that type-imports a server file, map that one path to a stub in
 | Gallery | `GET /api/sheet`, `GET /api/autoscroll-gallery` | Gallery, Home |
 | Fellowship | `GET /api/fellowship` | Fellowship |
 | Scripture | `GET /api/scripture/[reference]`, `GET /api/bible/search?q` | Reader verse popovers, Bible search |
-| Quiz | `/api/quiz/session`, `questions`, `check-answer`, `save-answer`, `answered-ids`, `submit`, `progress`, `leaderboard`, `recommendations`, `username`, `security`, `recover` | Quiz |
+| Quiz | `/api/quiz/session`, `questions`, `save-answer`, `answered-ids`, `progress`, `leaderboard`, `recommendations`, `username`, `security`, `recover` | Quiz |
 | Forms | `POST /api/testimonies`, `POST /api/contact`, `POST /api/newsletter` | Testimonies, Contact |
 
 ### 6.3 Caching and offline
