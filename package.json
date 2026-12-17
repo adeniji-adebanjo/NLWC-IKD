@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "health": "node scripts/health.mjs",
+    "check:server": "node scripts/check-server-loads.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint:ci": "eslint . --max-warnings=38",

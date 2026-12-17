@@ -540,18 +540,19 @@ npm run dev
 
 ### Available Scripts
 
-| Command              | Description                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Start the dev server                                                                        |
-| `npm run build`      | Production build                                                                            |
-| `npm start`          | Serve the production build                                                                  |
-| `npm run lint`       | Run ESLint                                                                                  |
-| `npm run lint:ci`    | ESLint as CI runs it, with the warning limit                                                |
-| `npm run typecheck`  | Type-check with `tsc --noEmit`                                                              |
-| `npm test`           | Run the Vitest suite once                                                                   |
-| `npm run test:watch` | Run Vitest in watch mode                                                                    |
-| `npm run format`     | Format everything with Prettier (`format:check` only checks)                                |
-| `npm run health`     | Check the live site's integrations; add `-- <url>` for another address. Needs `CRON_SECRET` |
+| Command                | Description                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Start the dev server                                                                        |
+| `npm run build`        | Production build                                                                            |
+| `npm start`            | Serve the production build                                                                  |
+| `npm run lint`         | Run ESLint                                                                                  |
+| `npm run lint:ci`      | ESLint as CI runs it, with the warning limit                                                |
+| `npm run typecheck`    | Type-check with `tsc --noEmit`                                                              |
+| `npm test`             | Run the Vitest suite once                                                                   |
+| `npm run test:watch`   | Run Vitest in watch mode                                                                    |
+| `npm run format`       | Format everything with Prettier (`format:check` only checks)                                |
+| `npm run health`       | Check the live site's integrations; add `-- <url>` for another address. Needs `CRON_SECRET` |
+| `npm run check:server` | Check that every built API route loads as it does on Vercel                                 |
 
 See [Development checks](#-development-checks) for what CI enforces.
 
@@ -839,6 +840,7 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` or `mobile-dev` and
 
 - **Lint** (`npm run lint:ci`): fails on any error, or on more warnings than the limit in `package.json`, currently 38. When you fix warnings, lower that number; never raise it.
 - **Type-check, tests and a production build**. The build uses placeholder Firebase settings, so CI needs no secrets.
+- **Server routes load** (`npm run check:server`, after a build): loads every API route under the module restriction Vercel applies. A package that breaks this passes the tests and the build, then answers 500 once live.
 - **`npm audit`**: reported, but doesn't fail the run.
 
 Changes under `mobile/` or `src/` also run `mobile-ci.yml`, because the app reuses some of this code.
@@ -859,8 +861,9 @@ Dependabot opens grouped update PRs every Monday, for versions at least 5 days o
 ## 🤝 Contributing
 
 1. Start from `dev` and make your changes there (or on a branch from it)
-2. Run `npm run lint:ci`, `npm run typecheck`, `npm test` and `npm run build`
-3. Push, then merge `dev` into `main` when it's ready to go live
+2. Run `npm run lint:ci`, `npm run typecheck`, `npm test`, `npm run build` and `npm run check:server`
+3. Push, then open a pull request from `dev` to `main`, so CI checks it before it goes live
+4. Merge once CI passes, then run `npm run health` when the deploy has finished
 
 Merging to `main` is what deploys the site.
 

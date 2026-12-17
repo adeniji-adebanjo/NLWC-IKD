@@ -62,6 +62,10 @@ jobs:
           NEXT_PUBLIC_FIREBASE_PROJECT_ID: ci-placeholder
           NEXT_PUBLIC_FIREBASE_APP_ID: ci-placeholder
 
+      # Catches packages that load here but not on Vercel (see the script).
+      - name: Server routes load as on Vercel
+        run: npm run check:server
+
       # Known vulnerabilities in production dependencies. Reported, not
       # blocking: a new advisory shouldn't fail an unrelated change.
       # Dependabot (.github/dependabot.yml) opens the update PRs.
