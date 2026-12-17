@@ -57,7 +57,9 @@ function normalise(text: string): string {
 export function titleKey(title: string): TitleKey {
   const text = plainTitle(title);
   const parsed = parseSermonPart(text);
-  return parsed ? { base: normalise(parsed.baseTitle), part: parsed.part } : { base: normalise(text), part: null };
+  return parsed
+    ? { base: normalise(parsed.baseTitle), part: parsed.part }
+    : { base: normalise(text), part: null };
 }
 
 /**
@@ -90,7 +92,9 @@ export function wordSimilarity(a: string, b: string): number {
 
 const samePart = (a: number | null, b: number | null) => (a ?? 1) === (b ?? 1);
 
-const MINOR_WORDS = new Set("a an the of in on at to for and or by with from as".split(" "));
+const MINOR_WORDS = new Set(
+  "a an the of in on at to for and or by with from as".split(" "),
+);
 
 /**
  * The audio title is a shortened form of the target: every meaningful word of
@@ -100,14 +104,20 @@ const MINOR_WORDS = new Set("a an the of in on at to for and or by with from as"
  */
 function isShortenedForm(target: string, candidate: string): boolean {
   const t = new Set(target.split(" ").map(stem));
-  const words = candidate.split(" ").filter((w) => w && !MINOR_WORDS.has(w)).map(stem);
+  const words = candidate
+    .split(" ")
+    .filter((w) => w && !MINOR_WORDS.has(w))
+    .map(stem);
   return words.length >= 4 && words.every((w) => t.has(w));
 }
 
 /** Minimum word similarity for a near-match (exact base always wins). */
 export const NEAR_MATCH = 0.8;
 
-export function matchSermonTitle<T extends { title: string }>(target: string, candidates: readonly T[]): T | null {
+export function matchSermonTitle<T extends { title: string }>(
+  target: string,
+  candidates: readonly T[],
+): T | null {
   const want = titleKey(target);
   if (!want.base) return null;
   let best: { item: T; score: number } | null = null;
@@ -117,8 +127,12 @@ export function matchSermonTitle<T extends { title: string }>(target: string, ca
     const score =
       have.base === want.base
         ? 1
-        : Math.max(wordSimilarity(want.base, have.base), isShortenedForm(want.base, have.base) ? NEAR_MATCH : 0);
-    if (score >= NEAR_MATCH && (!best || score > best.score)) best = { item, score };
+        : Math.max(
+            wordSimilarity(want.base, have.base),
+            isShortenedForm(want.base, have.base) ? NEAR_MATCH : 0,
+          );
+    if (score >= NEAR_MATCH && (!best || score > best.score))
+      best = { item, score };
   }
   return best?.item ?? null;
 }

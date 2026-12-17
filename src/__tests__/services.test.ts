@@ -20,24 +20,40 @@ describe("formatServiceHour", () => {
 
 describe("serviceDayLabel", () => {
   it("prefers the admin recurrence label", () => {
-    expect(serviceDayLabel({ recurrenceLabel: "Every Thursday", dayOfWeek: 4 })).toBe("Every Thursday");
+    expect(
+      serviceDayLabel({ recurrenceLabel: "Every Thursday", dayOfWeek: 4 }),
+    ).toBe("Every Thursday");
   });
   it("falls back to the weekday", () => {
-    expect(serviceDayLabel({ recurrenceLabel: undefined, dayOfWeek: 3 })).toBe("Every Wednesday");
+    expect(serviceDayLabel({ recurrenceLabel: undefined, dayOfWeek: 3 })).toBe(
+      "Every Wednesday",
+    );
   });
 });
 
 describe("serviceVisual", () => {
   it("maps the admin categories", () => {
-    expect(serviceVisual({ category: "Worship", label: "Sunday Worship Service" }).icon).toBe(Church);
-    expect(serviceVisual({ category: "Prayer", label: "Prayer Meeting" }).icon).toBe(PrayingHands);
-    expect(serviceVisual({ category: "Study", label: "Bible Study" }).icon).toBe(BookOpen);
-    expect(serviceVisual({ category: "Youth", label: "Youth Hangout" }).icon).toBe(Calendar);
+    expect(
+      serviceVisual({ category: "Worship", label: "Sunday Worship Service" })
+        .icon,
+    ).toBe(Church);
+    expect(
+      serviceVisual({ category: "Prayer", label: "Prayer Meeting" }).icon,
+    ).toBe(PrayingHands);
+    expect(
+      serviceVisual({ category: "Study", label: "Bible Study" }).icon,
+    ).toBe(BookOpen);
+    expect(
+      serviceVisual({ category: "Youth", label: "Youth Hangout" }).icon,
+    ).toBe(Calendar);
   });
 });
 
 describe("annualMeetings", () => {
   it("lists Season of the Spirit and Family Life Festival", () => {
-    expect(annualMeetings.map((m) => m.name)).toEqual(["Season of the Spirit", "Family Life Festival"]);
+    expect(annualMeetings.map((m) => m.name)).toEqual([
+      "Season of the Spirit",
+      "Family Life Festival",
+    ]);
   });
 });

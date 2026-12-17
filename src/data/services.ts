@@ -1,4 +1,11 @@
-import { BookOpen, Calendar, Church, LucideIcon, Sparkles, Users } from "lucide-react";
+import {
+  BookOpen,
+  Calendar,
+  Church,
+  LucideIcon,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import PrayingHands from "@/components/shared/PrayingHandsIcon";
 import type { RecurringService } from "@/lib/scheduleService";
 
@@ -28,8 +35,10 @@ const VISUALS = {
     icon: Church,
     color: "bg-orange-50",
     iconColor: "text-orange-600",
-    image: "https://res.cloudinary.com/dj7rh8h6r/image/upload/v1775202517/Sunday-service_yqnt8b.jpg",
-    description: "Join us for an uplifting morning of worship and transformative teaching.",
+    image:
+      "https://res.cloudinary.com/dj7rh8h6r/image/upload/v1775202517/Sunday-service_yqnt8b.jpg",
+    description:
+      "Join us for an uplifting morning of worship and transformative teaching.",
   },
   prayer: {
     icon: PrayingHands,
@@ -37,7 +46,8 @@ const VISUALS = {
     iconColor: "text-blue-600",
     image:
       "https://res.cloudinary.com/dj7rh8h6r/image/upload/v1774247627/nlwc-ikd-assets/m6cvj4hlycpdwzd61vfh.avif",
-    description: "Standing together in faith and interceding for our community.",
+    description:
+      "Standing together in faith and interceding for our community.",
   },
   study: {
     icon: BookOpen,
@@ -45,7 +55,8 @@ const VISUALS = {
     iconColor: "text-green-600",
     image:
       "https://res.cloudinary.com/dj7rh8h6r/image/upload/v1774247542/nlwc-ikd-assets/pm8b0f37oyetsclcesg7.avif",
-    description: "Deep dive into God's word and grow in your understanding of faith.",
+    description:
+      "Deep dive into God's word and grow in your understanding of faith.",
   },
   other: {
     icon: Calendar,
@@ -56,18 +67,35 @@ const VISUALS = {
 } satisfies Record<string, ServiceVisual>;
 
 /** How a weekly service looks, by its admin category, then by its label. */
-export function serviceVisual(s: Pick<RecurringService, "category" | "label">): ServiceVisual {
+export function serviceVisual(
+  s: Pick<RecurringService, "category" | "label">,
+): ServiceVisual {
   const key = `${s.category ?? ""} ${s.label}`.toLowerCase();
   if (key.includes("prayer")) return VISUALS.prayer;
   if (key.includes("study") || key.includes("bible")) return VISUALS.study;
-  if (key.includes("worship") || key.includes("sunday") || key.includes("service")) return VISUALS.worship;
+  if (
+    key.includes("worship") ||
+    key.includes("sunday") ||
+    key.includes("service")
+  )
+    return VISUALS.worship;
   return VISUALS.other;
 }
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 /** "Every Wednesday" (or the admin's own recurrence label). */
-export function serviceDayLabel(s: Pick<RecurringService, "recurrenceLabel" | "dayOfWeek">): string {
+export function serviceDayLabel(
+  s: Pick<RecurringService, "recurrenceLabel" | "dayOfWeek">,
+): string {
   return s.recurrenceLabel?.trim() || `Every ${DAYS[s.dayOfWeek] ?? ""}`.trim();
 }
 
@@ -97,7 +125,8 @@ export const annualMeetings: AnnualMeeting[] = [
     id: "season-of-the-spirit",
     name: "Season of the Spirit",
     period: "February – March",
-    description: "A special season of spiritual refreshing and prophetic advancement.",
+    description:
+      "A special season of spiritual refreshing and prophetic advancement.",
     icon: Sparkles,
     color: "bg-amber-50",
     iconColor: "text-amber-600",
@@ -108,11 +137,13 @@ export const annualMeetings: AnnualMeeting[] = [
     id: "family-life-festival",
     name: "Family Life Festival",
     period: "Sundays in September",
-    description: "A month of Sundays devoted to building strong marriages and families.",
+    description:
+      "A month of Sundays devoted to building strong marriages and families.",
     icon: Users,
     color: "bg-rose-50",
     iconColor: "text-rose-600",
-    image: "https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1775202695/community-2_vwupj4.jpg",
+    image:
+      "https://res.cloudinary.com/dj7rh8h6r/image/upload/f_auto,q_auto:eco,w_800/v1775202695/community-2_vwupj4.jpg",
   },
 ];
 
@@ -133,8 +164,18 @@ export interface AdminAnnualMeeting {
  */
 export function annualVisual(
   m: Pick<AdminAnnualMeeting, "name">,
-): Pick<AnnualMeeting, "icon" | "color" | "iconColor" | "image" | "description"> {
+): Pick<
+  AnnualMeeting,
+  "icon" | "color" | "iconColor" | "image" | "description"
+> {
   const key = m.name.trim().toLowerCase();
   const known = annualMeetings.find((a) => a.name.toLowerCase() === key);
-  return known ?? { icon: Sparkles, color: "bg-amber-50", iconColor: "text-amber-600", description: "" };
+  return (
+    known ?? {
+      icon: Sparkles,
+      color: "bg-amber-50",
+      iconColor: "text-amber-600",
+      description: "",
+    }
+  );
 }

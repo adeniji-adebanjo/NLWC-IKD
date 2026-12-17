@@ -40,7 +40,11 @@ describe("recovery codes", () => {
 });
 
 describe("claim tokens", () => {
-  const payload = { sid: "sess-1", code: "KJ7Q4PXW", exp: Math.floor(Date.now() / 1000) + 3600 };
+  const payload = {
+    sid: "sess-1",
+    code: "KJ7Q4PXW",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  };
 
   it("round-trips a valid token", () => {
     expect(verifyClaimToken(signClaimToken(payload))).toEqual(payload);
@@ -63,7 +67,10 @@ describe("claim tokens", () => {
   });
 
   it("rejects an expired token", () => {
-    const expired = signClaimToken({ ...payload, exp: Math.floor(Date.now() / 1000) - 1 });
+    const expired = signClaimToken({
+      ...payload,
+      exp: Math.floor(Date.now() / 1000) - 1,
+    });
     expect(verifyClaimToken(expired)).toBeNull();
   });
 

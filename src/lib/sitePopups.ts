@@ -11,7 +11,8 @@
  * also create "announcement" pop-ups (title, message, image, button).
  */
 
-export type PopupKind = "announcement" | "fellowship" | "devotional" | "first-time-visitor";
+export type PopupKind =
+  "announcement" | "fellowship" | "devotional" | "first-time-visitor";
 
 export type PopupFrequency =
   /** Every page load. */
@@ -100,7 +101,14 @@ const BLANK: Omit<SitePopupInput, "kind" | "name"> = {
  *  draft (off) so nothing reaches visitors before it's been previewed and
  *  published. */
 export function newAnnouncement(): SitePopupInput {
-  return { ...BLANK, active: false, kind: "announcement", name: "", ctaLabel: "Learn more", dismissLabel: "Close" };
+  return {
+    ...BLANK,
+    active: false,
+    kind: "announcement",
+    name: "",
+    ctaLabel: "Learn more",
+    dismissLabel: "Close",
+  };
 }
 
 /**
@@ -162,7 +170,8 @@ export const BUILT_IN_POPUPS: SitePopup[] = [
     name: "First-time live stream viewer form",
     eyebrow: "First Time Here?",
     title: "Welcome to Our Live Stream!",
-    message: "We'd love to know you better. Please share your details so we can stay connected.",
+    message:
+      "We'd love to know you better. Please share your details so we can stay connected.",
     ctaLabel: "Connect with Us",
     dismissLabel: "Cancel, this is not my first time!",
     whatsapp: "2348137436770",
@@ -200,11 +209,17 @@ export function showsOnPath(
     if ((pathname.replace(/\/+$/, "") || "/") === target) return false;
   }
   if (popup.excludePaths.some((p) => pathMatches(pathname, p))) return false;
-  return popup.includePaths.length === 0 || popup.includePaths.some((p) => pathMatches(pathname, p));
+  return (
+    popup.includePaths.length === 0 ||
+    popup.includePaths.some((p) => pathMatches(pathname, p))
+  );
 }
 
 /** Within its start/end dates at `now`. */
-export function isWithinDates(popup: Pick<SitePopup, "startsAt" | "endsAt">, now = new Date()): boolean {
+export function isWithinDates(
+  popup: Pick<SitePopup, "startsAt" | "endsAt">,
+  now = new Date(),
+): boolean {
   const t = now.getTime();
   if (popup.startsAt && t < Date.parse(popup.startsAt)) return false;
   if (popup.endsAt && t > Date.parse(popup.endsAt)) return false;
@@ -233,24 +248,41 @@ export function dueByFrequency(
     case "once-per-session":
       return !memory.closedThisSession;
     case "once-every-days":
-      return !memory.closedAt || now - memory.closedAt >= Math.max(0, popup.frequencyDays) * 86_400_000;
+      return (
+        !memory.closedAt ||
+        now - memory.closedAt >= Math.max(0, popup.frequencyDays) * 86_400_000
+      );
     case "until-completed":
       return !memory.completed && !memory.closedThisSession;
   }
 }
 
 /** Status shown in the admin list. */
-export function popupStatus(popup: SitePopup, now = new Date()): "off" | "scheduled" | "ended" | "on" {
+export function popupStatus(
+  popup: SitePopup,
+  now = new Date(),
+): "off" | "scheduled" | "ended" | "on" {
   if (!popup.active) return "off";
-  if (popup.startsAt && now.getTime() < Date.parse(popup.startsAt)) return "scheduled";
+  if (popup.startsAt && now.getTime() < Date.parse(popup.startsAt))
+    return "scheduled";
   if (popup.endsAt && now.getTime() > Date.parse(popup.endsAt)) return "ended";
   return "on";
 }
 
 /** Browser storage keys the old hard-coded pop-ups used, so visitors who
  *  already closed or answered them aren't asked again. */
-export const LEGACY_KEYS: Record<string, { local?: string; session?: string; kind: "closedAt" | "completed" | "session" }> = {
+export const LEGACY_KEYS: Record<
+  string,
+  {
+    local?: string;
+    session?: string;
+    kind: "closedAt" | "completed" | "session";
+  }
+> = {
   fellowship: { local: "nlwc-fellowship-prompt-dismissed", kind: "closedAt" },
   devotional: { session: "devotional_prompt_dismissed", kind: "session" },
-  "first-time-visitor": { local: "nlwc-ikd-first-time-streamer", kind: "completed" },
+  "first-time-visitor": {
+    local: "nlwc-ikd-first-time-streamer",
+    kind: "completed",
+  },
 };

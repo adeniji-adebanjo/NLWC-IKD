@@ -152,10 +152,7 @@ export function subscribeToVerifiedTestimonies(
 export function subscribeToAllTestimonies(
   onData: (testimonies: Testimony[]) => void,
 ): () => void {
-  const q = query(
-    collection(db, COLLECTION),
-    orderBy("createdAt", "desc"),
-  );
+  const q = query(collection(db, COLLECTION), orderBy("createdAt", "desc"));
 
   return onSnapshot(
     q,
@@ -172,4 +169,3 @@ export function subscribeToAllTestimonies(
     },
   );
 }
-

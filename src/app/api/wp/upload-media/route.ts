@@ -4,7 +4,6 @@ import { recordAudit } from "@/lib/auditLog";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
 
-
 /**
  * POST /api/wp/upload-media
  *

@@ -49,11 +49,16 @@ describe("extractCoordinates", () => {
 
   it("finds coordinates in page markup", () => {
     const html = `<meta content="https://maps.google.com/maps/api/staticmap?center=6.6029596%2C3.4155425&amp;zoom=15">`;
-    expect(extractCoordinates(html)).toEqual({ lat: 6.6029596, lng: 3.4155425 });
+    expect(extractCoordinates(html)).toEqual({
+      lat: 6.6029596,
+      lng: 3.4155425,
+    });
   });
 
   it("returns null when there are no coordinates", () => {
-    expect(extractCoordinates("https://maps.app.goo.gl/uP4RjsUMCQcjyaMLA")).toBeNull();
+    expect(
+      extractCoordinates("https://maps.app.goo.gl/uP4RjsUMCQcjyaMLA"),
+    ).toBeNull();
   });
 });
 
@@ -79,6 +84,9 @@ describe("isGoogleMapsUrl", () => {
 
 describe("haversineKm", () => {
   it("measures the Owode pin error the fix corrects (~13.6 km)", () => {
-    expect(haversineKm(6.6029596, 3.4155425, 6.6583, 3.525)).toBeCloseTo(13.6, 1);
+    expect(haversineKm(6.6029596, 3.4155425, 6.6583, 3.525)).toBeCloseTo(
+      13.6,
+      1,
+    );
   });
 });

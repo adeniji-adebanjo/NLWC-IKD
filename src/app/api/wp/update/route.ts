@@ -8,7 +8,6 @@ import { getTranscriptCategoryIds } from "@/lib/wordpress";
 import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
 import { revalidateTargets } from "@/lib/revalidateTargets";
 
-
 /**
  * Update a standard WordPress post (transcripts / manuals).
  * Uses the WP REST API: PUT /wp-json/wp/v2/posts/<id>

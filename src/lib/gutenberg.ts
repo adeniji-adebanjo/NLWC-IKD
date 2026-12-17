@@ -45,7 +45,8 @@ const BLOCK_TAGS = new Set([
 /** Block-level open-tag detector — used to spot an inline wrapper that illegally
  *  spans block elements (the classic Word / Google Docs "bold everything"
  *  paste, where the whole selection is inside one <b>/<span>). */
-const BLOCK_OPEN_RE = /<(?:p|h[1-6]|blockquote|ul|ol|pre|figure|table|hr|div)\b/i;
+const BLOCK_OPEN_RE =
+  /<(?:p|h[1-6]|blockquote|ul|ol|pre|figure|table|hr|div)\b/i;
 
 /** Inline emphasis / formatting tags that carry styling but never define a
  *  block. When one of these wraps block-level elements it is a paste artifact
@@ -178,7 +179,8 @@ function findMatchingCloseSpan(
   while ((m = re.exec(html)) !== null) {
     if (m[0][1] === "/") {
       depth--;
-      if (depth === 0) return { closeStart: m.index, end: m.index + m[0].length };
+      if (depth === 0)
+        return { closeStart: m.index, end: m.index + m[0].length };
     } else {
       depth++;
     }
@@ -227,7 +229,13 @@ function balanceInlineTags(html: string): string {
   const stack: string[] = [];
   const out = html.replace(
     /<(\/?)([a-zA-Z0-9]+)((?:\s[^>]*)?)(\/?)>/g,
-    (match, slash: string, rawTag: string, _attrs: string, selfClose: string) => {
+    (
+      match,
+      slash: string,
+      rawTag: string,
+      _attrs: string,
+      selfClose: string,
+    ) => {
       const tag = rawTag.toLowerCase();
       if (VOID_TAGS.has(tag) || selfClose) return match;
 
@@ -416,7 +424,10 @@ function serializeNode(node: string): string {
   // blocks instead of emitting <p><p>…</p></p>, which WordPress re-parses into
   // stray empty paragraphs.
   if (tag === "p" && BLOCK_OPEN_RE.test(rawInner)) {
-    return splitTopLevel(rawInner).map(serializeNode).filter(Boolean).join("\n\n");
+    return splitTopLevel(rawInner)
+      .map(serializeNode)
+      .filter(Boolean)
+      .join("\n\n");
   }
 
   const inner = cleanInner(rawInner);
@@ -466,9 +477,7 @@ export function htmlToGutenbergBlocks(rawHtml: string): string {
 
   try {
     const cleaned = preClean(rawHtml);
-    const blocks = splitTopLevel(cleaned)
-      .map(serializeNode)
-      .filter(Boolean);
+    const blocks = splitTopLevel(cleaned).map(serializeNode).filter(Boolean);
 
     if (blocks.length) return blocks.join("\n\n");
 

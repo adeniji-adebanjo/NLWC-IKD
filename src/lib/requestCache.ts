@@ -43,10 +43,19 @@ function isCacheValid(entry: CacheEntry): boolean {
  */
 const ATTEMPTS_ON_429 = 3;
 
-async function fetchRetrying429(url: string, options?: RequestInit): Promise<Response> {
+async function fetchRetrying429(
+  url: string,
+  options?: RequestInit,
+): Promise<Response> {
   let res = await fetch(url, options);
-  for (let attempt = 1; attempt < ATTEMPTS_ON_429 && res.status === 429; attempt++) {
-    await new Promise((r) => setTimeout(r, retryDelayMs(attempt, res.headers.get("retry-after"))));
+  for (
+    let attempt = 1;
+    attempt < ATTEMPTS_ON_429 && res.status === 429;
+    attempt++
+  ) {
+    await new Promise((r) =>
+      setTimeout(r, retryDelayMs(attempt, res.headers.get("retry-after"))),
+    );
     res = await fetch(url, options);
   }
   return res;

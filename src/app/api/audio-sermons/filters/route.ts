@@ -15,8 +15,7 @@ export async function GET(request: NextRequest) {
         const series = await getSeriesList();
         return NextResponse.json(series, {
           headers: {
-            "Cache-Control":
-              perQueryCache(600),
+            "Cache-Control": perQueryCache(600),
           },
         });
       }
@@ -24,8 +23,7 @@ export async function GET(request: NextRequest) {
         const speakers = await getSpeakersList();
         return NextResponse.json(speakers, {
           headers: {
-            "Cache-Control":
-              perQueryCache(600),
+            "Cache-Control": perQueryCache(600),
           },
         });
       }
@@ -33,8 +31,7 @@ export async function GET(request: NextRequest) {
         const topics = await getTopicsList();
         return NextResponse.json(topics, {
           headers: {
-            "Cache-Control":
-              perQueryCache(600),
+            "Cache-Control": perQueryCache(600),
           },
         });
       }

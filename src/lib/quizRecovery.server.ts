@@ -51,7 +51,9 @@ function b64url(input: Buffer | string): string {
 }
 
 function sign(payload: string): string {
-  return createHmac("sha256", quizPepper()).update(`claim:${payload}`).digest("base64url");
+  return createHmac("sha256", quizPepper())
+    .update(`claim:${payload}`)
+    .digest("base64url");
 }
 
 export function signClaimToken(payload: ClaimPayload): string {
@@ -132,7 +134,9 @@ export async function issueRecoveryCode(
 }
 
 /** Whether an unexpired, unused code exists for the session. */
-export async function hasActiveRecoveryCode(sessionId: string): Promise<boolean> {
+export async function hasActiveRecoveryCode(
+  sessionId: string,
+): Promise<boolean> {
   const { data } = await getSupabaseAdmin()
     .from("session_recovery_codes")
     .select("expires_at, used_at")

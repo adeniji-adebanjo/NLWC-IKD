@@ -26,7 +26,9 @@ import {
 
 const APPLY = process.argv.includes("--apply");
 /** --limit=N moves at most N (for a first test run). */
-const LIMIT = Number(/--limit=([0-9]+)/.exec(process.argv.join(" "))?.[1] ?? Infinity);
+const LIMIT = Number(
+  /--limit=([0-9]+)/.exec(process.argv.join(" "))?.[1] ?? Infinity,
+);
 
 function loadEnv(file: string) {
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {

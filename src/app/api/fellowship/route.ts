@@ -25,7 +25,8 @@ export const dynamic = "force-dynamic";
 async function requireAdmin(
   req: NextRequest,
 ): Promise<
-  { denied: NextResponse; actor?: undefined } | { denied?: undefined; actor: AuthActor }
+  | { denied: NextResponse; actor?: undefined }
+  | { denied?: undefined; actor: AuthActor }
 > {
   const auth = await requireAuthActor(req);
   if (auth.response) return { denied: auth.response };

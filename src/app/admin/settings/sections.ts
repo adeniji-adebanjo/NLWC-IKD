@@ -20,14 +20,16 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     label: "Schedule",
     href: "/admin/settings/schedule",
     icon: Calendar,
-    description: "Recurring services & special events that drive the live pages",
+    description:
+      "Recurring services & special events that drive the live pages",
   },
   {
     slug: "popups",
     label: "Pop-ups",
     href: "/admin/settings/popups",
     icon: Megaphone,
-    description: "Announcements & site pop-ups: wording, pages, timing and dates",
+    description:
+      "Announcements & site pop-ups: wording, pages, timing and dates",
   },
   {
     slug: "audit-log",

@@ -77,7 +77,8 @@ export async function GET(request: NextRequest) {
       : DEFAULT_PAGE_SIZE;
 
     const rawBefore = Number(params.get("before"));
-    const before = Number.isFinite(rawBefore) && rawBefore > 0 ? rawBefore : undefined;
+    const before =
+      Number.isFinite(rawBefore) && rawBefore > 0 ? rawBefore : undefined;
 
     const [result, actors] = await Promise.all([
       listAudit({

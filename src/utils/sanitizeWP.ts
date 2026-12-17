@@ -128,7 +128,8 @@ function decodeHTMLEntities(text: string): string {
   // Single-pass replacement for all known entities
   let result = text.replace(
     COMBINED_ENTITY_RE,
-    (match) => HTML_ENTITIES[match.toLowerCase()] ?? HTML_ENTITIES[match] ?? match,
+    (match) =>
+      HTML_ENTITIES[match.toLowerCase()] ?? HTML_ENTITIES[match] ?? match,
   );
 
   // Catch any remaining numeric HTML entities (decimal)  &#123;
@@ -184,31 +185,143 @@ export function sanitizeWPText(text: string): string {
 // the tags and attributes below survive; everything else is dropped.
 
 const ALLOWED_TAGS = new Set([
-  "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em",
-  "i", "u", "s", "strike", "del", "ins", "sub", "sup", "small", "mark", "abbr",
-  "time", "blockquote", "q", "cite", "code", "pre", "kbd", "ul", "ol", "li",
-  "dl", "dt", "dd", "a", "img", "figure", "figcaption", "picture", "source",
-  "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption", "colgroup",
-  "col", "div", "span", "section", "article", "header", "footer", "aside",
-  "audio", "video", "track", "iframe", "details", "summary", "center", "wbr",
+  "p",
+  "br",
+  "hr",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "strike",
+  "del",
+  "ins",
+  "sub",
+  "sup",
+  "small",
+  "mark",
+  "abbr",
+  "time",
+  "blockquote",
+  "q",
+  "cite",
+  "code",
+  "pre",
+  "kbd",
+  "ul",
+  "ol",
+  "li",
+  "dl",
+  "dt",
+  "dd",
+  "a",
+  "img",
+  "figure",
+  "figcaption",
+  "picture",
+  "source",
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "th",
+  "td",
+  "caption",
+  "colgroup",
+  "col",
+  "div",
+  "span",
+  "section",
+  "article",
+  "header",
+  "footer",
+  "aside",
+  "audio",
+  "video",
+  "track",
+  "iframe",
+  "details",
+  "summary",
+  "center",
+  "wbr",
 ]);
 
 /** Dropped together with everything inside them. */
 const DROP_WITH_CONTENT = new Set([
-  "script", "style", "noscript", "template", "object", "embed", "applet",
-  "frame", "frameset", "textarea", "select", "option", "title", "head", "xmp",
-  "plaintext", "noembed", "noframes", "svg", "math", "iframe",
+  "script",
+  "style",
+  "noscript",
+  "template",
+  "object",
+  "embed",
+  "applet",
+  "frame",
+  "frameset",
+  "textarea",
+  "select",
+  "option",
+  "title",
+  "head",
+  "xmp",
+  "plaintext",
+  "noembed",
+  "noframes",
+  "svg",
+  "math",
+  "iframe",
 ]);
 
 const VOID_TAGS = new Set(["br", "hr", "img", "source", "track", "col", "wbr"]);
 
 const ALLOWED_ATTRS = new Set([
-  "class", "id", "style", "title", "lang", "dir", "align", "valign", "width",
-  "height", "colspan", "rowspan", "scope", "headers", "alt", "href", "src",
-  "srcset", "sizes", "target", "rel", "loading", "decoding", "controls",
-  "preload", "poster", "allow", "allowfullscreen", "frameborder", "type",
-  "start", "reversed", "datetime", "cite", "open", "kind", "srclang", "label",
-  "role", "name",
+  "class",
+  "id",
+  "style",
+  "title",
+  "lang",
+  "dir",
+  "align",
+  "valign",
+  "width",
+  "height",
+  "colspan",
+  "rowspan",
+  "scope",
+  "headers",
+  "alt",
+  "href",
+  "src",
+  "srcset",
+  "sizes",
+  "target",
+  "rel",
+  "loading",
+  "decoding",
+  "controls",
+  "preload",
+  "poster",
+  "allow",
+  "allowfullscreen",
+  "frameborder",
+  "type",
+  "start",
+  "reversed",
+  "datetime",
+  "cite",
+  "open",
+  "kind",
+  "srclang",
+  "label",
+  "role",
+  "name",
 ]);
 
 const URL_ATTRS = new Set(["href", "src", "cite", "poster"]);
@@ -221,10 +334,14 @@ const TOKEN_RE =
   /<!--[\s\S]*?(?:-->|$)|<[!?][^>]*>?|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
 const ATTR_RE =
   /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-const UNSAFE_STYLE_RE = /expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding|@import/i;
+const UNSAFE_STYLE_RE =
+  /expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding|@import/i;
 
 function escapeText(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function escapeAttr(value: string): string {
@@ -236,11 +353,11 @@ function isSafeUrl(raw: string, allowDataImage = false): boolean {
   // Browsers ignore control characters and whitespace inside a scheme
   // ("java\tscript:"), so strip them before looking at it.
   const v = decodeHTMLEntities(raw)
-     
     .replace(/[\u0000- \u007F]+/g, "")
     .toLowerCase();
   if (/^(?:https?:|mailto:|tel:)/.test(v)) return true;
-  if (allowDataImage && /^data:image\/(?:png|jpe?g|gif|webp);/.test(v)) return true;
+  if (allowDataImage && /^data:image\/(?:png|jpe?g|gif|webp);/.test(v))
+    return true;
   // No scheme at all (relative URL): the first ':' must come after a / ? or #.
   const colon = v.indexOf(":");
   if (colon === -1) return true;
@@ -266,7 +383,12 @@ function sanitizeAttributes(tag: string, rawAttrs: string): string | null {
     const raw = m[2] ?? m[3] ?? m[4];
     const value = raw === undefined ? null : decodeHTMLEntities(raw);
     if (kept.has(name) || name.startsWith("on")) continue;
-    if (!ALLOWED_ATTRS.has(name) && !name.startsWith("data-") && !name.startsWith("aria-")) continue;
+    if (
+      !ALLOWED_ATTRS.has(name) &&
+      !name.startsWith("data-") &&
+      !name.startsWith("aria-")
+    )
+      continue;
     if (URL_ATTRS.has(name)) {
       const ok =
         value !== null &&
@@ -277,7 +399,9 @@ function sanitizeAttributes(tag: string, rawAttrs: string): string | null {
     }
     if (
       name === "srcset" &&
-      !(value ?? "").split(",").every((part) => isSafeUrl(part.trim().split(/\s+/)[0] ?? ""))
+      !(value ?? "")
+        .split(",")
+        .every((part) => isSafeUrl(part.trim().split(/\s+/)[0] ?? ""))
     ) {
       continue;
     }
@@ -286,7 +410,8 @@ function sanitizeAttributes(tag: string, rawAttrs: string): string | null {
   }
   if (tag === "iframe" && !kept.has("src")) return null;
   // A new tab must not get a handle on this page (window.opener).
-  if (kept.get("target")?.toLowerCase() === "_blank") kept.set("rel", "noopener noreferrer");
+  if (kept.get("target")?.toLowerCase() === "_blank")
+    kept.set("rel", "noopener noreferrer");
   let out = "";
   for (const [name, value] of kept) {
     out += value === null ? ` ${name}` : ` ${name}="${escapeAttr(value)}"`;

@@ -27,9 +27,7 @@ describe("cleanVerseText", () => {
   });
 
   it("preserves curly apostrophes from the API text", () => {
-    expect(cleanVerseText("Kish  Saul’s father")).toBe(
-      "Kish Saul’s father",
-    );
+    expect(cleanVerseText("Kish  Saul’s father")).toBe("Kish Saul’s father");
   });
 });
 
@@ -72,8 +70,20 @@ describe("isCanonicalBook", () => {
 
   it("rejects every apocryphal book code", () => {
     const apocrypha = [
-      "1ES", "2ES", "TOB", "JDT", "ESG", "WIS",
-      "SIR", "BAR", "S3Y", "SUS", "BEL", "MAN", "1MA", "2MA",
+      "1ES",
+      "2ES",
+      "TOB",
+      "JDT",
+      "ESG",
+      "WIS",
+      "SIR",
+      "BAR",
+      "S3Y",
+      "SUS",
+      "BEL",
+      "MAN",
+      "1MA",
+      "2MA",
     ];
     for (const code of apocrypha) {
       expect(isCanonicalBook(code)).toBe(false);
@@ -164,8 +174,12 @@ describe("normalizeApiBibleResults", () => {
 
   it("prefers verses over passages when both are present", () => {
     const data = {
-      verses: [{ id: "GEN.1.1", reference: "Genesis 1:1", text: "In the beginning" }],
-      passages: [{ id: "JHN.3.16", reference: "John 3:16", content: "<p>16 x</p>" }],
+      verses: [
+        { id: "GEN.1.1", reference: "Genesis 1:1", text: "In the beginning" },
+      ],
+      passages: [
+        { id: "JHN.3.16", reference: "John 3:16", content: "<p>16 x</p>" },
+      ],
     };
     expect(normalizeApiBibleResults(data, 20).map((r) => r.id)).toEqual([
       "GEN.1.1",
@@ -208,7 +222,14 @@ describe("searchBible", () => {
 
   it("calls the proxy with an encoded query and returns the results", async () => {
     const results = [
-      { id: "JHN.3.16", book: "JHN", chapter: 3, verse: 16, text: "For God", ref: "John 3:16" },
+      {
+        id: "JHN.3.16",
+        book: "JHN",
+        chapter: 3,
+        verse: 16,
+        text: "For God",
+        ref: "John 3:16",
+      },
     ];
     const fetchMock = vi
       .fn()
@@ -217,9 +238,12 @@ describe("searchBible", () => {
 
     const out = await searchBible("John 3:16");
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/bible/search?q=John%203%3A16", {
-      signal: undefined,
-    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bible/search?q=John%203%3A16",
+      {
+        signal: undefined,
+      },
+    );
     expect(out).toEqual(results);
   });
 

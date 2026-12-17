@@ -26,7 +26,10 @@ const PUSH_HOSTS = [
 export function isAllowedPushEndpoint(endpoint: string): boolean {
   try {
     const url = new URL(endpoint);
-    return url.protocol === "https:" && PUSH_HOSTS.some((re) => re.test(url.hostname));
+    return (
+      url.protocol === "https:" &&
+      PUSH_HOSTS.some((re) => re.test(url.hostname))
+    );
   } catch {
     return false;
   }
@@ -56,7 +59,9 @@ export function vapidConfig(): VapidConfig | null {
 function vapidKey({ publicKey, privateKey }: VapidConfig): KeyObject {
   const pub = Buffer.from(publicKey, "base64url");
   if (pub.length !== 65 || pub[0] !== 0x04) {
-    throw new Error("NEXT_PUBLIC_VAPID_PUBLIC_KEY is not an uncompressed P-256 key");
+    throw new Error(
+      "NEXT_PUBLIC_VAPID_PUBLIC_KEY is not an uncompressed P-256 key",
+    );
   }
   return createPrivateKey({
     key: {
@@ -71,8 +76,14 @@ function vapidKey({ publicKey, privateKey }: VapidConfig): KeyObject {
 }
 
 /** The signed VAPID JWT (ES256) for a push service origin. */
-export function vapidJwt(audience: string, config: VapidConfig, now = Date.now()): string {
-  const header = b64url(Buffer.from(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+export function vapidJwt(
+  audience: string,
+  config: VapidConfig,
+  now = Date.now(),
+): string {
+  const header = b64url(
+    Buffer.from(JSON.stringify({ typ: "JWT", alg: "ES256" })),
+  );
   const claims = b64url(
     Buffer.from(
       JSON.stringify({
@@ -99,7 +110,10 @@ export type PushResult = "sent" | "gone" | "failed";
 export async function sendPush(
   endpoint: string,
   config: VapidConfig,
-  { ttlSeconds = 30 * 60, urgency = "high" }: { ttlSeconds?: number; urgency?: string } = {},
+  {
+    ttlSeconds = 30 * 60,
+    urgency = "high",
+  }: { ttlSeconds?: number; urgency?: string } = {},
 ): Promise<PushResult> {
   if (!isAllowedPushEndpoint(endpoint)) return "gone";
   try {

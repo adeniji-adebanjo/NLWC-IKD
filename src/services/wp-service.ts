@@ -18,7 +18,6 @@ import type { SpeakerItem, SeriesItem } from "@/lib/audioSermons";
 import { toStreamableAudioUrl } from "@/utils/audioUrl";
 import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
 
-
 // =============================================================================
 // HELPERS
 // =============================================================================
@@ -37,7 +36,10 @@ function getCategoryIds(payload: WPPublishPayload): number[] {
         "season-of-the-spirit": WP_CATEGORIES.SEASON_OF_THE_SPIRIT,
       };
       if (payload.categoryId) return [payload.categoryId];
-      return [typeToCategory[payload.transcriptType] || WP_CATEGORIES.SUNDAY_MESSAGE_TRANSCRIPTS];
+      return [
+        typeToCategory[payload.transcriptType] ||
+          WP_CATEGORIES.SUNDAY_MESSAGE_TRANSCRIPTS,
+      ];
     }
     case "manual":
       return [WP_CATEGORIES.SUNDAY_SCHOOL_MANUAL];

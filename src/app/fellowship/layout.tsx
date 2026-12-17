@@ -20,6 +20,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://ikorodu.nlwc.church/fellowship" },
 };
 
-export default function FellowshipLayout({ children }: { children: ReactNode }) {
+export default function FellowshipLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return <>{children}</>;
 }

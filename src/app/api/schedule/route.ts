@@ -17,7 +17,6 @@ import { requireAuthActor, type AuthActor } from "@/lib/auth";
 import { recordAudit } from "@/lib/auditLog";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 
-
 /**
  * GET is PUBLIC — the live/schedule pages read it to show service times.
  *

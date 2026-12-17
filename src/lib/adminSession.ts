@@ -34,8 +34,7 @@ const ACTIVITY_KEY = "nlwc-admin-last-activity";
 export type SessionRejection = "no-tab-session" | "idle-expired";
 
 export type SessionCheck =
-  | { ok: true; idleMs: number }
-  | { ok: false; reason: SessionRejection };
+  { ok: true; idleMs: number } | { ok: false; reason: SessionRejection };
 
 /** sessionStorage, or null when unavailable (SSR, private mode, blocked). */
 function store(): Storage | null {

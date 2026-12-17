@@ -4,7 +4,6 @@ import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { fixThumbnailUrl } from "@/lib/audioSermons";
 import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
 
-
 export const dynamic = "force-dynamic";
 
 const MAX_PER_PAGE = 48;
@@ -71,13 +70,14 @@ export async function GET(request: NextRequest) {
   });
   if (search) params.set("search", search);
 
-
   try {
     const response = await fetch(
       `${WP_URL}/wp-json/wp/v2/media?${params.toString()}`,
       {
         headers: { Authorization: authorization },
-        ...(refresh ? { cache: "no-store" as const } : { next: { revalidate: 30 } }),
+        ...(refresh
+          ? { cache: "no-store" as const }
+          : { next: { revalidate: 30 } }),
       },
     );
 

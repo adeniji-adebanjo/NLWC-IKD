@@ -335,4 +335,3 @@ export function verifyWebhookSecret(request: NextRequest): {
 
   return { isValid: true };
 }
-

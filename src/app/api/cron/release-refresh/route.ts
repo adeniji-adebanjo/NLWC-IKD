@@ -6,7 +6,6 @@ import { WP_URL } from "@/lib/wpConfig";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-
 /**
  * GET /api/cron/release-refresh — daily, shortly after the 00:30 WAT release
  * slot (see utils/publishSchedule and .github/workflows/daily-jobs.yml).

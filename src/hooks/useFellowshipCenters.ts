@@ -9,7 +9,9 @@ import { fellowshipCenters, type FellowshipCenter } from "@/data/centers";
  * placeholder data and stays in place if the API is unreachable; once the
  * request resolves the admin-managed list takes over.
  */
-export function useFellowshipCenters({ enabled = true }: { enabled?: boolean } = {}) {
+export function useFellowshipCenters({
+  enabled = true,
+}: { enabled?: boolean } = {}) {
   const query = useQuery<FellowshipCenter[]>({
     queryKey: ["fellowship-centers"],
     queryFn: async () => {
@@ -25,8 +27,7 @@ export function useFellowshipCenters({ enabled = true }: { enabled?: boolean } =
 
   // placeholderData only covers the pending state; a failed request would
   // otherwise leave the page empty, so fall back to the static list there too.
-  const centers =
-    query.isError || !query.data ? fellowshipCenters : query.data;
+  const centers = query.isError || !query.data ? fellowshipCenters : query.data;
 
   return { ...query, centers };
 }

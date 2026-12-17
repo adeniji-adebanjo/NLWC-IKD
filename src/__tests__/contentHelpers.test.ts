@@ -5,10 +5,7 @@ import {
 } from "@/components/admin/content/contentHelpers";
 // Canonical location — the admin re-exports these, but the public audio
 // message page imports them from here.
-import {
-  stripLeadingSpeakerLine,
-  withSpeakerLine,
-} from "@/utils/speakerLine";
+import { stripLeadingSpeakerLine, withSpeakerLine } from "@/utils/speakerLine";
 // The admin's re-export must keep working for its single-import convenience.
 import * as contentHelpers from "@/components/admin/content/contentHelpers";
 
@@ -40,8 +37,7 @@ describe("todayInputValue", () => {
 
 describe("stripLeadingSpeakerLine", () => {
   it("removes a leading <p><strong>Minister:</strong> …</p> paragraph", () => {
-    const html =
-      "<p><strong>Minister:</strong> Pst. A</p>\n<p>Body stays.</p>";
+    const html = "<p><strong>Minister:</strong> Pst. A</p>\n<p>Body stays.</p>";
     expect(stripLeadingSpeakerLine(html)).toBe("<p>Body stays.</p>");
   });
 
@@ -114,7 +110,9 @@ describe("withSpeakerLine", () => {
 
 describe("contentHelpers re-export", () => {
   it("still exposes the speaker-line helpers after they moved to utils", () => {
-    expect(contentHelpers.stripLeadingSpeakerLine).toBe(stripLeadingSpeakerLine);
+    expect(contentHelpers.stripLeadingSpeakerLine).toBe(
+      stripLeadingSpeakerLine,
+    );
     expect(contentHelpers.withSpeakerLine).toBe(withSpeakerLine);
   });
 });

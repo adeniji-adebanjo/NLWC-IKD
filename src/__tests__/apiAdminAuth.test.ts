@@ -83,7 +83,8 @@ function request(path: string, method: Method, token?: string) {
   return new NextRequest(`https://ikorodu.nlwc.church/api/${path}?id=x`, {
     method,
     headers,
-    body: method === "GET" ? undefined : JSON.stringify({ id: "x", title: "t" }),
+    body:
+      method === "GET" ? undefined : JSON.stringify({ id: "x", title: "t" }),
   });
 }
 
@@ -106,7 +107,9 @@ describe.each(ADMIN_ROUTES)("%s %s", (path, method) => {
       uid: "anon",
       firebase: { sign_in_provider: "anonymous" },
     });
-    const res = await (await handler(path, method))(request(path, method, "t.o.k"), ctx);
+    const res = await (
+      await handler(path, method)
+    )(request(path, method, "t.o.k"), ctx);
     expect(res.status).toBe(401);
     expect(touched).not.toHaveBeenCalled();
   });
@@ -117,7 +120,9 @@ describe.each(ADMIN_ROUTES)("%s %s", (path, method) => {
       email: "stranger@example.org",
       firebase: { sign_in_provider: "password" },
     });
-    const res = await (await handler(path, method))(request(path, method, "t.o.k"), ctx);
+    const res = await (
+      await handler(path, method)
+    )(request(path, method, "t.o.k"), ctx);
     expect(res.status).toBe(401);
     expect(touched).not.toHaveBeenCalled();
   });

@@ -23,7 +23,9 @@ describe("extractDriveFileId", () => {
 
   it("reads the id from an ?id= query parameter", () => {
     expect(
-      extractDriveFileId(`https://drive.google.com/uc?export=download&id=${ID}`),
+      extractDriveFileId(
+        `https://drive.google.com/uc?export=download&id=${ID}`,
+      ),
     ).toBe(ID);
   });
 
@@ -37,7 +39,9 @@ describe("extractDriveFileId", () => {
 
 describe("isGoogleDriveUrl", () => {
   it("recognises drive, docs and the download host", () => {
-    expect(isGoogleDriveUrl("https://drive.google.com/file/d/x/view")).toBe(true);
+    expect(isGoogleDriveUrl("https://drive.google.com/file/d/x/view")).toBe(
+      true,
+    );
     expect(isGoogleDriveUrl("https://docs.google.com/uc?id=x")).toBe(true);
     expect(
       isGoogleDriveUrl("https://drive.usercontent.google.com/download?id=x"),

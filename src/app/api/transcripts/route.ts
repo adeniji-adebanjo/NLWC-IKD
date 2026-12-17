@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get("page") || "1");
     const perPage = parseInt(searchParams.get("per_page") || "10");
     const search = searchParams.get("search") || undefined;
-    const categoryId = searchParams.get("category") 
+    const categoryId = searchParams.get("category")
       ? parseInt(searchParams.get("category")!)
       : undefined;
 
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
         headers: {
           "Cache-Control": perQueryCache(300),
         },
-      }
+      },
     );
   } catch (error) {
     console.error("Failed to fetch transcripts:", error);

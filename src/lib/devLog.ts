@@ -79,4 +79,3 @@ export function logError(
 ): void {
   devLog("error", message, data, options);
 }
-

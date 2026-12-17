@@ -26,7 +26,8 @@ export function useOverture(src: string) {
     if (audioRef.current && ctxRef.current) return true;
     const AC =
       window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
 
     const audio = new Audio();
     audio.crossOrigin = "anonymous";
@@ -48,7 +49,11 @@ export function useOverture(src: string) {
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
       analyser.smoothingTimeConstant = 0.8;
-      ctx.createMediaElementSource(audio).connect(gain).connect(analyser).connect(ctx.destination);
+      ctx
+        .createMediaElementSource(audio)
+        .connect(gain)
+        .connect(analyser)
+        .connect(ctx.destination);
       ctxRef.current = ctx;
       gainRef.current = gain;
       analyserRef.current = analyser;
@@ -103,7 +108,10 @@ export function useOverture(src: string) {
     }, 520);
   }, []);
 
-  const toggle = useCallback(() => (playing ? pause() : void play()), [playing, pause, play]);
+  const toggle = useCallback(
+    () => (playing ? pause() : void play()),
+    [playing, pause, play],
+  );
 
   // Leaving the page stops the sound.
   useEffect(

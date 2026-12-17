@@ -28,13 +28,24 @@ describe("getRecommendations", () => {
       inFlight--;
       return { data: [{ id: q.length, title: q }] };
     });
-    const refs = ["alpha", "beta-two", "gamma", "delta", "epsilon", "zeta", "eta", "theta"].map((slug) => ({
+    const refs = [
+      "alpha",
+      "beta-two",
+      "gamma",
+      "delta",
+      "epsilon",
+      "zeta",
+      "eta",
+      "theta",
+    ].map((slug) => ({
       slug: `${slug}-${Date.now()}`,
       category: "Bible Study",
     }));
     const recs = await getRecommendations([], refs);
     expect(recs).toHaveLength(6);
-    expect(recs.map((r) => r.read_url)).toEqual(refs.slice(0, 6).map((r) => `/transcripts/${r.slug}`));
+    expect(recs.map((r) => r.read_url)).toEqual(
+      refs.slice(0, 6).map((r) => `/transcripts/${r.slug}`),
+    );
     expect(maxInFlight).toBeGreaterThan(1);
   }, 30_000);
 
@@ -47,7 +58,10 @@ describe("getRecommendations", () => {
 
     const missing = `not-found-${Date.now()}`;
     search.mockResolvedValue({ data: [] });
-    const [first] = await getRecommendations([], [{ slug: missing, category: "Bible Study" }]);
+    const [first] = await getRecommendations(
+      [],
+      [{ slug: missing, category: "Bible Study" }],
+    );
     // No matching audio: no audio link (it used to be a search page, or worse,
     // the first search result), but the transcript is still offered.
     expect(first.listen_url).toBeUndefined();
@@ -58,7 +72,13 @@ describe("getRecommendations", () => {
   });
 
   it("resolves numeric sermon ids to their titles", async () => {
-    const [rec] = await getRecommendations([], [{ slug: "4242", category: "Sunday Message" }]);
-    expect(rec).toMatchObject({ title: "Sermon 4242", listen_url: "/sermons/audio/4242" });
+    const [rec] = await getRecommendations(
+      [],
+      [{ slug: "4242", category: "Sunday Message" }],
+    );
+    expect(rec).toMatchObject({
+      title: "Sermon 4242",
+      listen_url: "/sermons/audio/4242",
+    });
   });
 });

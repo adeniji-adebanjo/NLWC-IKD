@@ -212,11 +212,16 @@ function cachedRecommendation(ref: {
  * data-entry slip); those get no targeted recommendation.
  */
 export function isUsableSermonRef(ref: string): boolean {
-  return /^\d+$/.test(ref) || (/^[a-z0-9][a-z0-9-]*$/i.test(ref) && ref.length <= 150);
+  return (
+    /^\d+$/.test(ref) ||
+    (/^[a-z0-9][a-z0-9-]*$/i.test(ref) && ref.length <= 150)
+  );
 }
 
 const STOP_WORDS = new Set(
-  "a an the of in on at to for and or but is are was were be by with from as its it that this not no".split(" "),
+  "a an the of in on at to for and or but is are was were be by with from as its it that this not no".split(
+    " ",
+  ),
 );
 
 /** The transcript's real title (the audio message has the same title). */
@@ -264,7 +269,11 @@ async function recommendationForRef(ref: {
 
   let match: { id: number; title: string } | null = null;
   try {
-    const { data } = await getAudioSermons({ search: searchQuery, perPage: 20, page: 1 });
+    const { data } = await getAudioSermons({
+      search: searchQuery,
+      perPage: 20,
+      page: 1,
+    });
     match = matchSermonTitle(title, data);
   } catch (error) {
     console.warn("Audio sermon search failed for:", ref.slug, error);

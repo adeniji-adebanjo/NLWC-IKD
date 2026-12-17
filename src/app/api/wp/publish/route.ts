@@ -119,7 +119,10 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Publish to WordPress ──────────────────────────────────────────────────
-  const result = await publishToWordPress(parsed.data, { featuredMediaId, date });
+  const result = await publishToWordPress(parsed.data, {
+    featuredMediaId,
+    date,
+  });
 
   if (!result.success) {
     return NextResponse.json(result, { status: 500 });

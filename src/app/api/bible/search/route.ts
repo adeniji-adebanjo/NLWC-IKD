@@ -60,8 +60,7 @@ export async function GET(req: NextRequest) {
     { results: normalizeApiBibleResults(data, MAX_RESULTS) },
     {
       headers: {
-        "Cache-Control":
-          perQueryCache(3600),
+        "Cache-Control": perQueryCache(3600),
       },
     },
   );

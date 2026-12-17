@@ -94,7 +94,10 @@ export function parseDurationToISO(
   value: string | undefined | null,
 ): string | undefined {
   if (!value) return undefined;
-  const parts = value.trim().split(":").map((p) => parseInt(p, 10));
+  const parts = value
+    .trim()
+    .split(":")
+    .map((p) => parseInt(p, 10));
   if (parts.some((n) => isNaN(n))) return undefined;
   let h = 0;
   let m = 0;

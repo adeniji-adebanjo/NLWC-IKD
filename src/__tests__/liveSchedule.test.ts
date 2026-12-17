@@ -18,11 +18,35 @@ const utc = (iso: string) => new Date(`${iso}Z`);
 
 const ADMIN_SCHEDULE = {
   recurring: [
-    { dayOfWeek: 0, startHour: 8, endHour: 15, label: "Sunday Service", active: true },
-    { dayOfWeek: 3, startHour: 18, endHour: 21, label: "Prayer Meeting", active: true },
-    { dayOfWeek: 5, startHour: 18, endHour: 22, label: "Bible Study", active: true },
+    {
+      dayOfWeek: 0,
+      startHour: 8,
+      endHour: 15,
+      label: "Sunday Service",
+      active: true,
+    },
+    {
+      dayOfWeek: 3,
+      startHour: 18,
+      endHour: 21,
+      label: "Prayer Meeting",
+      active: true,
+    },
+    {
+      dayOfWeek: 5,
+      startHour: 18,
+      endHour: 22,
+      label: "Bible Study",
+      active: true,
+    },
     // Deactivated in admin — must never count.
-    { dayOfWeek: 6, startHour: 0, endHour: 24, label: "Old Vigil", active: false },
+    {
+      dayOfWeek: 6,
+      startHour: 0,
+      endHour: 24,
+      label: "Old Vigil",
+      active: false,
+    },
   ],
   special: [],
 };
@@ -50,7 +74,9 @@ describe("liveSchedule with an empty admin schedule", () => {
 
     // Sunday 09:00 Lagos — the old hardcoded Sunday Service window
     expect(fresh.isCurrentlyLive(utc("2026-10-18T08:00:00"))).toBe(false);
-    expect(fresh.getCurrentServiceStartTime(utc("2026-10-18T08:00:00"))).toBeNull();
+    expect(
+      fresh.getCurrentServiceStartTime(utc("2026-10-18T08:00:00")),
+    ).toBeNull();
   });
 
   it("ignores services deactivated in admin", () => {

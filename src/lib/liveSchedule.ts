@@ -88,7 +88,6 @@ export function applySchedule(data: {
   recurring?: (ScheduledService & { active?: boolean })[];
   special?: (SpecialServiceEntry & { active?: boolean })[];
 }): void {
-
   // Only override if we got valid data
   const recurring: ScheduledService[] = (data.recurring || [])
     .filter((r: { active?: boolean }) => r.active !== false)

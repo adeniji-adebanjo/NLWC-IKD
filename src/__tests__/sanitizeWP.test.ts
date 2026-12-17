@@ -17,7 +17,9 @@ describe("sanitizeWPHtml: script can't survive", () => {
     ["quoted > in attribute", `<img alt="a>b" src=x onerror=alert(1)>`],
   ])("%s", (_name, input) => {
     const out = sanitizeWPHtml(input);
-    expect(out).not.toMatch(/<script|onerror|onload|javascript:|<svg|<object|expression\(|evil\.example/i);
+    expect(out).not.toMatch(
+      /<script|onerror|onload|javascript:|<svg|<object|expression\(|evil\.example/i,
+    );
   });
 
   it("keeps escaped text as text (WordPress's own escaping is not undone)", () => {
@@ -26,7 +28,9 @@ describe("sanitizeWPHtml: script can't survive", () => {
   });
 
   it("escapes a stray < in text", () => {
-    expect(sanitizeHtmlAllowList(`a < b and c > d`)).toBe(`a &lt; b and c &gt; d`);
+    expect(sanitizeHtmlAllowList(`a < b and c > d`)).toBe(
+      `a &lt; b and c &gt; d`,
+    );
   });
 });
 
@@ -39,28 +43,42 @@ describe("sanitizeWPHtml: normal content is kept", () => {
   });
 
   it("decodes typographic entities for display", () => {
-    expect(sanitizeWPHtml(`<p>God&#8217;s grace &#8211; always&#8230;</p>`)).toBe(`<p>God’s grace – always…</p>`);
+    expect(
+      sanitizeWPHtml(`<p>God&#8217;s grace &#8211; always&#8230;</p>`),
+    ).toBe(`<p>God’s grace – always…</p>`);
   });
 
   it("keeps images and relative links", () => {
-    const out = sanitizeWPHtml(`<p><img src="/uploads/a.jpg" alt="A" width="300"><a href="/sermons/x">x</a></p>`);
-    expect(out).toBe(`<p><img src="/uploads/a.jpg" alt="A" width="300"><a href="/sermons/x">x</a></p>`);
+    const out = sanitizeWPHtml(
+      `<p><img src="/uploads/a.jpg" alt="A" width="300"><a href="/sermons/x">x</a></p>`,
+    );
+    expect(out).toBe(
+      `<p><img src="/uploads/a.jpg" alt="A" width="300"><a href="/sermons/x">x</a></p>`,
+    );
   });
 
   it("keeps YouTube embeds", () => {
-    const out = sanitizeWPHtml(`<iframe src="https://www.youtube.com/embed/abc" allowfullscreen></iframe>`);
-    expect(out).toBe(`<iframe src="https://www.youtube.com/embed/abc" allowfullscreen></iframe>`);
+    const out = sanitizeWPHtml(
+      `<iframe src="https://www.youtube.com/embed/abc" allowfullscreen></iframe>`,
+    );
+    expect(out).toBe(
+      `<iframe src="https://www.youtube.com/embed/abc" allowfullscreen></iframe>`,
+    );
   });
 
   it("adds rel=noopener to links opening a new tab", () => {
-    expect(sanitizeWPHtml(`<a href="https://x.org" target="_blank">x</a>`)).toBe(
+    expect(
+      sanitizeWPHtml(`<a href="https://x.org" target="_blank">x</a>`),
+    ).toBe(
       `<a href="https://x.org" target="_blank" rel="noopener noreferrer">x</a>`,
     );
   });
 
   it("keeps bold/alignment styles but drops fonts and colours", () => {
-    expect(sanitizeWPHtml(`<p style="text-align: center; font-family: Arial; color: red">x</p>`)).toBe(
-      `<p style="text-align: center">x</p>`,
-    );
+    expect(
+      sanitizeWPHtml(
+        `<p style="text-align: center; font-family: Arial; color: red">x</p>`,
+      ),
+    ).toBe(`<p style="text-align: center">x</p>`);
   });
 });

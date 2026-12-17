@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
         headers: {
           "Cache-Control": perQueryCache(300),
         },
-      }
+      },
     );
     return response;
   } catch (error) {

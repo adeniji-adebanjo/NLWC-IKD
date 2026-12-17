@@ -25,7 +25,10 @@ function lagosTime(date: Date): string {
 }
 
 /** The reminder due at `now` for the next service, if it starts soon. */
-export function dueReminder(now: Date, next: NextServiceInfo | null): Reminder | null {
+export function dueReminder(
+  now: Date,
+  next: NextServiceInfo | null,
+): Reminder | null {
   if (!next || Number.isNaN(next.date.getTime())) return null;
   const until = next.date.getTime() - now.getTime();
   if (until <= 0 || until > REMIND_BEFORE_MS + WINDOW_SLACK_MS) return null;

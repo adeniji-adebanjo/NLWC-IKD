@@ -21,7 +21,8 @@ export interface PushMessage {
   sentAt: string;
 }
 
-const idFor = (endpoint: string) => createHash("sha256").update(endpoint).digest("hex");
+const idFor = (endpoint: string) =>
+  createHash("sha256").update(endpoint).digest("hex");
 
 export async function saveSubscription(sub: {
   endpoint: string;
@@ -46,7 +47,10 @@ export async function removeSubscription(endpoint: string): Promise<void> {
 }
 
 export async function listSubscriptionEndpoints(): Promise<string[]> {
-  const snap = await getAdminDb().collection(SUBSCRIPTIONS).select("endpoint").get();
+  const snap = await getAdminDb()
+    .collection(SUBSCRIPTIONS)
+    .select("endpoint")
+    .get();
   return snap.docs.map((d) => d.get("endpoint") as string).filter(Boolean);
 }
 
@@ -63,7 +67,10 @@ export async function setLatestMessage(message: PushMessage): Promise<void> {
  * Claim a reminder so it is sent once, even if the job runs twice at once.
  * True when this call claimed it; false when it was already sent.
  */
-export async function claimReminder(key: string, info: Record<string, unknown>): Promise<boolean> {
+export async function claimReminder(
+  key: string,
+  info: Record<string, unknown>,
+): Promise<boolean> {
   try {
     await getAdminDb()
       .collection(SENT)

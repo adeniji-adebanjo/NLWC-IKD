@@ -19,10 +19,7 @@ export const TARGETS_BY_TYPE: Record<string, RevalidateTarget[]> = {
     { path: "/manuals/[slug]", kind: "page" },
     { path: "/api/manuals/themes" }, // cached theme list (filter pills)
   ],
-  sermon: [
-    { path: "/sermons" },
-    { path: "/sermons/audio/[id]", kind: "page" },
-  ],
+  sermon: [{ path: "/sermons" }, { path: "/sermons/audio/[id]", kind: "page" }],
 };
 
 /**

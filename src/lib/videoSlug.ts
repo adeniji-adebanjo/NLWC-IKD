@@ -27,8 +27,6 @@ export function findVideoBySlug<T extends SluggableVideo>(
 ): T | undefined {
   return videos.find(
     (v) =>
-      videoSlug(v) === slug ||
-      v.id === slug ||
-      slugify(v.title || "") === slug,
+      videoSlug(v) === slug || v.id === slug || slugify(v.title || "") === slug,
   );
 }

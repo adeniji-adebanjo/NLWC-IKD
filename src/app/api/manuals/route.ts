@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
           // edge refetch picks up fresh data instead of a stale cache entry.
           "Cache-Control": perQueryCache(60),
         },
-      }
+      },
     );
   } catch (error) {
     console.error("Failed to fetch manuals:", error);

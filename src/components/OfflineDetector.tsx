@@ -35,7 +35,12 @@ export function OfflineDetector({ children }: { children: React.ReactNode }) {
     // If connection is lost, redirect to offline page
     if (!isOnline && window.location.pathname !== "/offline") {
       // Store the current page so we can redirect back to it when connection is restored
-      sessionStorage.setItem("previousPage", window.location.pathname + window.location.search + window.location.hash);
+      sessionStorage.setItem(
+        "previousPage",
+        window.location.pathname +
+          window.location.search +
+          window.location.hash,
+      );
       window.location.href = "/offline";
       return;
     }

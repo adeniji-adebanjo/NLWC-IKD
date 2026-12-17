@@ -20,6 +20,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://ikorodu.nlwc.church/listen-live" },
 };
 
-export default function ListenLiveLayout({ children }: { children: ReactNode }) {
+export default function ListenLiveLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return <>{children}</>;
 }
