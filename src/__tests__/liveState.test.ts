@@ -18,7 +18,15 @@ beforeAll(async () => {
     vi.fn(async () => ({
       ok: true,
       json: async () => ({
-        recurring: [{ dayOfWeek: 0, startHour: 9, endHour: 12, label: "Sunday Service", active: true }],
+        recurring: [
+          {
+            dayOfWeek: 0,
+            startHour: 9,
+            endHour: 12,
+            label: "Sunday Service",
+            active: true,
+          },
+        ],
         special: [],
       }),
     })),
@@ -31,20 +39,32 @@ describe("live state", () => {
 
   it("is live during the scheduled time whatever the stream says", () => {
     setStreamState("ended");
-    expect(getServiceLiveState(lagos("10:00"))).toMatchObject({ live: true, scheduled: true, overtime: false });
+    expect(getServiceLiveState(lagos("10:00"))).toMatchObject({
+      live: true,
+      scheduled: true,
+      overtime: false,
+    });
   });
 
   it("without a stream state, stays live for the 45-minute grace period", () => {
-    expect(getServiceLiveState(lagos("12:30"))).toMatchObject({ live: true, overtime: true });
+    expect(getServiceLiveState(lagos("12:30"))).toMatchObject({
+      live: true,
+      overtime: true,
+    });
     expect(getServiceLiveState(lagos("12:50")).live).toBe(false);
   });
 
   it("stays live past the grace period while YouTube reports the stream live", () => {
     setStreamState("live");
-    expect(getServiceLiveState(lagos("13:30"))).toMatchObject({ live: true, overtime: true });
+    expect(getServiceLiveState(lagos("13:30"))).toMatchObject({
+      live: true,
+      overtime: true,
+    });
     expect(getLiveTitle(lagos("13:30"))).toBe("Sunday Service");
     // The chat keeps the service's messages.
-    expect(getLiveServiceStartTime(lagos("13:30"))).toBe(lagos("09:00").getTime());
+    expect(getLiveServiceStartTime(lagos("13:30"))).toBe(
+      lagos("09:00").getTime(),
+    );
   });
 
   it("ends as soon as YouTube reports the stream ended", () => {
@@ -55,7 +75,10 @@ describe("live state", () => {
 
   it("goes live early when the stream starts before the scheduled time", () => {
     setStreamState("live");
-    expect(getServiceLiveState(lagos("08:30"))).toMatchObject({ live: true, early: true });
+    expect(getServiceLiveState(lagos("08:30"))).toMatchObject({
+      live: true,
+      early: true,
+    });
     expect(getLiveTitle(lagos("08:30"))).toBe("Sunday Service");
     setStreamState("upcoming");
     expect(getServiceLiveState(lagos("08:30")).live).toBe(false);

@@ -29,9 +29,11 @@ export const FELLOWSHIP_COLLECTION = "fellowship_centers";
 
 // ── Reads ──
 
-export async function getFellowshipCenters(options: {
-  includeInactive?: boolean;
-} = {}): Promise<FellowshipCenterRecord[]> {
+export async function getFellowshipCenters(
+  options: {
+    includeInactive?: boolean;
+  } = {},
+): Promise<FellowshipCenterRecord[]> {
   const db = getAdminDb();
   const snapshot = await db
     .collection(FELLOWSHIP_COLLECTION)

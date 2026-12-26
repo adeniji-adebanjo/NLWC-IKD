@@ -23,16 +23,6 @@ export type TranscriptType =
   | "other-meetings"
   | "season-of-the-spirit";
 
-/** Options for the transcript-type select, in display order. */
-export const TRANSCRIPT_TYPE_OPTIONS: { value: TranscriptType; label: string }[] =
-  [
-    { value: "sunday-message", label: "Sunday Message Transcript" },
-    { value: "sunday-school", label: "Sunday School Transcript" },
-    { value: "bible-study", label: "Bible Study Transcript" },
-    { value: "other-meetings", label: "Other Meetings Transcript" },
-    { value: "season-of-the-spirit", label: "Season of the Spirit" },
-  ];
-
 /** Map transcript types to WP category IDs for save operations. */
 export const TRANSCRIPT_TYPE_TO_CATEGORY: Record<TranscriptType, number> = {
   "sunday-message": 20,

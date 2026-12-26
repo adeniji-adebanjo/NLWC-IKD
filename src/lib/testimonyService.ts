@@ -15,7 +15,6 @@ import {
   orderBy,
   onSnapshot,
   where,
-  getDocs,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -153,10 +152,7 @@ export function subscribeToVerifiedTestimonies(
 export function subscribeToAllTestimonies(
   onData: (testimonies: Testimony[]) => void,
 ): () => void {
-  const q = query(
-    collection(db, COLLECTION),
-    orderBy("createdAt", "desc"),
-  );
+  const q = query(collection(db, COLLECTION), orderBy("createdAt", "desc"));
 
   return onSnapshot(
     q,
@@ -172,27 +168,4 @@ export function subscribeToAllTestimonies(
       onData([]);
     },
   );
-}
-
-/**
- * Fetch verified public testimonies once (for SSR / initial load).
- */
-export async function fetchVerifiedTestimonies(): Promise<Testimony[]> {
-  try {
-    const q = query(
-      collection(db, COLLECTION),
-      where("status", "==", "verified"),
-      where("displayPreference", "==", "public"),
-      orderBy("createdAt", "desc"),
-    );
-
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<Testimony, "id">),
-    }));
-  } catch (error) {
-    console.error("Failed to fetch verified testimonies:", error);
-    return [];
-  }
 }

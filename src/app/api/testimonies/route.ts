@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
-import nodemailer from "nodemailer";
+import {
+  churchMailbox,
+  createTransporter,
+  escapeHtml as esc,
+} from "@/lib/mailer.server";
 import { z } from "zod";
 
 // ──────────────────────────────────────────────
@@ -31,16 +35,6 @@ const testimonySchema = z.object({
   turnstileToken: z.string().nullish(),
 });
 
-/** Escape user input before it goes into email HTML. */
-function esc(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 /**
  * The name to greet the sender by in the auto-reply — only when it looks like
  * a person's name. The auto-reply goes to whatever address was typed into the
@@ -49,31 +43,6 @@ function esc(value: string): string {
  */
 function greetingName(name: string): string {
   return /^[\p{L}][\p{L}\s.'’-]{1,59}$/u.test(name) ? esc(name) : "friend";
-}
-
-// ──────────────────────────────────────────────
-// SMTP transporter (one.com webmail)
-// ──────────────────────────────────────────────
-
-function createTransporter() {
-  const host = process.env.SMTP_HOST || "send.one.com";
-  const port = Number(process.env.SMTP_PORT) || 465;
-  const user = process.env.CHURCH_EMAIL_ADDRESS;
-
-  console.info(`📡 Initializing SMTP transporter: ${host}:${port} (${user})`);
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: true, // SSL
-    auth: {
-      user,
-      pass: process.env.CHURCH_EMAIL_PASSWORD,
-    },
-    tls: {
-      rejectUnauthorized: process.env.NODE_ENV === "development" ? false : true,
-    },
-  });
 }
 
 // ──────────────────────────────────────────────
@@ -244,10 +213,10 @@ export async function POST(req: NextRequest) {
         null | "verification" | "smtp-not-configured" | "send-failed";
     } = { adminNotified: false, autoReplySent: false, autoReplySkipped: null };
 
-    const churchEmail = process.env.CHURCH_EMAIL_ADDRESS;
+    const churchEmail = churchMailbox();
 
     // Send emails (don't block the response if SMTP is not configured)
-    if (churchEmail && process.env.CHURCH_EMAIL_PASSWORD) {
+    if (churchEmail) {
       const transporter = createTransporter();
 
       // 1. Notification to church admin(s)

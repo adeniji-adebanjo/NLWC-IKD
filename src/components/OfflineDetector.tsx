@@ -15,7 +15,7 @@ async function verifyConnectivity(): Promise<boolean> {
       signal: AbortSignal.timeout(5000),
     });
     return response.ok || response.type === "opaque";
-  } catch (error) {
+  } catch {
     return false;
   }
 }
@@ -35,7 +35,15 @@ export function OfflineDetector({ children }: { children: React.ReactNode }) {
     // If connection is lost, redirect to offline page
     if (!isOnline && window.location.pathname !== "/offline") {
       // Store the current page so we can redirect back to it when connection is restored
-      sessionStorage.setItem("previousPage", window.location.pathname + window.location.search + window.location.hash);
+      sessionStorage.setItem(
+        "previousPage",
+        window.location.pathname +
+          window.location.search +
+          window.location.hash,
+      );
+      // A full page load, which the service worker can answer from its cache.
+      // The router would need the network to fetch the page.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/offline";
       return;
     }

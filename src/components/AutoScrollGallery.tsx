@@ -22,6 +22,7 @@ import {
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 const fetcher = () =>
@@ -119,20 +120,6 @@ function useStageWidth() {
   return [ref, width] as const;
 }
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = React.useState(false);
-
-  React.useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(query.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-
-  return reduced;
-}
-
 /* ────────────────────────────────────────────────────────────────────────────
  * Component
  * ──────────────────────────────────────────────────────────────────────────── */
@@ -149,7 +136,9 @@ export default function AutoScrollGallery() {
   const [stageRef, stageWidth] = useStageWidth();
   const reducedMotion = usePrefersReducedMotion();
 
-  const [active, setActive] = React.useState(0);
+  const [focused, setFocused] = React.useState(0);
+  // Stays valid when the sheet loses rows.
+  const active = count === 0 ? 0 : Math.min(focused, count - 1);
   const [playing, setPlaying] = React.useState(true);
   const [hovering, setHovering] = React.useState(false);
   const [lightbox, setLightbox] = React.useState<string | null>(null);
@@ -165,15 +154,10 @@ export default function AutoScrollGallery() {
   const step = React.useCallback(
     (delta: number) => {
       if (count === 0) return;
-      setActive((prev) => (prev + delta + count) % count);
+      setFocused((prev) => (Math.min(prev, count - 1) + delta + count) % count);
     },
     [count],
   );
-
-  // Keep the focused index valid when the sheet gains or loses rows.
-  React.useEffect(() => {
-    setActive((prev) => (count === 0 ? 0 : Math.min(prev, count - 1)));
-  }, [count]);
 
   const autoplayOn =
     playing &&
@@ -256,8 +240,8 @@ export default function AutoScrollGallery() {
   /* ── States ───────────────────────────────────────────────────────────── */
   if (isError) {
     return (
-      <section className="bg-[#0b0b0f] py-24">
-        <div className="mx-auto max-w-md rounded-[40px] border border-white/10 bg-white/5 px-8 py-14 text-center text-white/60">
+      <section className="bg-ink py-24">
+        <div className="mx-auto max-w-md rounded-sm border border-white/10 px-8 py-14 text-center text-white/60">
           We encountered an issue loading the collection archive.
         </div>
       </section>
@@ -266,19 +250,23 @@ export default function AutoScrollGallery() {
 
   if (isLoading) {
     return (
-      <section className="bg-[#0b0b0f] py-24 md:py-32">
+      <section className="bg-ink py-24 md:py-32">
         <div className="mx-auto max-w-7xl space-y-4 px-6 text-center">
           <Skeleton className="mx-auto h-4 w-40 bg-white/10" />
-          <Skeleton className="mx-auto h-12 w-3/4 rounded-2xl bg-white/10" />
+          <Skeleton className="mx-auto h-12 w-3/4 rounded-sm bg-white/10" />
         </div>
         <div className="mt-14 flex items-end justify-center gap-3 overflow-hidden px-4 sm:gap-6 md:mt-20">
           {[0.6, 0.8, 1, 0.8, 0.6].map((scale, i) => (
             <Skeleton
               key={i}
               className={cn(
-                "aspect-[3/2] shrink-0 rounded-[18px] bg-white/10 md:rounded-[26px]",
+                "aspect-[3/2] shrink-0 rounded-sm bg-white/10",
                 // Only the focused card is guaranteed on-screen at phone widths.
-                i === 2 ? "block" : i === 1 || i === 3 ? "hidden sm:block" : "hidden lg:block",
+                i === 2
+                  ? "block"
+                  : i === 1 || i === 3
+                    ? "hidden sm:block"
+                    : "hidden lg:block",
               )}
               style={{
                 height: `clamp(${150 * scale}px, ${22 * scale}vw, ${480 * scale}px)`,
@@ -291,40 +279,38 @@ export default function AutoScrollGallery() {
   }
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#0b0b0f] py-24 md:py-32">
+    <section className="relative w-full overflow-hidden bg-ink py-24 md:py-32">
       {/* Ambient light */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_45%_at_50%_0%,rgba(255,124,24,0.18),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/10"
       />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(45%_35%_at_50%_100%,rgba(255,255,255,0.06),transparent_70%)]"
-      />
-      {/* Hand back to the white page gap above the footer without a hard seam. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-b from-transparent to-white md:h-28"
-      />
+      {/* Runs straight on into the (also ink) footer below. */}
 
-      <div className="relative mx-auto mb-14 max-w-7xl space-y-4 px-6 text-center md:mb-20">
-        <h4 className="text-xs font-black uppercase tracking-[0.3em] text-primary md:text-sm">
-          — VIRTUAL ARCHIVE
-        </h4>
-        <h3 className="mx-auto max-w-4xl text-3xl font-black leading-[1.1] text-white md:text-6xl">
-          Relive the <span className="italic text-primary">Soul-Stirring</span>{" "}
-          Moments
-        </h3>
-        <p className="mx-auto max-w-2xl text-base font-medium text-white/50 md:text-lg">
+      <div className="relative mx-auto mb-14 max-w-7xl px-6 md:mb-20 grid lg:grid-cols-12 gap-8 items-end">
+        <div className="lg:col-span-7">
+          <h4 className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-white/60">
+            <span aria-hidden className="h-px w-8 bg-primary" />
+            Virtual Archive
+          </h4>
+          <h3 className="mt-6 font-display font-medium text-4xl sm:text-5xl md:text-6xl leading-[1.02] tracking-[-0.015em] text-white">
+            Relive the <em className="italic text-primary">Soul-Stirring</em>{" "}
+            Moments
+          </h3>
+        </div>
+        <p className="lg:col-span-5 text-base text-white/55 md:text-lg leading-relaxed">
           Step through the gallery — drag, swipe or use the arrow keys to move
           between memories from the Season of The Spirit &apos;26.
         </p>
       </div>
 
       {count === 0 ? (
-        <div className="relative mx-auto max-w-md rounded-[40px] border border-dashed border-white/15 px-8 py-16 text-center">
-          <Camera className="mx-auto mb-5 h-12 w-12 text-white/20" />
-          <p className="font-medium text-white/50">
+        <div className="relative mx-auto max-w-md rounded-sm border border-dashed border-white/15 px-8 py-16 text-center">
+          <Camera
+            className="mx-auto mb-5 h-10 w-10 text-white/25"
+            strokeWidth={1.25}
+          />
+          <p className="font-display italic text-xl text-white/55">
             The archive is being curated. Check back shortly.
           </p>
         </div>
@@ -369,8 +355,7 @@ export default function AutoScrollGallery() {
 
               const { width, height } = sizeFor(url);
               const direction = Math.sign(distance);
-              const x =
-                direction * (stepX + (depth - 1) * stepX * 0.55) || 0;
+              const x = direction * (stepX + (depth - 1) * stepX * 0.55) || 0;
               const opacity =
                 depth === 0
                   ? 1
@@ -423,7 +408,7 @@ export default function AutoScrollGallery() {
                   {/* The photo */}
                   <div
                     className={cn(
-                      "relative h-full w-full overflow-hidden rounded-[18px] md:rounded-[26px]",
+                      "relative h-full w-full overflow-hidden rounded-sm",
                       "shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10",
                     )}
                   >
@@ -456,7 +441,7 @@ export default function AutoScrollGallery() {
                     />
 
                     {depth === 0 && (
-                      <span className="pointer-events-none absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition-all duration-500 group-hover:scale-110 group-hover:bg-white/25 sm:bottom-4 sm:right-4 sm:h-11 sm:w-11">
+                      <span className="pointer-events-none absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-ink/40 text-white backdrop-blur-md transition-colors duration-500 group-hover:bg-primary group-hover:border-primary sm:bottom-4 sm:right-4 sm:h-11 sm:w-11">
                         <Expand className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </span>
                     )}
@@ -465,7 +450,7 @@ export default function AutoScrollGallery() {
                   {/* Floor reflection */}
                   <div
                     aria-hidden
-                    className="absolute inset-x-0 top-full h-2/5 overflow-hidden rounded-t-[18px] md:rounded-t-[26px]"
+                    className="absolute inset-x-0 top-full h-2/5 overflow-hidden rounded-t-sm"
                     style={{
                       maskImage:
                         "linear-gradient(to bottom, rgba(0,0,0,0.32), transparent 72%)",
@@ -498,11 +483,11 @@ export default function AutoScrollGallery() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 z-60 w-8 bg-linear-to-r from-[#0b0b0f] via-[#0b0b0f]/70 to-transparent sm:w-16 md:w-40"
+            className="pointer-events-none absolute inset-y-0 left-0 z-60 w-8 bg-linear-to-r from-ink via-ink/70 to-transparent sm:w-16 md:w-40"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 z-60 w-8 bg-linear-to-l from-[#0b0b0f] via-[#0b0b0f]/70 to-transparent sm:w-16 md:w-40"
+            className="pointer-events-none absolute inset-y-0 right-0 z-60 w-8 bg-linear-to-l from-ink via-ink/70 to-transparent sm:w-16 md:w-40"
           />
 
           {/* Controls */}
@@ -512,7 +497,7 @@ export default function AutoScrollGallery() {
                 type="button"
                 onClick={() => step(-1)}
                 aria-label="Previous image"
-                className="absolute left-1 top-1/2 z-70 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition-all hover:scale-105 hover:bg-white/20 active:scale-95 sm:left-3 sm:h-12 sm:w-12 md:left-8 md:h-14 md:w-14"
+                className="absolute left-1 top-1/2 z-70 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-ink/40 text-white backdrop-blur-xl transition-colors hover:bg-primary hover:border-primary active:scale-95 sm:left-3 sm:h-12 sm:w-12 md:left-8 md:h-14 md:w-14"
               >
                 <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
@@ -520,7 +505,7 @@ export default function AutoScrollGallery() {
                 type="button"
                 onClick={() => step(1)}
                 aria-label="Next image"
-                className="absolute right-1 top-1/2 z-70 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition-all hover:scale-105 hover:bg-white/20 active:scale-95 sm:right-3 sm:h-12 sm:w-12 md:right-8 md:h-14 md:w-14"
+                className="absolute right-1 top-1/2 z-70 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-ink/40 text-white backdrop-blur-xl transition-colors hover:bg-primary hover:border-primary active:scale-95 sm:right-3 sm:h-12 sm:w-12 md:right-8 md:h-14 md:w-14"
               >
                 <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
@@ -534,7 +519,7 @@ export default function AutoScrollGallery() {
         <div className="relative mx-auto mt-12 flex max-w-md items-center gap-3 px-6 sm:gap-5 md:mt-16">
           <span
             aria-live="polite"
-            className="shrink-0 text-xs font-black tabular-nums tracking-widest text-white sm:text-sm"
+            className="shrink-0 font-display text-2xl leading-none tabular-nums lining-nums text-white"
           >
             {String(active + 1).padStart(2, "0")}
           </span>
@@ -546,7 +531,7 @@ export default function AutoScrollGallery() {
             />
           </div>
 
-          <span className="shrink-0 text-right text-xs font-black tabular-nums tracking-widest text-white/40 sm:text-sm">
+          <span className="shrink-0 text-right font-display text-2xl leading-none tabular-nums lining-nums text-white/40">
             {String(count).padStart(2, "0")}
           </span>
 
@@ -555,7 +540,7 @@ export default function AutoScrollGallery() {
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/15 sm:h-10 sm:w-10"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-primary hover:border-primary sm:h-10 sm:w-10"
             >
               {playing ? (
                 <Pause className="h-4 w-4" />
@@ -572,12 +557,12 @@ export default function AutoScrollGallery() {
         open={Boolean(lightbox)}
         onOpenChange={(open) => !open && setLightbox(null)}
       >
-        <DialogContent className="max-h-[95vh] max-w-[95vw] border-none bg-black/95 p-0 shadow-2xl backdrop-blur-2xl">
+        <DialogContent className="max-h-[95vh] max-w-[95vw] rounded-sm border-none bg-ink/95 p-0 shadow-2xl ring-1 ring-white/10 backdrop-blur-2xl">
           <VisuallyHidden>
             <DialogTitle>Gallery image preview</DialogTitle>
             <DialogDescription>
-              High resolution preview. Use the download button to save the
-              full resolution version.
+              High resolution preview. Use the download button to save the full
+              resolution version.
             </DialogDescription>
           </VisuallyHidden>
           <div className="relative flex h-[92vh] w-full items-center justify-center p-3 sm:h-[95vh] sm:p-4">
@@ -588,7 +573,7 @@ export default function AutoScrollGallery() {
                   alt="Full resolution gallery image"
                   width={1920}
                   height={1280}
-                  className="max-h-[calc(100%-4.5rem)] w-auto max-w-full rounded-xl object-contain shadow-2xl duration-500 animate-in zoom-in-95 sm:max-h-[calc(100%-5.5rem)]"
+                  className="max-h-[calc(100%-4.5rem)] w-auto max-w-full rounded-sm object-contain shadow-2xl duration-500 animate-in zoom-in-95 sm:max-h-[calc(100%-5.5rem)]"
                   unoptimized
                 />
 
@@ -597,7 +582,7 @@ export default function AutoScrollGallery() {
                     asChild
                     variant="secondary"
                     size="lg"
-                    className="h-12 w-full gap-2 rounded-full border border-white/20 bg-white/10 px-6 text-sm font-bold text-white shadow-2xl backdrop-blur-xl transition-all hover:bg-white/20 active:scale-95 sm:h-14 sm:w-auto sm:gap-3 sm:px-8 sm:text-base"
+                    className="h-12 w-full gap-2 rounded-full border border-primary bg-primary px-6 text-xs font-semibold uppercase tracking-[0.15em] text-white shadow-none transition-colors hover:bg-white hover:border-white hover:text-ink active:scale-95 sm:w-auto sm:gap-3 sm:px-8"
                   >
                     <a
                       href={originalGoogleImage(lightbox)}
@@ -605,7 +590,7 @@ export default function AutoScrollGallery() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <Download className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <Download className="h-4 w-4" />
                       <span>Save High Resolution Image</span>
                     </a>
                   </Button>

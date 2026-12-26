@@ -89,7 +89,7 @@ export function DocxImportButton({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={busy}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 text-xs font-semibold text-primary hover:bg-primary/5 disabled:opacity-50 cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-primary/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
       >
         {busy ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin" />

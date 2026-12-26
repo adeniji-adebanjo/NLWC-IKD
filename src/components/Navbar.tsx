@@ -153,8 +153,8 @@ export default function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
         isScrolled
-          ? "bg-white/80 backdrop-blur-xl shadow-lg shadow-black/5 py-3 border-b border-primary/10"
-          : "bg-white/70 backdrop-blur-md py-3",
+          ? "bg-paper/90 backdrop-blur-xl py-3 border-b border-ink/10"
+          : "bg-paper/70 backdrop-blur-md py-3 border-b border-transparent",
       )}
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -162,7 +162,7 @@ export default function Navbar() {
           {/* Logo */}
           <Link
             href="/"
-            className="relative z-10 transition-transform hover:scale-105 active:scale-95"
+            className="relative z-10 transition-opacity hover:opacity-80"
           >
             <Image
               src="/logo-512x512-transparent.png"
@@ -175,7 +175,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden xl:flex items-center space-x-2">
+          <div className="hidden xl:flex items-center gap-1">
             {NAVIGATION_DATA.map((item) => (
               <div
                 key={item.label}
@@ -187,21 +187,21 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "px-4 py-2 rounded-full text-sm font-bold transition-all relative overflow-hidden group",
+                      "relative px-3.5 py-2 text-[13px] font-medium tracking-wide transition-colors group",
                       isScrolled
                         ? pathname === item.href
-                          ? "text-primary"
-                          : "text-gray-600 hover:text-primary"
+                          ? "text-ink"
+                          : "text-ink/65 hover:text-primary"
                         : pathname === item.href
-                          ? "text-primary"
-                          : "text-black hover:text-black/80",
+                          ? "text-ink"
+                          : "text-ink/75 hover:text-primary",
                     )}
                   >
                     {item.label}
                     {pathname === item.href && (
                       <motion.div
                         layoutId="activeTab"
-                        className="absolute inset-0 bg-primary/10 rounded-full -z-10"
+                        className="absolute left-3.5 right-3.5 -bottom-0.5 h-0.5 bg-primary"
                         transition={{
                           type: "spring",
                           bounce: 0.3,
@@ -219,20 +219,20 @@ export default function Navbar() {
                       }
                       suppressHydrationWarning
                       className={cn(
-                        "flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold transition-all",
+                        "flex items-center gap-1 px-3.5 py-2 text-[13px] font-medium tracking-wide transition-colors",
                         isScrolled
                           ? activeDropdown === item.label
-                            ? "text-primary bg-primary/5"
-                            : "text-gray-600 hover:text-primary"
+                            ? "text-primary"
+                            : "text-ink/65 hover:text-primary"
                           : activeDropdown === item.label
-                            ? "text-primary bg-primary/5"
-                            : "text-black hover:text-primary",
+                            ? "text-primary"
+                            : "text-ink/75 hover:text-primary",
                       )}
                     >
                       {item.label}
                       <ChevronDown
                         className={cn(
-                          "w-4 h-4 transition-transform duration-300",
+                          "w-3.5 h-3.5 opacity-60 transition-transform duration-300",
                           activeDropdown === item.label && "rotate-180",
                         )}
                       />
@@ -247,7 +247,11 @@ export default function Navbar() {
                           transition={{ duration: 0.2 }}
                           className="absolute top-full left-0 pt-2 z-50"
                         >
-                          <div className="w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 p-2 overflow-hidden">
+                          <div className="relative w-64 bg-white rounded-sm shadow-xl shadow-ink/5 border border-ink/10 py-2 overflow-hidden">
+                            <span
+                              aria-hidden
+                              className="absolute left-0 top-0 h-0.5 w-12 bg-primary"
+                            />
                             {item.children?.map((child) => (
                               <Link
                                 key={child.label}
@@ -259,10 +263,10 @@ export default function Navbar() {
                                     : undefined
                                 }
                                 className={cn(
-                                  "block px-4 py-3 rounded-xl text-sm font-semibold transition-all hover:bg-primary/5 hover:text-primary",
+                                  "block px-5 py-2.5 font-display text-lg transition-colors hover:bg-paper hover:text-primary",
                                   pathname === child.href
-                                    ? "text-primary bg-primary/5"
-                                    : "text-gray-700",
+                                    ? "italic text-primary"
+                                    : "text-ink",
                                 )}
                               >
                                 {child.label}
@@ -283,13 +287,13 @@ export default function Navbar() {
             <Link
               href="/give"
               className={cn(
-                "hidden sm:flex items-center gap-2 h-10 px-5 rounded-full font-bold text-sm transition-all active:scale-95 shadow-lg shadow-primary/20",
+                "hidden sm:flex items-center gap-2 h-10 px-5 rounded-full text-[11px] font-semibold uppercase tracking-[0.15em] transition-colors active:scale-95",
                 isScrolled
-                  ? "bg-primary text-white hover:bg-primary/90"
-                  : "bg-white text-primary hover:bg-white/90",
+                  ? "bg-primary text-white hover:bg-ink"
+                  : "bg-primary text-white hover:bg-ink",
               )}
             >
-              <Heart className="w-4 h-4" />
+              <Heart className="w-3.5 h-3.5" />
               Give Now
             </Link>
 
@@ -300,20 +304,20 @@ export default function Navbar() {
                   <button
                     aria-label="Open menu"
                     className={cn(
-                      "p-2.5 rounded-xl transition-all active:scale-90",
+                      "flex h-10 w-10 items-center justify-center rounded-full border transition-colors active:scale-90",
                       isScrolled
-                        ? "bg-primary/10 text-primary"
-                        : "bg-black/5 text-black",
+                        ? "border-ink/15 text-ink hover:border-primary hover:text-primary"
+                        : "border-ink/15 text-ink hover:border-primary hover:text-primary",
                     )}
                   >
-                    <Menu className="w-6 h-6" />
+                    <Menu className="w-5 h-5" />
                   </button>
                 </SheetTrigger>
                 <SheetContent
                   side="right"
-                  className="w-full sm:w-[400px] p-0 border-none bg-white flex flex-col"
+                  className="w-full sm:w-[420px] p-0 border-none bg-paper flex flex-col"
                 >
-                  <SheetHeader className="p-6 border-b border-gray-100">
+                  <SheetHeader className="p-6 border-b border-ink/10">
                     <div className="flex items-center justify-between">
                       <SheetTitle>
                         <Link href="/">
@@ -333,7 +337,7 @@ export default function Navbar() {
                     <Accordion
                       type="single"
                       collapsible
-                      className="w-full space-y-2"
+                      className="w-full border-t border-ink/10"
                     >
                       {NAVIGATION_DATA.map((item, idx) => (
                         <motion.div
@@ -347,10 +351,10 @@ export default function Navbar() {
                               href={item.href}
                               onClick={() => setMobileOpen(false)}
                               className={cn(
-                                "flex w-full py-4 text-lg font-bold transition-all",
+                                "flex w-full py-4 font-display text-3xl border-b border-ink/10 transition-colors",
                                 pathname === item.href
-                                  ? "text-primary px-4 bg-primary/5 rounded-2xl"
-                                  : "text-gray-900 border-b border-gray-50",
+                                  ? "italic text-primary"
+                                  : "text-ink hover:text-primary",
                               )}
                             >
                               {item.label}
@@ -358,23 +362,23 @@ export default function Navbar() {
                           ) : (
                             <AccordionItem
                               value={`item-${idx}`}
-                              className="border-b border-gray-50"
+                              className="border-b border-ink/10"
                             >
-                              <AccordionTrigger className="text-lg font-bold py-4 hover:no-underline hover:text-primary">
+                              <AccordionTrigger className="font-display text-3xl font-normal text-ink py-4 hover:no-underline hover:text-primary data-[state=open]:italic data-[state=open]:text-primary">
                                 {item.label}
                               </AccordionTrigger>
                               <AccordionContent className="pb-4">
-                                <div className="grid gap-1 pl-4">
+                                <div className="grid gap-0.5 ml-1 border-l border-primary/40 pl-5">
                                   {item.children?.map((child) => (
                                     <Link
                                       key={child.label}
                                       href={child.href}
                                       onClick={() => setMobileOpen(false)}
                                       className={cn(
-                                        "block py-3 px-4 rounded-xl text-md font-semibold transition-all",
+                                        "block py-2 text-base font-medium transition-colors",
                                         pathname === child.href
-                                          ? "text-primary bg-primary/5"
-                                          : "text-gray-600 hover:text-primary",
+                                          ? "text-primary"
+                                          : "text-ink/65 hover:text-primary",
                                       )}
                                     >
                                       {child.label}
@@ -388,65 +392,71 @@ export default function Navbar() {
                       ))}
                     </Accordion>
 
-                    <div className="mt-8 space-y-4">
-                      <div className="p-6 rounded-[32px] bg-primary/5 border border-primary/10 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-                          <Heart className="w-12 h-12 text-primary fill-primary" />
+                    <div className="mt-10 space-y-4">
+                      <div className="p-6 rounded-sm bg-ink text-white relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-5 opacity-30">
+                          <Heart
+                            className="w-8 h-8 text-primary"
+                            strokeWidth={1.25}
+                          />
                         </div>
-                        <h4 className="font-bold text-gray-900 mb-2">
+                        <h4 className="font-display text-2xl text-white mb-2">
                           Support Our Mission
                         </h4>
-                        <p className="text-sm text-gray-600 mb-4 font-medium">
+                        <p className="font-display text-base italic text-white/65 mb-5">
                           Honour the Lord with your substance and firstfruits.
                         </p>
                         <Link
                           href="/give"
                           onClick={() => setMobileOpen(false)}
-                          className="inline-flex items-center h-12 px-6 rounded-full bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-95"
+                          className="inline-flex items-center h-11 px-6 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-white hover:text-ink transition-colors active:scale-95"
                         >
                           Give Now
                         </Link>
                       </div>
 
-                      <div className="p-6 rounded-[32px] bg-gray-50 border border-gray-100 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-                          <MapPin className="w-12 h-12 text-gray-400" />
+                      <div className="p-6 rounded-sm bg-white border border-ink/10 relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-5 opacity-40">
+                          <MapPin
+                            className="w-8 h-8 text-primary"
+                            strokeWidth={1.25}
+                          />
                         </div>
-                        <h4 className="font-bold text-gray-900 mb-2">
+                        <h4 className="font-display text-2xl text-ink mb-2">
                           Visit Us This Sunday
                         </h4>
-                        <p className="text-sm text-gray-600 mb-4 font-medium">
+                        <p className="text-sm text-ink/60 mb-5 tabular-nums">
                           8:00 AM @ Church Auditorium, Ikorodu
                         </p>
                         <Link
                           href="/contact"
                           onClick={() => setMobileOpen(false)}
-                          className="inline-flex items-center h-12 px-6 rounded-full bg-black text-white font-bold text-sm shadow-lg shadow-black/20 hover:shadow-black/30 transition-all active:scale-95"
+                          className="inline-flex items-center h-11 px-6 rounded-full border border-ink/20 text-ink text-[11px] font-semibold uppercase tracking-[0.15em] hover:border-primary hover:text-primary transition-colors active:scale-95"
                         >
                           Get Directions
                         </Link>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 mt-8">
+                      <div className="grid grid-cols-2 gap-3 mt-6">
                         <a
                           href={phone ? `tel:${phone.raw}` : "#"}
-                          className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-gray-100 hover:bg-gray-50 transition-colors shadow-sm"
+                          className="flex items-center gap-3 p-3.5 rounded-sm bg-white border border-ink/10 hover:border-primary transition-colors"
                         >
-                          <div className="w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center text-primary">
-                            <Phone className="w-5 h-5" />
+                          <div className="w-9 h-9 rounded-full border border-ink/15 flex items-center justify-center text-primary">
+                            <Phone className="w-4 h-4" />
                           </div>
-                          <span className="text-sm font-bold text-gray-900">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-ink">
                             Call Us
                           </span>
                         </a>
                         <a
                           href={email ? `mailto:${email.raw}` : "#"}
-                          className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-gray-100 hover:bg-gray-50 transition-colors shadow-sm"
+                          className="flex items-center gap-3 p-3.5 rounded-sm bg-white border border-ink/10 hover:border-primary transition-colors"
                         >
-                          <div className="w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center text-primary">
-                            <Mail className="w-5 h-5" />
+                          <div className="w-9 h-9 rounded-full border border-ink/15 flex items-center justify-center text-primary">
+                            <Mail className="w-4 h-4" />
                           </div>
-                          <span className="text-sm font-bold text-gray-900">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-ink">
                             Email
                           </span>
                         </a>
@@ -454,8 +464,8 @@ export default function Navbar() {
                     </div>
                   </div>
 
-                  <div className="p-6 border-t border-gray-100 bg-gray-50/50">
-                    <div className="flex items-center justify-center gap-6">
+                  <div className="p-6 border-t border-dashed border-ink/15 bg-paper">
+                    <div className="flex items-center justify-center gap-3">
                       {SOCIAL_LINKS.map((social) => (
                         <a
                           key={social.label}
@@ -463,9 +473,9 @@ export default function Navbar() {
                           href={social.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-gray-600 hover:text-primary shadow-sm hover:shadow-md transition-all active:scale-90"
+                          className="w-11 h-11 rounded-full border border-ink/15 flex items-center justify-center text-ink/70 hover:border-primary hover:text-primary transition-colors active:scale-90"
                         >
-                          <social.icon className="w-5 h-5" />
+                          <social.icon className="w-4 h-4" />
                         </a>
                       ))}
                     </div>

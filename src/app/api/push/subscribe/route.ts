@@ -12,10 +12,19 @@ async function readEndpoint(req: NextRequest) {
   } | null;
   const endpoint = typeof body?.endpoint === "string" ? body.endpoint : "";
   if (!endpoint || endpoint.length > 2048 || !isAllowedPushEndpoint(endpoint)) {
-    return { error: NextResponse.json({ error: "Invalid push subscription" }, { status: 400 }) };
+    return {
+      error: NextResponse.json(
+        { error: "Invalid push subscription" },
+        { status: 400 },
+      ),
+    };
   }
-  const str = (v: unknown) => (typeof v === "string" ? v.slice(0, 256) : undefined);
-  return { endpoint, keys: { p256dh: str(body?.keys?.p256dh), auth: str(body?.keys?.auth) } };
+  const str = (v: unknown) =>
+    typeof v === "string" ? v.slice(0, 256) : undefined;
+  return {
+    endpoint,
+    keys: { p256dh: str(body?.keys?.p256dh), auth: str(body?.keys?.auth) },
+  };
 }
 
 /** POST /api/push/subscribe: this browser wants service reminders. */
@@ -29,7 +38,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ subscribed: true }, { status: 201 });
   } catch (err) {
     console.error("[push/subscribe] save failed:", err);
-    return NextResponse.json({ error: "Could not save the subscription" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Could not save the subscription" },
+      { status: 500 },
+    );
   }
 }
 
@@ -44,6 +56,9 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ subscribed: false });
   } catch (err) {
     console.error("[push/subscribe] delete failed:", err);
-    return NextResponse.json({ error: "Could not remove the subscription" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Could not remove the subscription" },
+      { status: 500 },
+    );
   }
 }

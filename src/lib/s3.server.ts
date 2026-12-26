@@ -4,7 +4,7 @@
 //
 // Config: S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_REGION (default
 // us-east-2) and S3_BUCKET (default nlwc-ikorodu). Not the standard AWS_*
-// names: Netlify (which runs the site on AWS Lambda) reserves those. The
+// names: Netlify (one of the site's hosts, built on AWS Lambda) reserves those. The
 // AWS_* names are still read as a fallback for local .env files. The key's IAM user
 // only needs s3:PutObject / GetObject / DeleteObject on the prefixes it
 // writes (e.g. Daily_Devotionals/*).
@@ -247,31 +247,6 @@ export function presignPut(
     url: `${objectUrl(config, key)}?${canonicalQuery(query)}&X-Amz-Signature=${signature}`,
     headers,
   };
-}
-
-/** The bucket's CORS rules (XML), or null when it has none. */
-export async function getBucketCors(config: S3Config): Promise<string | null> {
-  const res = await s3Request(config, "GET", "", { query: { cors: "" } });
-  if (res.status === 404) return null; // NoSuchCORSConfiguration
-  if (!res.ok) throw await failure(res, "S3 get CORS");
-  return res.text();
-}
-
-/** Replace the bucket's CORS rules (needs s3:PutBucketCORS). */
-export async function putBucketCors(
-  config: S3Config,
-  xml: string,
-): Promise<void> {
-  const body = Buffer.from(xml);
-  const res = await s3Request(config, "PUT", "", {
-    body,
-    query: { cors: "" },
-    headers: {
-      "content-type": "application/xml",
-      "content-md5": createHash("md5").update(body).digest("base64"),
-    },
-  });
-  if (!res.ok) throw await failure(res, "S3 put CORS");
 }
 
 /**

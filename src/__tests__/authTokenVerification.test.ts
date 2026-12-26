@@ -73,7 +73,9 @@ describe("verifyAuthHeader — forged token rejection", () => {
 
   it("rejects a forged token claiming a far-future expiry", async () => {
     const result = await verifyAuthHeader(
-      requestWith(forgeToken({ exp: Math.floor(Date.now() / 1000) + 10_000_000 })),
+      requestWith(
+        forgeToken({ exp: Math.floor(Date.now() / 1000) + 10_000_000 }),
+      ),
     );
     expect(result.isValid).toBe(false);
   });

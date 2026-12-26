@@ -17,8 +17,7 @@ export default function ShareButton({
 }: ShareButtonProps) {
   const handleShare = () => {
     // Use the current page URL instead of the WordPress source URL
-    const shareUrl =
-      typeof window !== "undefined" ? window.location.href : url;
+    const shareUrl = typeof window !== "undefined" ? window.location.href : url;
 
     if (typeof window !== "undefined" && navigator.share) {
       navigator

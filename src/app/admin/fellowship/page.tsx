@@ -36,7 +36,7 @@ import type {
 type ModalMode = "create" | "edit" | null;
 
 const inputClass =
-  "w-full h-11 px-4 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all";
+  "w-full h-11 px-4 rounded-sm border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";
 
 // ──────────────────────────────────────────────
 // Center Form Modal
@@ -58,16 +58,23 @@ function CenterModal({
   onSave: (data: FellowshipCenterInput & { id?: string }) => void;
   saving: boolean;
 }) {
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
-  const [coordinator, setCoordinator] = useState("");
-  const [meetingTime, setMeetingTime] = useState("Every Sunday, 6:00 PM");
-  const [mapLink, setMapLink] = useState("");
-  const [whatsappLink, setWhatsappLink] = useState("");
-  const [lat, setLat] = useState("");
-  const [lng, setLng] = useState("");
-  const [areaKeywords, setAreaKeywords] = useState("");
-  const [active, setActive] = useState(true);
+  // The form starts from the center being edited. The page gives each center
+  // its own `key`, so switching center starts a fresh form.
+  const initial = mode === "edit" ? center : null;
+  const [name, setName] = useState(initial?.name ?? "");
+  const [address, setAddress] = useState(initial?.address ?? "");
+  const [coordinator, setCoordinator] = useState(initial?.coordinator ?? "");
+  const [meetingTime, setMeetingTime] = useState(
+    initial?.meetingTime ?? "Every Sunday, 6:00 PM",
+  );
+  const [mapLink, setMapLink] = useState(initial?.mapLink ?? "");
+  const [whatsappLink, setWhatsappLink] = useState(initial?.whatsappLink ?? "");
+  const [lat, setLat] = useState(initial ? String(initial.lat) : "");
+  const [lng, setLng] = useState(initial ? String(initial.lng) : "");
+  const [areaKeywords, setAreaKeywords] = useState(
+    (initial?.areaKeywords || []).join(", "),
+  );
+  const [active, setActive] = useState(initial?.active ?? true);
   // Coordinates read from the map link, kept to check the typed ones against.
   const [linkCoords, setLinkCoords] = useState<{
     link: string;
@@ -84,40 +91,37 @@ function CenterModal({
    * the source of truth.
    */
   /** Coordinates of the place in `link` (null + toast unless `quiet`). */
-  const resolveLink = useCallback(
-    async (link: string, quiet: boolean) => {
-      setResolving(true);
-      try {
-        const res = await authFetch("/api/fellowship/resolve-map", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: link }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          if (!quiet) {
-            toast.error("Couldn't read coordinates from the link", {
-              description: data.error,
-            });
-          }
-          return null;
+  const resolveLink = useCallback(async (link: string, quiet: boolean) => {
+    setResolving(true);
+    try {
+      const res = await authFetch("/api/fellowship/resolve-map", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: link }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (!quiet) {
+          toast.error("Couldn't read coordinates from the link", {
+            description: data.error,
+          });
         }
-        const coords = {
-          link,
-          lat: Number(data.lat.toFixed(6)),
-          lng: Number(data.lng.toFixed(6)),
-        };
-        setLinkCoords(coords);
-        return coords;
-      } catch {
-        if (!quiet) toast.error("Couldn't reach the server");
         return null;
-      } finally {
-        setResolving(false);
       }
-    },
-    [],
-  );
+      const coords = {
+        link,
+        lat: Number(data.lat.toFixed(6)),
+        lng: Number(data.lng.toFixed(6)),
+      };
+      setLinkCoords(coords);
+      return coords;
+    } catch {
+      if (!quiet) toast.error("Couldn't reach the server");
+      return null;
+    } finally {
+      setResolving(false);
+    }
+  }, []);
 
   const fillFromLink = useCallback(async () => {
     const link = mapLink.trim();
@@ -153,33 +157,6 @@ function CenterModal({
     return km > 0.2 ? km : null;
   })();
 
-  useEffect(() => {
-    if (center && mode === "edit") {
-      setName(center.name);
-      setAddress(center.address);
-      setCoordinator(center.coordinator);
-      setMeetingTime(center.meetingTime);
-      setMapLink(center.mapLink);
-      setWhatsappLink(center.whatsappLink);
-      setLat(String(center.lat));
-      setLng(String(center.lng));
-      setAreaKeywords((center.areaKeywords || []).join(", "));
-      setActive(center.active);
-    } else {
-      setName("");
-      setAddress("");
-      setCoordinator("");
-      setMeetingTime("Every Sunday, 6:00 PM");
-      setMapLink("");
-      setWhatsappLink("");
-      setLat("");
-      setLng("");
-      setAreaKeywords("");
-      setActive(true);
-    }
-    setLinkCoords(null);
-  }, [center, mode]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const latNum = Number(lat);
@@ -196,7 +173,12 @@ function CenterModal({
       toast.error("WhatsApp link must start with http(s)://");
       return;
     }
-    if (!lat.trim() || !lng.trim() || Number.isNaN(latNum) || Number.isNaN(lngNum)) {
+    if (
+      !lat.trim() ||
+      !lng.trim() ||
+      Number.isNaN(latNum) ||
+      Number.isNaN(lngNum)
+    ) {
       toast.error("Latitude and longitude must be numbers", {
         description: "They power the “find a center near me” prompt.",
       });
@@ -207,7 +189,11 @@ function CenterModal({
     if (mismatchKm !== null) {
       const proceed = await showConfirm(
         `The latitude/longitude are ${mismatchKm.toFixed(1)} km from the place in the Google Maps link. The "nearest center" prompt uses the latitude/longitude, so visitors may be pointed to the wrong center. Save anyway?`,
-        { title: "Coordinates don't match the map link", variant: "warning", confirmLabel: "Save anyway" },
+        {
+          title: "Coordinates don't match the map link",
+          variant: "warning",
+          confirmLabel: "Save anyway",
+        },
       );
       if (!proceed) return;
     }
@@ -234,10 +220,12 @@ function CenterModal({
 
   return (
     <ModalShell onClose={onClose} className="max-w-2xl">
-      <div className="sticky top-0 bg-white border-b border-gray-100 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
-        <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+      <div className="sticky top-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
+        <h2 className="font-display text-xl sm:text-2xl text-gray-900 flex items-center gap-2">
           <Home className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-          {mode === "create" ? "Add Fellowship Center" : "Edit Fellowship Center"}
+          {mode === "create"
+            ? "Add Fellowship Center"
+            : "Edit Fellowship Center"}
         </h2>
         <button
           onClick={onClose}
@@ -249,7 +237,7 @@ function CenterModal({
 
       <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
             Center Name <span className="text-red-400">*</span>
           </label>
           <input
@@ -263,14 +251,14 @@ function CenterModal({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
             Address <span className="text-red-400">*</span>
           </label>
           <textarea
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             rows={2}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-y"
+            className="w-full px-4 py-2.5 rounded-sm border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors resize-y"
             placeholder="Street, landmark / bus stop, area, Ikorodu."
             required
           />
@@ -278,7 +266,7 @@ function CenterModal({
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
               Coordinator <span className="text-red-400">*</span>
             </label>
             <input
@@ -291,7 +279,7 @@ function CenterModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
               Meeting Time
             </label>
             <input
@@ -306,7 +294,7 @@ function CenterModal({
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
               Google Maps Link <span className="text-red-400">*</span>
             </label>
             <input
@@ -326,7 +314,7 @@ function CenterModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
               Coordinator WhatsApp Link <span className="text-red-400">*</span>
             </label>
             <input
@@ -343,7 +331,7 @@ function CenterModal({
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
               Latitude <span className="text-red-400">*</span>
             </label>
             <input
@@ -358,7 +346,7 @@ function CenterModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
               Longitude <span className="text-red-400">*</span>
             </label>
             <input
@@ -374,7 +362,7 @@ function CenterModal({
           </div>
         </div>
         <div className="-mt-2 flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between">
-          <p className="text-xs text-gray-400">
+          <p className="text-xs italic text-gray-500">
             Coordinates drive the “find a center near me” prompt. They fill in
             automatically from the Google Maps link — use the place&apos;s own
             share link so they point at the exact building.
@@ -383,7 +371,7 @@ function CenterModal({
             type="button"
             onClick={() => void fillFromLink()}
             disabled={!mapLink.trim() || resolving}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 text-xs font-semibold text-primary hover:bg-primary/5 disabled:opacity-50 cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-primary/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary hover:bg-primary/5 disabled:opacity-50 cursor-pointer"
           >
             {resolving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -394,7 +382,7 @@ function CenterModal({
           </button>
         </div>
         {mismatchKm !== null && (
-          <p className="-mt-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          <p className="-mt-1 text-xs font-medium text-amber-700 bg-amber-50 border-l-2 border-amber-400 rounded-sm px-3 py-2">
             These coordinates are {mismatchKm.toFixed(1)} km from the place in
             the map link, so &ldquo;nearest center&rdquo; may recommend the
             wrong center. Click <strong>Fill from map link</strong> to correct
@@ -403,7 +391,7 @@ function CenterModal({
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 mb-1.5">
             Area Keywords
           </label>
           <input
@@ -413,12 +401,12 @@ function CenterModal({
             className={inputClass}
             placeholder="irawo, alafia, ikorodu road"
           />
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-xs italic text-gray-500">
             Comma-separated nearby areas and landmarks (optional).
           </p>
         </div>
 
-        <label className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100 cursor-pointer">
+        <label className="flex items-center gap-3 p-3 rounded-sm bg-gray-50 border border-gray-200 cursor-pointer">
           <input
             type="checkbox"
             checked={active}
@@ -434,14 +422,14 @@ function CenterModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-xl transition cursor-pointer"
+            className="h-10 px-5 rounded-full border border-gray-300 text-xs font-semibold uppercase tracking-[0.12em] text-gray-700 hover:border-primary hover:text-primary transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-primary rounded-xl hover:bg-primary/90 transition disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-2 h-10 px-6 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition disabled:opacity-50 cursor-pointer"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -507,7 +495,9 @@ export default function FellowshipAdminPage() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || (isEdit ? "Update failed" : "Create failed"));
+        throw new Error(
+          err.error || (isEdit ? "Update failed" : "Create failed"),
+        );
       }
       toast.success(isEdit ? "Center updated" : "Center created", {
         description: `"${rest.name}" ${isEdit ? "has been updated" : "is now listed on the website"}.`,
@@ -573,7 +563,11 @@ export default function FellowshipAdminPage() {
   const handleDelete = async (center: FellowshipCenterRecord) => {
     const confirmed = await showConfirm(
       `Delete "${center.name}"? It will disappear from the website immediately.`,
-      { title: "Delete Fellowship Center", variant: "warning", confirmLabel: "Delete" },
+      {
+        title: "Delete Fellowship Center",
+        variant: "warning",
+        confirmLabel: "Delete",
+      },
     );
     if (!confirmed) return;
     try {
@@ -609,25 +603,25 @@ export default function FellowshipAdminPage() {
   return (
     <div className="min-h-screen p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto overflow-x-hidden">
       {/* Page header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg shadow-primary/20">
-            <Home className="w-5 h-5 text-white" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-gray-200">
+        <div className="flex items-center gap-4">
+          <div className="w-11 h-11 rounded-full border border-gray-200 bg-white flex items-center justify-center">
+            <Home className="w-5 h-5 text-primary" strokeWidth={1.5} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-              House Fellowship
+            <h1 className="font-display text-3xl sm:text-4xl leading-tight text-gray-900">
+              House <em className="italic text-primary">Fellowship</em>
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Centers listed on /fellowship and used by the &ldquo;near me&rdquo;
-              prompt
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">
+              Centers listed on /fellowship and used by the &ldquo;near
+              me&rdquo; prompt
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchCenters}
-            className="p-2 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-primary hover:text-primary transition cursor-pointer"
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -637,7 +631,7 @@ export default function FellowshipAdminPage() {
               setEditing(null);
               setModalMode("create");
             }}
-            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-primary rounded-xl hover:bg-primary/90 transition cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 h-10 px-4 sm:px-5 rounded-full bg-primary text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             Add Center
@@ -675,10 +669,10 @@ export default function FellowshipAdminPage() {
 
       {centers.length === 0 ? (
         <div className="text-center py-20">
-          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
-            <Home className="w-8 h-8 text-gray-300" />
+          <div className="w-16 h-16 rounded-full border border-gray-200 flex items-center justify-center mx-auto mb-4">
+            <Home className="w-7 h-7 text-gray-300" strokeWidth={1.5} />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-1">
+          <h3 className="font-display text-2xl text-gray-900 mb-1">
             No fellowship centers yet
           </h3>
           <p className="text-muted-foreground text-sm">
@@ -695,9 +689,9 @@ export default function FellowshipAdminPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className={`rounded-2xl border overflow-hidden transition-all ${
+                className={`rounded-sm border overflow-hidden transition-colors ${
                   center.active
-                    ? "bg-white border-gray-100 shadow-sm hover:shadow-md"
+                    ? "bg-white border-gray-200 hover:border-primary/40"
                     : "bg-gray-50 border-gray-200 opacity-60"
                 }`}
               >
@@ -708,7 +702,7 @@ export default function FellowshipAdminPage() {
                       <button
                         onClick={() => handleMove(index, -1)}
                         disabled={index === 0}
-                        className="p-1 rounded-md text-gray-300 hover:text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                        className="p-1 rounded-full text-gray-300 hover:text-primary hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                         title="Move up"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -716,31 +710,34 @@ export default function FellowshipAdminPage() {
                       <button
                         onClick={() => handleMove(index, 1)}
                         disabled={index === centers.length - 1}
-                        className="p-1 rounded-md text-gray-300 hover:text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+                        className="p-1 rounded-full text-gray-300 hover:text-primary hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
                         title="Move down"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                      <Home className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-gray-200 flex items-center justify-center shrink-0">
+                      <Home
+                        className="w-4 h-4 sm:w-5 sm:h-5 text-primary"
+                        strokeWidth={1.5}
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold text-gray-900 text-sm">
+                        <h3 className="font-display text-lg sm:text-xl leading-tight text-gray-900">
                           {center.name}
                         </h3>
                         {!center.active && (
-                          <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-gray-200 text-gray-600 rounded-full border border-gray-300">
+                          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 text-gray-600 rounded-full border border-gray-300">
                             Hidden
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] sm:text-sm text-muted-foreground flex items-start gap-1 mt-0.5">
+                      <p className="text-[11px] sm:text-sm text-gray-500 flex items-start gap-1 mt-1">
                         <MapPin className="w-3 h-3 shrink-0 mt-0.5" />
                         <span className="line-clamp-2">{center.address}</span>
                       </p>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5 text-[10px] sm:text-xs text-gray-400">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 mt-1.5 text-[10px] sm:text-xs text-gray-400">
                         <span className="flex items-center gap-1">
                           <User className="w-3 h-3 shrink-0" />
                           {center.coordinator}
@@ -774,8 +771,10 @@ export default function FellowshipAdminPage() {
                   <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 self-end sm:self-center">
                     <button
                       onClick={() => handleToggleActive(center)}
-                      className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
-                      title={center.active ? "Hide from website" : "Show on website"}
+                      className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
+                      title={
+                        center.active ? "Hide from website" : "Show on website"
+                      }
                     >
                       {center.active ? (
                         <ToggleRight className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
@@ -788,14 +787,14 @@ export default function FellowshipAdminPage() {
                         setEditing(center);
                         setModalMode("edit");
                       }}
-                      className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                      className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition cursor-pointer"
                       title="Edit"
                     >
                       <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" />
                     </button>
                     <button
                       onClick={() => handleDelete(center)}
-                      className="p-1.5 sm:p-2 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                      className="p-1.5 sm:p-2 rounded-full hover:bg-red-50 transition cursor-pointer"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
@@ -811,6 +810,7 @@ export default function FellowshipAdminPage() {
       <AnimatePresence>
         {modalMode && (
           <CenterModal
+            key={editing?.id ?? "new"}
             mode={modalMode}
             center={editing}
             nextOrder={centers.length}

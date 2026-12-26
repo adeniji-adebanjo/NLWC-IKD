@@ -208,23 +208,26 @@ export default function ManualsList({
   return (
     <div className="space-y-8">
       {/* Search Bar */}
-      <div className="relative max-w-xl mx-auto px-2">
-        <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+      <div className="relative">
+        <Search
+          className="absolute left-0 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/40"
+          strokeWidth={1.5}
+        />
         <input
           type="text"
           aria-label="Search manuals"
           placeholder="Search manuals..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full h-14 pl-14 pr-14 rounded-2xl border border-gray-200 bg-white focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all text-gray-900 shadow-sm placeholder:text-muted-foreground"
+          className="w-full h-12 sm:h-14 pl-8 pr-14 border-0 border-b-2 border-ink/15 bg-transparent focus:outline-none focus:border-primary transition-colors text-ink placeholder:text-ink/40 font-display text-lg sm:text-2xl"
         />
         {/* Filter toggle button */}
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className={`absolute right-6 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-xl transition-all ${
+          className={`absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full border transition-colors ${
             showFilters || selectedSeries
-              ? "bg-amber-500 text-white"
-              : "bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-600"
+              ? "bg-ink text-white border-ink"
+              : "border-ink/15 text-ink/60 hover:border-ink hover:text-ink"
           }`}
           title="Filter by series"
           aria-label="Toggle series filter"
@@ -243,16 +246,16 @@ export default function ManualsList({
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <div className="max-w-4xl mx-auto px-2">
-              <div className="flex items-center gap-2 mb-3">
-                <BookMarked className="w-4 h-4 text-amber-600" />
-                <span className="text-sm font-bold text-gray-700">
+            <div className="p-4 sm:p-5 bg-white rounded-sm border border-ink/10">
+              <div className="flex items-center gap-3 mb-4">
+                <span aria-hidden className="h-px w-8 bg-primary" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
                   Filter by Series
                 </span>
                 {selectedSeries && (
                   <button
                     onClick={() => setSelectedSeries("")}
-                    className="ml-auto flex items-center gap-1 text-xs text-gray-500 hover:text-red-500 transition-colors"
+                    className="ml-auto flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-primary hover:text-ink transition-colors"
                   >
                     <X className="w-3 h-3" />
                     Clear
@@ -266,10 +269,10 @@ export default function ManualsList({
                     <button
                       key={theme}
                       onClick={() => setSelectedSeries(isSelected ? "" : theme)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
                         isSelected
-                          ? "bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-500/20"
-                          : "bg-white text-gray-600 border-gray-200 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50"
+                          ? "bg-ink text-white border-ink"
+                          : "bg-transparent text-ink/65 border-ink/15 hover:border-ink hover:text-ink"
                       }`}
                       title={theme}
                     >
@@ -285,13 +288,13 @@ export default function ManualsList({
 
       {/* Active Filter Badge */}
       {selectedSeries && !showFilters && (
-        <div className="max-w-4xl mx-auto px-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-sm text-amber-700">
-            <BookMarked className="w-3.5 h-3.5" />
+        <div>
+          <div className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-full border border-primary/40 text-xs font-semibold text-primary">
+            <BookMarked className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span className="font-medium">{shortenTheme(selectedSeries)}</span>
             <button
               onClick={() => setSelectedSeries("")}
-              className="ml-1 w-5 h-5 flex items-center justify-center rounded-full hover:bg-amber-200 transition-colors"
+              className="ml-1 w-5 h-5 flex items-center justify-center rounded-full hover:bg-primary hover:text-white transition-colors"
             >
               <X className="w-3 h-3" />
             </button>
@@ -302,8 +305,8 @@ export default function ManualsList({
       {/* Loading State */}
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="w-10 h-10 text-amber-500 animate-spin mb-4" />
-          <p className="text-muted-foreground font-medium text-lg">
+          <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
+          <p className="font-display italic text-ink/60 text-xl">
             Loading manuals...
           </p>
         </div>
@@ -312,13 +315,13 @@ export default function ManualsList({
       {/* Error State */}
       {isError && (
         <div className="flex flex-col items-center justify-center py-20 text-center px-4">
-          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6 shadow-inner">
-            <BookMarked className="w-10 h-10 text-red-500" />
+          <div className="w-16 h-16 rounded-full border border-red-300 flex items-center justify-center mb-6">
+            <BookMarked className="w-7 h-7 text-red-500" strokeWidth={1.5} />
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">
+          <h3 className="font-display text-3xl text-ink mb-2">
             Failed to load manuals
           </h3>
-          <p className="text-muted-foreground max-w-xs">
+          <p className="text-ink/55 max-w-xs">
             {error instanceof Error ? error.message : "Please try again later."}
           </p>
         </div>
@@ -333,7 +336,7 @@ export default function ManualsList({
       {!isLoading && !isError && manuals.length > 0 && (
         <div className="flex items-center justify-end">
           <div
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-gray-100 border border-gray-200"
+            className="inline-flex items-center gap-1 p-1 rounded-full border border-ink/15"
             role="tablist"
             aria-label="Manuals view"
           >
@@ -341,10 +344,10 @@ export default function ManualsList({
               role="tab"
               aria-selected={viewMode === "grid"}
               onClick={() => setViewMode("grid")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
                 viewMode === "grid"
-                  ? "bg-white text-amber-600 shadow-sm"
-                  : "text-gray-500 hover:text-amber-600"
+                  ? "bg-ink text-white"
+                  : "text-ink/55 hover:text-ink"
               }`}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -354,10 +357,10 @@ export default function ManualsList({
               role="tab"
               aria-selected={viewMode === "grouped"}
               onClick={() => setViewMode("grouped")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
                 viewMode === "grouped"
-                  ? "bg-white text-amber-600 shadow-sm"
-                  : "text-gray-500 hover:text-amber-600"
+                  ? "bg-ink text-white"
+                  : "text-ink/55 hover:text-ink"
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -368,53 +371,53 @@ export default function ManualsList({
       )}
 
       {/* Grouped-by-theme view */}
-      {!isLoading && !isError && manuals.length > 0 && viewMode === "grouped" && (
-        <div className="space-y-12">
-          {themeGroups.map((group) => (
-            <section key={group.theme} className="space-y-5">
-              {/* Theme heading — only meaningful when it labels the lessons
+      {!isLoading &&
+        !isError &&
+        manuals.length > 0 &&
+        viewMode === "grouped" && (
+          <div className="space-y-12">
+            {themeGroups.map((group) => (
+              <section key={group.theme} className="space-y-5">
+                {/* Theme heading — only meaningful when it labels the lessons
                   below (skipped for the catch-all "More Manuals" bucket when
                   it's the only group). */}
-              {!(
-                group.theme === "More Manuals" && themeGroups.length === 1
-              ) && (
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 shrink-0 rounded-xl bg-amber-500/10 flex items-center justify-center">
-                      <BookMarked className="w-4.5 h-4.5 text-amber-600" />
+                {!(
+                  group.theme === "More Manuals" && themeGroups.length === 1
+                ) && (
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="min-w-0">
+                        <h2
+                          className="font-display font-medium text-2xl sm:text-3xl text-ink truncate"
+                          title={group.theme}
+                        >
+                          {group.theme}
+                        </h2>
+                        <p className="mt-1 text-[11px] text-primary font-semibold uppercase tracking-[0.2em]">
+                          {group.items.length}{" "}
+                          {group.items.length === 1 ? "lesson" : "lessons"}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h2
-                        className="text-base sm:text-lg font-bold text-gray-900 truncate"
-                        title={group.theme}
-                      >
-                        {group.theme}
-                      </h2>
-                      <p className="text-[11px] sm:text-xs text-amber-600 font-semibold uppercase tracking-wider">
-                        {group.items.length}{" "}
-                        {group.items.length === 1 ? "lesson" : "lessons"}
-                      </p>
-                    </div>
+                    <div className="h-px flex-1 bg-ink/10" />
                   </div>
-                  <div className="h-px flex-1 bg-linear-to-r from-amber-200 to-transparent" />
-                </div>
-              )}
+                )}
 
-              <AnimatePresence mode="wait">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                  {group.items.map((manual) => (
-                    <ManualCard
-                      key={manual.id}
-                      manual={manual}
-                      searchQuery={debouncedSearch}
-                    />
-                  ))}
-                </div>
-              </AnimatePresence>
-            </section>
-          ))}
-        </div>
-      )}
+                <AnimatePresence mode="wait">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    {group.items.map((manual) => (
+                      <ManualCard
+                        key={manual.id}
+                        manual={manual}
+                        searchQuery={debouncedSearch}
+                      />
+                    ))}
+                  </div>
+                </AnimatePresence>
+              </section>
+            ))}
+          </div>
+        )}
 
       {/* Flat cards view */}
       {!isLoading && !isError && manuals.length > 0 && viewMode === "grid" && (
@@ -434,13 +437,13 @@ export default function ManualsList({
       {/* Empty State */}
       {!isLoading && !isError && manuals.length === 0 && (
         <div className="py-20 text-center">
-          <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-            <BookMarked className="w-10 h-10 text-gray-300" />
+          <div className="w-16 h-16 rounded-full border border-ink/10 flex items-center justify-center mx-auto mb-6">
+            <BookMarked className="w-7 h-7 text-ink/30" strokeWidth={1.5} />
           </div>
-          <h3 className="text-xl font-bold text-gray-900 mb-2">
+          <h3 className="font-display text-3xl text-ink mb-2">
             No manuals found
           </h3>
-          <p className="text-muted-foreground">
+          <p className="text-ink/55">
             {debouncedSearch || selectedSeries
               ? `No results for ${[debouncedSearch && `"${debouncedSearch}"`, selectedSeries && `series "${shortenTheme(selectedSeries)}"`].filter(Boolean).join(" in ")}`
               : "Check back later for new content."}
@@ -451,7 +454,7 @@ export default function ManualsList({
                 setSearch("");
                 setSelectedSeries("");
               }}
-              className="mt-6 px-6 py-2 rounded-full bg-amber-500/10 text-amber-600 font-bold hover:bg-amber-500/20 transition-colors"
+              className="mt-6 px-6 py-3 rounded-full border border-ink/15 text-xs font-semibold uppercase tracking-[0.15em] text-ink hover:border-primary hover:text-primary transition-colors"
             >
               Clear filters
             </button>
@@ -466,13 +469,13 @@ export default function ManualsList({
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-amber-500 hover:text-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               aria-label="Previous Page"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 px-2">
               {Array.from(
                 { length: Math.min(pagination.totalPages, 5) },
                 (_, i) => {
@@ -491,10 +494,11 @@ export default function ManualsList({
                     <button
                       key={pageNum}
                       onClick={() => setPage(pageNum)}
-                      className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl font-bold transition-all shadow-sm text-sm sm:text-base ${
+                      aria-current={page === pageNum ? "page" : undefined}
+                      className={`w-9 h-10 sm:w-11 sm:h-11 font-display text-xl sm:text-2xl tabular-nums lining-nums border-b-2 transition-colors ${
                         page === pageNum
-                          ? "bg-amber-500 text-white scale-105 sm:scale-110 shadow-lg shadow-amber-500/20"
-                          : "bg-white border border-gray-200 text-gray-600 hover:border-amber-500 hover:text-amber-500"
+                          ? "border-primary text-primary italic"
+                          : "border-transparent text-ink/55 hover:text-ink"
                       }`}
                     >
                       {pageNum}
@@ -509,7 +513,7 @@ export default function ManualsList({
                 setPage((p) => Math.min(pagination.totalPages, p + 1))
               }
               disabled={page === pagination.totalPages}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-amber-500 hover:text-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               aria-label="Next Page"
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -520,7 +524,7 @@ export default function ManualsList({
 
       {/* Total Count */}
       {pagination && (
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/45">
           Showing {manuals.length} of {pagination.total} manuals
         </p>
       )}

@@ -195,14 +195,17 @@ export default function TranscriptsList({
         <div className="space-y-4">
           {/* Search Bar */}
           <div className="relative w-full">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <Search
+              className="absolute left-0 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/40"
+              strokeWidth={1.5}
+            />
             <input
               type="text"
               aria-label="Search transcripts"
               placeholder="Search transcripts..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-14 pl-14 pr-4 rounded-2xl border border-gray-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-gray-900 shadow-sm placeholder:text-muted-foreground"
+              className="w-full h-12 sm:h-14 pl-8 pr-2 border-0 border-b-2 border-ink/15 bg-transparent focus:outline-none focus:border-primary transition-colors text-ink placeholder:text-ink/40 font-display text-lg sm:text-2xl"
             />
           </div>
 
@@ -215,53 +218,15 @@ export default function TranscriptsList({
                 <div className="flex gap-2 pb-2">
                   <button
                     onClick={() => setSelectedCategory("")}
-                    className={`px-4 py-2 rounded-full font-medium transition-all text-sm whitespace-nowrap shrink-0 ${
+                    className={`px-4 py-2 rounded-full border text-xs font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 ${
                       !selectedCategory
-                        ? "bg-primary text-white shadow-lg shadow-primary/30"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        ? "bg-ink text-white border-ink"
+                        : "border-ink/15 text-ink/70 hover:border-ink hover:text-ink"
                     }`}
                   >
                     All Transcripts
                   </button>
-                  {categoryEntries.map(
-                    ([catId, category]) => (
-                      <motion.button
-                        key={catId}
-                        onClick={() => {
-                          setSelectedCategory(
-                            catId === selectedCategory ? "" : catId,
-                          );
-                          setPage(1);
-                        }}
-                        className={`px-4 py-2 rounded-full font-medium transition-all text-sm whitespace-nowrap shrink-0 ${
-                          String(catId) === selectedCategory
-                            ? "bg-primary text-white shadow-lg shadow-primary/30"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                        }`}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        {category.name}
-                      </motion.button>
-                    ),
-                  )}
-                </div>
-              </div>
-
-              {/* Desktop: Full-Width Grid */}
-              <div className="hidden lg:flex gap-2 flex-wrap items-center justify-center">
-                <button
-                  onClick={() => setSelectedCategory("")}
-                  className={`px-4 py-2 rounded-full font-medium transition-all text-sm ${
-                    !selectedCategory
-                      ? "bg-primary text-white shadow-lg shadow-primary/30"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
-                >
-                  All Transcripts
-                </button>
-                {categoryEntries.map(
-                  ([catId, category]) => (
+                  {categoryEntries.map(([catId, category]) => (
                     <motion.button
                       key={catId}
                       onClick={() => {
@@ -270,27 +235,61 @@ export default function TranscriptsList({
                         );
                         setPage(1);
                       }}
-                      className={`px-4 py-2 rounded-full font-medium transition-all text-sm ${
+                      className={`px-4 py-2 rounded-full border text-xs font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 ${
                         String(catId) === selectedCategory
-                          ? "bg-primary text-white shadow-lg shadow-primary/30"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          ? "bg-ink text-white border-ink"
+                          : "border-ink/15 text-ink/70 hover:border-ink hover:text-ink"
                       }`}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                     >
                       {category.name}
                     </motion.button>
-                  ),
-                )}
+                  ))}
+                </div>
+              </div>
+
+              {/* Desktop: Full-Width Grid */}
+              <div className="hidden lg:flex gap-2 flex-wrap items-center">
+                <button
+                  onClick={() => setSelectedCategory("")}
+                  className={`px-4 py-2 rounded-full border text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+                    !selectedCategory
+                      ? "bg-ink text-white border-ink"
+                      : "border-ink/15 text-ink/70 hover:border-ink hover:text-ink"
+                  }`}
+                >
+                  All Transcripts
+                </button>
+                {categoryEntries.map(([catId, category]) => (
+                  <motion.button
+                    key={catId}
+                    onClick={() => {
+                      setSelectedCategory(
+                        catId === selectedCategory ? "" : catId,
+                      );
+                      setPage(1);
+                    }}
+                    className={`px-4 py-2 rounded-full border text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+                      String(catId) === selectedCategory
+                        ? "bg-ink text-white border-ink"
+                        : "border-ink/15 text-ink/70 hover:border-ink hover:text-ink"
+                    }`}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    {category.name}
+                  </motion.button>
+                ))}
               </div>
             </div>
 
             {/* Refresh Button - Full Width */}
-            <div className="flex justify-center">
+            <div className="flex justify-start lg:justify-end">
               <motion.button
                 onClick={handleRefresh}
                 disabled={isRefreshing || isLoading}
-                className="px-6 py-2 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 text-sm"
+                className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/50 hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 title="Refresh content from WordPress"
@@ -315,7 +314,7 @@ export default function TranscriptsList({
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-20">
             <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-            <p className="text-muted-foreground font-medium text-lg">
+            <p className="font-display italic text-ink/60 text-xl">
               Loading transcripts...
             </p>
           </div>
@@ -324,13 +323,13 @@ export default function TranscriptsList({
         {/* Error State */}
         {isError && (
           <div className="flex flex-col items-center justify-center py-20 text-center px-4">
-            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6 shadow-inner">
-              <BookOpen className="w-10 h-10 text-red-500" />
+            <div className="w-16 h-16 rounded-full border border-red-300 flex items-center justify-center mb-6">
+              <BookOpen className="w-7 h-7 text-red-500" strokeWidth={1.5} />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">
+            <h3 className="font-display text-3xl text-ink mb-2">
               Failed to load transcripts
             </h3>
-            <p className="text-muted-foreground max-w-xs">
+            <p className="text-ink/60 max-w-xs">
               {error instanceof Error
                 ? error.message
                 : "Please try again later."}
@@ -352,13 +351,16 @@ export default function TranscriptsList({
 
               {transcripts.length === 0 && (
                 <div className="col-span-full py-20 text-center">
-                  <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <BookOpen className="w-10 h-10 text-gray-300" />
+                  <div className="w-16 h-16 rounded-full border border-ink/10 flex items-center justify-center mx-auto mb-6">
+                    <BookOpen
+                      className="w-7 h-7 text-ink/30"
+                      strokeWidth={1.5}
+                    />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  <h3 className="font-display text-3xl text-ink mb-2">
                     No transcripts found
                   </h3>
-                  <p className="text-muted-foreground">
+                  <p className="text-ink/60">
                     {debouncedSearch
                       ? `No results for "${debouncedSearch}"`
                       : "Check back later for new content."}
@@ -366,7 +368,7 @@ export default function TranscriptsList({
                   {debouncedSearch && (
                     <button
                       onClick={() => setSearch("")}
-                      className="mt-6 px-6 py-2 rounded-full bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors"
+                      className="mt-6 px-6 py-3 rounded-full border border-ink/15 text-xs font-semibold uppercase tracking-[0.15em] text-ink hover:border-primary hover:text-primary transition-colors"
                     >
                       Clear search
                     </button>
@@ -384,7 +386,7 @@ export default function TranscriptsList({
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 aria-label="Previous Page"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -409,10 +411,11 @@ export default function TranscriptsList({
                       <button
                         key={pageNum}
                         onClick={() => setPage(pageNum)}
-                        className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl font-bold transition-all shadow-sm text-sm sm:text-base ${
+                        aria-current={page === pageNum ? "page" : undefined}
+                        className={`w-9 h-10 sm:w-11 sm:h-11 font-display text-xl sm:text-2xl tabular-nums lining-nums border-b-2 transition-colors ${
                           page === pageNum
-                            ? "bg-primary text-white scale-105 sm:scale-110 shadow-lg shadow-primary/20"
-                            : "bg-white border border-gray-200 text-gray-600 hover:border-primary hover:text-primary"
+                            ? "border-primary text-primary italic"
+                            : "border-transparent text-ink/55 hover:text-ink"
                         }`}
                       >
                         {pageNum}
@@ -427,7 +430,7 @@ export default function TranscriptsList({
                   setPage((p) => Math.min(pagination.totalPages, p + 1))
                 }
                 disabled={page === pagination.totalPages}
-                className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 aria-label="Next Page"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -438,7 +441,7 @@ export default function TranscriptsList({
 
         {/* Total Count */}
         {pagination && (
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/45">
             Showing {transcripts.length} of {pagination.total} transcripts
           </p>
         )}

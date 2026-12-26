@@ -32,10 +32,13 @@ const LIVE_RECHECK_MS = 30_000;
 function readMemory(id: string): PopupMemory {
   const memory: PopupMemory = {};
   try {
-    const saved = JSON.parse(localStorage.getItem(LOCAL_PREFIX + id) || "{}") as PopupMemory;
+    const saved = JSON.parse(
+      localStorage.getItem(LOCAL_PREFIX + id) || "{}",
+    ) as PopupMemory;
     memory.closedAt = saved.closedAt;
     memory.completed = saved.completed;
-    memory.closedThisSession = sessionStorage.getItem(SESSION_PREFIX + id) === "1";
+    memory.closedThisSession =
+      sessionStorage.getItem(SESSION_PREFIX + id) === "1";
 
     // What the old hard-coded pop-ups stored, so nobody is asked twice.
     const legacy = LEGACY_KEYS[id];
@@ -43,11 +46,13 @@ function readMemory(id: string): PopupMemory {
       const value = localStorage.getItem(legacy.local);
       if (value && legacy.kind === "closedAt") {
         const ts = parseInt(value, 10);
-        if (Number.isFinite(ts)) memory.closedAt = Math.max(memory.closedAt ?? 0, ts);
+        if (Number.isFinite(ts))
+          memory.closedAt = Math.max(memory.closedAt ?? 0, ts);
       }
       if (value && legacy.kind === "completed") memory.completed = true;
     }
-    if (legacy?.session && sessionStorage.getItem(legacy.session)) memory.closedThisSession = true;
+    if (legacy?.session && sessionStorage.getItem(legacy.session))
+      memory.closedThisSession = true;
   } catch {
     // Storage unavailable (private mode etc.): treat as never seen.
   }
@@ -93,8 +98,12 @@ export default function SitePopups() {
   useEffect(() => {
     let cancelled = false;
     try {
-      if (new URLSearchParams(window.location.search).get(PREVIEW_PARAM) === "1") {
-        const draft = JSON.parse(localStorage.getItem(PREVIEW_STORAGE_KEY) || "null") as SitePopup | null;
+      if (
+        new URLSearchParams(window.location.search).get(PREVIEW_PARAM) === "1"
+      ) {
+        const draft = JSON.parse(
+          localStorage.getItem(PREVIEW_STORAGE_KEY) || "null",
+        ) as SitePopup | null;
         if (draft) {
           previewRef.current = true;
           currentRef.current = draft;
@@ -107,7 +116,9 @@ export default function SitePopups() {
       // No usable preview: carry on normally.
     }
     fetch("/api/popups")
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((res) =>
+        res.ok ? res.json() : Promise.reject(new Error(String(res.status))),
+      )
       .then((data: { popups?: SitePopup[] }) => {
         if (!cancelled) setPopups(data.popups ?? []);
       })
@@ -135,7 +146,9 @@ export default function SitePopups() {
   useEffect(() => {
     if (!popups) return;
     readyRef.current = [];
-    doneRef.current = new Set(currentRef.current ? [currentRef.current.id] : []);
+    doneRef.current = new Set(
+      currentRef.current ? [currentRef.current.id] : [],
+    );
     let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const now = new Date();
@@ -178,16 +191,22 @@ export default function SitePopups() {
       doneRef.current.add(popup.id);
       setOpen(false);
       // Let the closing animation finish, then make room for the next one.
-      setTimeout(() => {
-        currentRef.current = null;
-        setCurrent(null);
-        setTimeout(showNext, GAP_MS);
-      }, reason ? 350 : 0);
+      setTimeout(
+        () => {
+          currentRef.current = null;
+          setCurrent(null);
+          setTimeout(showNext, GAP_MS);
+        },
+        reason ? 350 : 0,
+      );
     },
     [showNext],
   );
 
-  const close = useCallback((reason: PopupCloseReason) => finish(reason), [finish]);
+  const close = useCallback(
+    (reason: PopupCloseReason) => finish(reason),
+    [finish],
+  );
   /** Nothing to show (e.g. no devotional yet): skip without remembering. */
   const skip = useCallback(() => finish(null), [finish]);
 
@@ -196,9 +215,18 @@ export default function SitePopups() {
     case "fellowship":
       return <FellowshipPopup popup={current} open={open} onClose={close} />;
     case "devotional":
-      return <DevotionalPopup popup={current} open={open} onClose={close} onUnavailable={skip} />;
+      return (
+        <DevotionalPopup
+          popup={current}
+          open={open}
+          onClose={close}
+          onUnavailable={skip}
+        />
+      );
     case "first-time-visitor":
-      return <FirstTimeVisitorPopup popup={current} open={open} onClose={close} />;
+      return (
+        <FirstTimeVisitorPopup popup={current} open={open} onClose={close} />
+      );
     default:
       return <AnnouncementPopup popup={current} open={open} onClose={close} />;
   }

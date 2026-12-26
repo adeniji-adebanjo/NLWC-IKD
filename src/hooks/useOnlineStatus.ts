@@ -12,7 +12,7 @@ async function verifyConnectivity(): Promise<boolean> {
       signal: AbortSignal.timeout(5000),
     });
     return response.ok || response.type === "opaque";
-  } catch (error) {
+  } catch {
     return false;
   }
 }
@@ -50,4 +50,3 @@ export function useOnlineStatus(): boolean {
 
   return isOnline;
 }
-

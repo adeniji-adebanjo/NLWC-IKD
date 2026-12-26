@@ -2,13 +2,17 @@
 
 import React, { useState, useCallback } from "react";
 import { m as motion } from "framer-motion";
-import { BookOpen, User, ChevronRight, Clock, Share2, Check } from "lucide-react";
+import {
+  BookOpen,
+  User,
+  ChevronRight,
+  Clock,
+  Share2,
+  Check,
+} from "lucide-react";
 import type { TranscriptPost } from "@/lib/wordpress";
 import Link from "next/link";
-import {
-  escapeHtml,
-  highlightSearchInText,
-} from "@/utils/highlightSearch";
+import { escapeHtml, highlightSearchInText } from "@/utils/highlightSearch";
 
 interface TranscriptCardProps {
   transcript: TranscriptPost;
@@ -81,14 +85,14 @@ export default function TranscriptCard({
   );
   const typeStyles = {
     "sunday-message": {
-      bg: "bg-primary/10",
+      bg: "",
       text: "text-primary",
       icon: BookOpen,
       label: "Sunday Message",
     },
     "sunday-school": {
-      bg: "bg-amber-500/10",
-      text: "text-amber-600",
+      bg: "",
+      text: "text-primary",
       icon: BookOpen,
       label: "Sunday School Manuals",
     },
@@ -96,20 +100,20 @@ export default function TranscriptCard({
     // Sunday School was reported as "sunday-message". Colours match the badge
     // treatment on the transcript detail page.
     "bible-study": {
-      bg: "bg-green-500/10",
-      text: "text-green-600",
+      bg: "",
+      text: "text-primary",
       icon: BookOpen,
       label: "Bible Study",
     },
     "other-meetings": {
-      bg: "bg-violet-500/10",
-      text: "text-violet-600",
+      bg: "",
+      text: "text-primary",
       icon: BookOpen,
       label: "Other Meetings",
     },
     "season-of-the-spirit": {
-      bg: "bg-orange-500/10",
-      text: "text-orange-600",
+      bg: "",
+      text: "text-primary",
       icon: BookOpen,
       label: "Season of the Spirit",
     },
@@ -155,25 +159,32 @@ export default function TranscriptCard({
     >
       <Link
         href={detailHref}
-        className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white p-5 sm:p-6 ring-1 ring-gray-200/70 transition-all duration-300 hover:-translate-y-0.5 hover:ring-primary/40 hover:shadow-xl hover:shadow-gray-900/5"
+        className="relative flex h-full w-full flex-col overflow-hidden rounded-sm border border-ink/10 bg-white p-5 sm:p-6 transition-colors duration-300 hover:border-ink/30"
       >
+        {/* Short orange rule that runs out along the top on hover */}
+        <span
+          aria-hidden
+          className="absolute top-0 left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-16"
+        />
         {/* Date block + heading */}
         <div className="flex items-start gap-4">
           <div
-            className={`flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl ${style.bg} ${style.text} leading-none`}
+            className={`flex w-14 shrink-0 flex-col items-center justify-center border-r border-ink/10 pr-4 text-ink leading-none ${style.bg}`}
           >
             {dateParts ? (
               <>
-                <span className="text-[10px] font-bold uppercase tracking-widest">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
                   {dateParts.month}
                 </span>
-                <span className="mt-1 text-xl font-black">{dateParts.day}</span>
-                <span className="mt-1 text-[9px] font-semibold opacity-70">
+                <span className="mt-1 font-display text-3xl tabular-nums lining-nums">
+                  {dateParts.day}
+                </span>
+                <span className="mt-1 text-[10px] font-semibold tabular-nums text-ink/45">
                   {dateParts.year}
                 </span>
               </>
             ) : (
-              <span className="px-1 text-center text-[9px] font-bold leading-tight">
+              <span className="px-1 text-center text-[10px] font-semibold leading-tight text-ink/60">
                 {transcript.formattedDate}
               </span>
             )}
@@ -182,15 +193,15 @@ export default function TranscriptCard({
           <div className="min-w-0 flex-1">
             <div className="mb-2 flex items-start justify-between gap-2">
               <span
-                className={`${style.bg} ${style.text} inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest`}
+                className={`${style.text} inline-flex min-w-0 items-center gap-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.2em]`}
               >
-                <TypeIcon className="h-3 w-3 shrink-0" />
+                <TypeIcon className="h-3 w-3 shrink-0" strokeWidth={1.75} />
                 <span className="truncate">{displayLabel}</span>
               </span>
 
               <button
                 onClick={handleShare}
-                className="-mr-1 -mt-1 flex shrink-0 items-center rounded-full p-2 text-gray-400 transition-all hover:bg-primary/10 hover:text-primary"
+                className="-mr-1 -mt-1 flex shrink-0 items-center rounded-full p-2 text-ink/40 transition-colors hover:text-primary"
                 aria-label="Share this transcript"
                 title="Share"
               >
@@ -204,18 +215,21 @@ export default function TranscriptCard({
 
             {/* Title */}
             <h3
-              className="line-clamp-3 text-base sm:text-lg font-bold leading-snug text-gray-900 group-hover:text-primary transition-colors wrap-break-word"
+              className="line-clamp-3 font-display text-xl sm:text-[1.4rem] font-medium leading-tight text-ink group-hover:text-primary transition-colors wrap-break-word"
               dangerouslySetInnerHTML={{ __html: highlightedTitle }}
             />
           </div>
         </div>
 
         {/* Speaker · reading time */}
-        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-ink/55">
           {transcript.speaker && (
             <>
               <span className="flex min-w-0 items-center gap-1.5">
-                <User className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                <User
+                  className="h-3.5 w-3.5 shrink-0 text-primary"
+                  strokeWidth={1.5}
+                />
                 {highlightedSpeaker ? (
                   <span
                     className="truncate"
@@ -225,13 +239,13 @@ export default function TranscriptCard({
                   <span className="truncate">{transcript.speaker}</span>
                 )}
               </span>
-              <span aria-hidden="true" className="text-gray-300">
+              <span aria-hidden="true" className="text-ink/25">
                 ·
               </span>
             </>
           )}
           <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-            <Clock className="h-3.5 w-3.5 text-primary/70" />
+            <Clock className="h-3.5 w-3.5 text-primary" strokeWidth={1.5} />
             {transcript.readingTime} min read
           </span>
         </div>
@@ -239,34 +253,34 @@ export default function TranscriptCard({
         {/* Excerpt — flex-1 keeps footers aligned across a row */}
         {highlightedExcerpt ? (
           <p
-            className="mt-3 mb-5 line-clamp-3 flex-1 text-xs sm:text-sm leading-relaxed text-muted-foreground wrap-break-word"
+            className="mt-3 mb-5 line-clamp-3 flex-1 text-xs sm:text-sm leading-relaxed text-ink/60 wrap-break-word"
             dangerouslySetInnerHTML={{ __html: highlightedExcerpt }}
           />
         ) : (
-          <p className="mt-3 mb-5 line-clamp-3 flex-1 text-xs sm:text-sm leading-relaxed text-muted-foreground wrap-break-word">
+          <p className="mt-3 mb-5 line-clamp-3 flex-1 text-xs sm:text-sm leading-relaxed text-ink/60 wrap-break-word">
             {excerptText}
           </p>
         )}
 
         {/* Footer */}
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-4">
-          <div className="flex min-w-0 items-center gap-1.5 text-[10px] sm:text-xs text-muted-foreground">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-ink/15 pt-4">
+          <div className="flex min-w-0 items-center gap-1.5 text-[10px] sm:text-xs text-ink/55">
             {transcript.categories.slice(0, 1).map((cat, index) => (
               <span
                 key={index}
-                className="max-w-[80px] truncate rounded-md bg-gray-100 px-2 py-1"
+                className="max-w-[80px] truncate rounded-full border border-ink/10 px-2 py-0.5"
               >
                 {cat}
               </span>
             ))}
             {transcript.categories.length > 1 && (
-              <span className="shrink-0 rounded-md bg-gray-100 px-2 py-1">
+              <span className="shrink-0 rounded-full border border-ink/10 px-2 py-0.5">
                 +{transcript.categories.length - 1}
               </span>
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs sm:text-sm font-bold text-primary transition-all group-hover:gap-2">
+          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.15em] text-ink transition-all group-hover:gap-2 group-hover:text-primary">
             Read
             <ChevronRight className="w-4 h-4" />
           </div>

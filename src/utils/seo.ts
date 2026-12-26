@@ -48,8 +48,6 @@ export function manualShareImage(slug: string, featured?: OgImage): OgImage {
   );
 }
 
-export const SITE_NAME ="The New & Living Way Church, Ikorodu";
-
 /** Organization/publisher node reused across structured data. */
 export const PUBLISHER = {
   "@type": "Organization",
@@ -82,13 +80,6 @@ export function stripHtml(html: string | undefined | null): string {
     .trim();
 }
 
-/** Build an absolute URL from a path, or pass an absolute one through. */
-export function absoluteUrl(pathOrUrl: string): string {
-  if (!pathOrUrl) return SITE_URL;
-  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
-  return `${SITE_URL}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
-}
-
 /** Convert a date-ish string to ISO 8601, or undefined if unparseable. */
 export function toIsoDate(
   value: string | undefined | null,
@@ -103,7 +94,10 @@ export function parseDurationToISO(
   value: string | undefined | null,
 ): string | undefined {
   if (!value) return undefined;
-  const parts = value.trim().split(":").map((p) => parseInt(p, 10));
+  const parts = value
+    .trim()
+    .split(":")
+    .map((p) => parseInt(p, 10));
   if (parts.some((n) => isNaN(n))) return undefined;
   let h = 0;
   let m = 0;

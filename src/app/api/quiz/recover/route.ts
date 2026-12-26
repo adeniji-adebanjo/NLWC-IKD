@@ -6,6 +6,7 @@ import {
   redeemRecoveryCode,
   verifyClaimToken,
 } from "@/lib/quizRecovery.server";
+import { exactILike } from "@/lib/ilike";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import {
   clearFailures,
@@ -33,7 +34,9 @@ async function findSessionByUsername(username: string) {
   const { data } = await db
     .from("sessions")
     .select("session_id, username")
-    .ilike("username", username)
+    // Exact: with wildcards, "a%", "ad%"… would reach the same player under
+    // names the per-name lockout counts separately.
+    .ilike("username", exactILike(username))
     .order("last_active", { ascending: false })
     .limit(1);
   return data?.[0] ?? null;

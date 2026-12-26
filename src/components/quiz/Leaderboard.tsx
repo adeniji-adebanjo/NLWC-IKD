@@ -18,27 +18,29 @@ export default function Leaderboard({
   const me = currentUsername?.trim().toLowerCase();
   if (entries.length === 0) {
     return (
-      <div className="text-center text-sm text-muted-foreground py-8">
+      <div className="text-center font-display italic text-xl text-ink/50 py-8">
         No scores yet. Be the first!
       </div>
     );
   }
 
   return (
-    <div className="rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-100/50 overflow-hidden">
-      <div className="p-5 border-b border-gray-100 flex items-center gap-2">
-        <Crown className="w-5 h-5 text-amber-500" />
-        <h3 className="font-bold text-gray-900">Leaderboard</h3>
+    <div className="max-w-2xl mx-auto relative bg-white rounded-sm border border-ink/10 overflow-hidden">
+      <span
+        aria-hidden
+        className="absolute top-0 left-0 h-0.5 w-24 bg-primary"
+      />
+      <div className="px-5 sm:px-8 pt-7 pb-5 border-b border-ink/15 flex items-center gap-3">
+        <Crown className="w-5 h-5 text-primary" strokeWidth={1.5} />
+        <h3 className="font-display font-medium text-3xl text-ink">
+          Leaderboard
+        </h3>
       </div>
 
-      <div className="divide-y divide-gray-50">
+      <div className="divide-y divide-ink/10">
         {entries.slice(0, 20).map((entry, i) => {
           const isMe = !!me && entry.username.toLowerCase() === me;
-          const rankColors = [
-            "text-amber-500",
-            "text-gray-400",
-            "text-amber-700",
-          ];
+          const rankColors = ["text-primary", "text-ink/70", "text-ink/45"];
 
           return (
             <motion.div
@@ -46,14 +48,23 @@ export default function Leaderboard({
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.05 }}
-              className={`flex items-center gap-3 px-5 py-3 ${isMe ? "bg-primary/5" : ""}`}
+              className={`relative flex items-center gap-3 px-5 sm:px-8 py-3.5 ${isMe ? "bg-paper" : ""}`}
             >
+              {isMe && (
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary"
+                />
+              )}
               {/* Rank */}
               <span className="w-8 text-center">
                 {i < 3 ? (
-                  <Medal className={`w-5 h-5 mx-auto ${rankColors[i]}`} />
+                  <Medal
+                    className={`w-5 h-5 mx-auto ${rankColors[i]}`}
+                    strokeWidth={1.5}
+                  />
                 ) : (
-                  <span className="text-sm font-bold text-gray-400">
+                  <span className="font-display text-lg text-ink/40 tabular-nums lining-nums">
                     {i + 1}
                   </span>
                 )}
@@ -61,21 +72,23 @@ export default function Leaderboard({
 
               {/* Name */}
               <span
-                className={`flex-1 text-sm font-medium truncate ${isMe ? "text-primary font-bold" : "text-gray-800"}`}
+                className={`flex-1 font-display text-lg truncate ${isMe ? "text-primary italic" : "text-ink"}`}
               >
                 {entry.username}
                 {isMe && (
-                  <span className="text-xs text-primary/60 ml-1">(You)</span>
+                  <span className="not-italic font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/70 ml-2">
+                    (You)
+                  </span>
                 )}
               </span>
 
               {/* Score */}
-              <span className="text-sm font-bold text-gray-900">
+              <span className="font-display text-2xl text-ink tabular-nums lining-nums">
                 {entry.total_score}
               </span>
 
               {/* Quizzes */}
-              <span className="text-xs text-muted-foreground w-16 text-right">
+              <span className="text-[11px] text-ink/45 w-20 text-right">
                 {entry.quizzes_taken} quiz
                 {entry.quizzes_taken !== 1 ? "zes" : ""}
               </span>

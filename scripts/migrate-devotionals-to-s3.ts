@@ -14,7 +14,8 @@
  * key is derived from the Cloudinary id, so a re-run overwrites, not duplicates.
  */
 import { readFileSync } from "node:fs";
-import * as admin from "firebase-admin";
+import { cert, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 import { headObject, s3Config } from "../src/lib/s3.server";
 import {
   DEVOTIONALS_PREFIX,
@@ -25,7 +26,9 @@ import {
 
 const APPLY = process.argv.includes("--apply");
 /** --limit=N moves at most N (for a first test run). */
-const LIMIT = Number(/--limit=([0-9]+)/.exec(process.argv.join(" "))?.[1] ?? Infinity);
+const LIMIT = Number(
+  /--limit=([0-9]+)/.exec(process.argv.join(" "))?.[1] ?? Infinity,
+);
 
 function loadEnv(file: string) {
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
@@ -55,8 +58,8 @@ async function main() {
       "S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY missing from .env.local",
     );
 
-  admin.initializeApp({
-    credential: admin.credential.cert({
+  initializeApp({
+    credential: cert({
       projectId:
         process.env.FIREBASE_ADMIN_PROJECT_ID ||
         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
@@ -64,7 +67,7 @@ async function main() {
       privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n"),
     }),
   });
-  const db = admin.firestore();
+  const db = getFirestore();
 
   const snap = await db.collection("devotionals").get();
   console.log(
@@ -85,6 +88,7 @@ async function main() {
   }
 
   const counts = { moved: 0, skipped: 0, failed: 0 };
+  let attempted = 0;
   for (const doc of snap.docs) {
     const d = doc.data() as {
       title?: string;
@@ -102,6 +106,11 @@ async function main() {
       console.log(`✗ FAIL   ${title}: no pdfUrl`);
       continue;
     }
+    if (attempted >= LIMIT) {
+      console.log(`· stop   --limit=${LIMIT} reached`);
+      break;
+    }
+    attempted++;
     const key = keyFor(d.storagePath, title, doc.id);
     if (!APPLY) {
       console.log(`→ move   ${title}\n         ${d.pdfUrl}\n         → ${key}`);

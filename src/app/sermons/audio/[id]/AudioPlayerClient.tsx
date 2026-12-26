@@ -274,18 +274,6 @@ export default function AudioPlayerClient({
     [audio, duration],
   );
 
-  const formatTime = (time: number) => {
-    if (!time || isNaN(time)) return "0:00";
-    const totalSeconds = Math.floor(time);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-    }
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
-
   const handleShare = useCallback(async () => {
     const url = window.location.href;
     const title = sermon?.title || "Audio Message";
@@ -304,7 +292,7 @@ export default function AudioPlayerClient({
   }, [sermon]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black">
+    <div className="min-h-screen bg-ink">
       {/* The <audio> element now lives in GlobalAudioProvider (root layout) so
           playback continues when this page unmounts. Progress clearing and
           repeat-one are handled there too. */}
@@ -334,26 +322,26 @@ export default function AudioPlayerClient({
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               transition={{ type: "spring", damping: 25, stiffness: 400 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden"
+              className="w-full max-w-md bg-paper rounded-sm shadow-2xl overflow-hidden"
             >
               {/* Header */}
-              <div className="relative bg-gradient-to-r from-primary to-amber-500 p-6 text-white">
+              <div className="relative bg-ink p-6 text-white border-b-2 border-primary">
                 <button
                   onClick={handleDismissResume}
-                  className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                  className="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 flex items-center justify-center transition-colors"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4" />
                 </button>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                    <Headphones className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-full border border-primary/60 text-primary flex items-center justify-center shrink-0">
+                    <Headphones className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <p className="text-white/80 text-xs font-medium uppercase tracking-wider">
+                    <p className="text-primary text-[11px] font-semibold uppercase tracking-[0.25em]">
                       Resume Listening
                     </p>
-                    <h3 className="font-bold text-sm sm:text-base leading-snug line-clamp-2">
+                    <h3 className="mt-1 font-display text-xl sm:text-2xl leading-snug line-clamp-2">
                       {sermon.title}
                     </h3>
                   </div>
@@ -361,7 +349,7 @@ export default function AudioPlayerClient({
 
                 {/* Progress Indicator */}
                 <div className="mt-2">
-                  <div className="flex justify-between text-xs text-white/70 mb-1.5">
+                  <div className="flex justify-between text-xs text-white/60 mb-1.5 tabular-nums">
                     <span>
                       Listened: {formatProgressTime(resumePrompt.currentTime)}
                     </span>
@@ -371,14 +359,14 @@ export default function AudioPlayerClient({
                       </span>
                     )}
                   </div>
-                  <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+                  <div className="h-0.5 bg-white/15 overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{
                         width: `${resumePrompt.duration > 0 ? (resumePrompt.currentTime / resumePrompt.duration) * 100 : 0}%`,
                       }}
                       transition={{ duration: 0.8, ease: "easeOut" }}
-                      className="h-full bg-white rounded-full"
+                      className="h-full bg-primary"
                     />
                   </div>
                 </div>
@@ -388,7 +376,7 @@ export default function AudioPlayerClient({
               <div className="p-5 space-y-3">
                 <button
                   onClick={handleResume}
-                  className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
+                  className="w-full flex items-center justify-center gap-3 h-13 rounded-full bg-primary text-white font-semibold text-sm hover:bg-ink transition-colors active:scale-[0.98]"
                   id="resume-playback"
                 >
                   <FastForward className="w-5 h-5" />
@@ -396,7 +384,7 @@ export default function AudioPlayerClient({
                 </button>
                 <button
                   onClick={handleStartOver}
-                  className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 transition-all active:scale-[0.98]"
+                  className="w-full flex items-center justify-center gap-3 h-13 rounded-full border border-ink/15 text-ink/75 font-semibold text-sm hover:border-ink hover:text-ink transition-colors active:scale-[0.98]"
                   id="start-over"
                 >
                   <RotateCcw className="w-5 h-5" />
@@ -409,11 +397,11 @@ export default function AudioPlayerClient({
       </AnimatePresence>
 
       {/* Top Navigation */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <div className="flex items-center justify-between">
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 pt-6 sm:pt-8">
+        <div className="flex items-center justify-between pb-5 border-b border-white/10">
           <Link
             href="/sermons"
-            className="inline-flex items-center gap-2 text-white/60 hover:text-white text-sm font-medium transition-colors"
+            className="inline-flex items-center gap-2 text-white/55 hover:text-primary text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">All Messages</span>
@@ -425,7 +413,7 @@ export default function AudioPlayerClient({
             {matchedTranscriptSlug && (
               <Link
                 href={`/transcripts/${matchedTranscriptSlug}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white text-sm font-medium transition-all"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 text-white/80 hover:border-white hover:text-white text-sm font-medium transition-colors"
                 title="Read the transcript for this message"
               >
                 <FileText className="w-4 h-4" />
@@ -436,7 +424,7 @@ export default function AudioPlayerClient({
 
             <Link
               href="/sermons/quiz"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-primary to-amber-500 text-white hover:scale-105 hover:shadow-lg hover:shadow-primary/20 text-sm font-bold transition-all"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-white hover:bg-white hover:text-ink text-sm font-semibold transition-colors"
             >
               <BrainCircuit className="w-4 h-4" />
               <span className="hidden sm:inline">Take Quiz</span>
@@ -445,7 +433,7 @@ export default function AudioPlayerClient({
 
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white text-sm font-medium transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 text-white/80 hover:border-white hover:text-white text-sm font-medium transition-colors"
             >
               {copied ? (
                 <>
@@ -465,246 +453,273 @@ export default function AudioPlayerClient({
         </div>
       </div>
 
-      {/* Album Art / Thumbnail */}
-      <div className="flex items-center justify-center px-8 sm:px-12 py-8 sm:py-12">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, type: "spring" }}
-          className="relative w-full max-w-[360px] aspect-square rounded-3xl overflow-hidden shadow-2xl shadow-black/50"
-        >
-          {sermon.thumbnailUrl ? (
-            <Image
-              src={sermon.thumbnailUrl}
-              alt={sermon.title}
-              fill
-              className="object-cover"
-              sizes="360px"
-              priority
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/30 via-amber-500/20 to-primary/10 flex items-center justify-center">
-              <Headphones className="w-28 h-28 text-white/20" />
-            </div>
-          )}
-
-          {/* Playing animation overlay */}
-          <AnimatePresence>
-            {isPlaying && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute bottom-5 right-5 flex items-end gap-1.5 h-8"
-              >
-                {[0, 1, 2, 3].map((i) => (
-                  <motion.div
-                    key={i}
-                    className="w-1.5 bg-primary rounded-full"
-                    animate={{
-                      height: ["30%", "100%", "50%", "80%", "30%"],
-                    }}
-                    transition={{
-                      duration: 0.8,
-                      repeat: Infinity,
-                      delay: i * 0.15,
-                    }}
-                  />
-                ))}
-              </motion.div>
+      {/* Stage: artwork beside the title and controls on desktop, stacked
+          on phones. */}
+      <div className="max-w-6xl mx-auto lg:px-6 lg:py-16 lg:grid lg:grid-cols-12 lg:gap-16 lg:items-center">
+        {/* Album Art / Thumbnail */}
+        <div className="lg:col-span-5 flex items-center justify-center px-8 sm:px-12 lg:px-0 py-8 sm:py-12 lg:py-0">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, type: "spring" }}
+            className="relative w-full max-w-[360px] lg:max-w-none aspect-square rounded-sm overflow-hidden ring-1 ring-white/10 shadow-2xl shadow-black/60"
+          >
+            {sermon.thumbnailUrl ? (
+              <Image
+                src={sermon.thumbnailUrl}
+                alt={sermon.title}
+                fill
+                className="object-cover"
+                sizes="360px"
+                priority
+              />
+            ) : (
+              <div className="w-full h-full bg-white/[0.03] flex items-center justify-center">
+                <Headphones
+                  className="w-24 h-24 text-primary/60"
+                  strokeWidth={1}
+                />
+              </div>
             )}
-          </AnimatePresence>
-        </motion.div>
-      </div>
 
-      {/* Song Info */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="max-w-xl mx-auto px-6 sm:px-8 text-center"
-      >
-        <h1 className="text-white text-xl sm:text-2xl md:text-3xl font-bold leading-snug mb-3">
-          {sermon.title}
-        </h1>
-
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-white/50 text-sm">
-          {sermon.speaker && (
-            <span className="flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-primary/70" />
-              {sermon.speaker}
-            </span>
-          )}
-          {sermon.date && (
-            <span className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-primary/70" />
-              {sermon.date}
-            </span>
-          )}
-          {sermon.series && (
-            <span className="flex items-center gap-1.5">
-              <Music className="w-3.5 h-3.5 text-primary/70" />
-              {sermon.series}
-            </span>
-          )}
-          {sermon.duration && (
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-primary/70" />
-              {sermon.duration}
-            </span>
-          )}
+            {/* Playing animation overlay */}
+            <AnimatePresence>
+              {isPlaying && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute bottom-5 right-5 flex items-end gap-1.5 h-8"
+                >
+                  {[0, 1, 2, 3].map((i) => (
+                    <motion.div
+                      key={i}
+                      className="w-1.5 bg-primary rounded-full"
+                      animate={{
+                        height: ["30%", "100%", "50%", "80%", "30%"],
+                      }}
+                      transition={{
+                        duration: 0.8,
+                        repeat: Infinity,
+                        delay: i * 0.15,
+                      }}
+                    />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
 
-        {/* Description — plain text from the admin's Description box, so it is
+        <div className="lg:col-span-7">
+          {/* Song Info */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="max-w-xl lg:max-w-none mx-auto px-6 sm:px-8 lg:px-0 text-center lg:text-left"
+          >
+            <p className="mb-4 flex items-center justify-center lg:justify-start gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">
+              <span aria-hidden className="h-px w-8 bg-primary" />
+              Now Listening
+            </p>
+            <h1 className="text-white font-display font-medium text-3xl sm:text-4xl lg:text-5xl leading-[1.08] tracking-[-0.01em] mb-5">
+              {sermon.title}
+            </h1>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-white/55 text-sm">
+              {sermon.speaker && (
+                <span className="flex items-center gap-1.5">
+                  <User
+                    className="w-3.5 h-3.5 text-primary"
+                    strokeWidth={1.5}
+                  />
+                  {sermon.speaker}
+                </span>
+              )}
+              {sermon.date && (
+                <span className="flex items-center gap-1.5">
+                  <Calendar
+                    className="w-3.5 h-3.5 text-primary"
+                    strokeWidth={1.5}
+                  />
+                  {sermon.date}
+                </span>
+              )}
+              {sermon.series && (
+                <span className="flex items-center gap-1.5">
+                  <Music
+                    className="w-3.5 h-3.5 text-primary"
+                    strokeWidth={1.5}
+                  />
+                  {sermon.series}
+                </span>
+              )}
+              {sermon.duration && (
+                <span className="flex items-center gap-1.5">
+                  <Clock
+                    className="w-3.5 h-3.5 text-primary"
+                    strokeWidth={1.5}
+                  />
+                  {sermon.duration}
+                </span>
+              )}
+            </div>
+
+            {/* Description — plain text from the admin's Description box, so it is
             rendered as text (never as HTML) and keeps its line breaks. A long
             one collapses so it can't push the player controls off-screen. */}
-        {description && (
-          <div className="mt-5 text-left sm:text-center">
-            <p
-              className={`text-white/70 text-sm leading-relaxed whitespace-pre-line ${
-                descriptionExpanded ? "" : "line-clamp-3"
-              }`}
+            {description && (
+              <div className="mt-6 text-left sm:text-center lg:text-left lg:border-l-2 lg:border-primary lg:pl-5">
+                <p
+                  className={`text-white/70 text-sm leading-relaxed whitespace-pre-line ${
+                    descriptionExpanded ? "" : "line-clamp-3"
+                  }`}
+                >
+                  {description}
+                </p>
+                {isLongDescription && (
+                  <button
+                    type="button"
+                    onClick={() => setDescriptionExpanded((v) => !v)}
+                    className="mt-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary hover:text-white transition-colors cursor-pointer"
+                  >
+                    {descriptionExpanded ? "Show less" : "Show more"}
+                  </button>
+                )}
+              </div>
+            )}
+          </motion.div>
+
+          {/* Player Controls */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            className="max-w-xl lg:max-w-none mx-auto px-6 sm:px-8 lg:px-0 mt-8 sm:mt-10"
+          >
+            {/* Progress Bar */}
+            <div
+              className="h-1 bg-white/10 rounded-full cursor-pointer group relative hover:h-1.5 transition-[height]"
+              onClick={handleProgressClick}
             >
-              {description}
-            </p>
-            {isLongDescription && (
-              <button
-                type="button"
-                onClick={() => setDescriptionExpanded((v) => !v)}
-                className="mt-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
+              <div
+                className="h-full bg-primary rounded-full relative transition-all duration-100"
+                style={{
+                  width: `${duration ? (currentTime / duration) * 100 : 0}%`,
+                }}
               >
-                {descriptionExpanded ? "Show less" : "Show more"}
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+            </div>
+            <div className="flex justify-between mt-3 text-xs text-white/45 tabular-nums">
+              <span>{formatProgressTime(currentTime)}</span>
+              <span>{formatProgressTime(duration)}</span>
+            </div>
+
+            {/* Main Controls */}
+            <div className="flex items-center justify-center lg:justify-start gap-6 sm:gap-8 mt-6">
+              <button
+                onClick={() => seek(-15)}
+                className="text-white/55 hover:text-primary transition-colors p-2"
+                aria-label="Rewind 15 seconds"
+              >
+                <SkipBack className="w-7 h-7" />
               </button>
-            )}
-          </div>
-        )}
-      </motion.div>
 
-      {/* Player Controls */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.35 }}
-        className="max-w-xl mx-auto px-6 sm:px-8 mt-8 sm:mt-10"
-      >
-        {/* Progress Bar */}
-        <div
-          className="h-2 bg-white/10 rounded-full cursor-pointer group relative"
-          onClick={handleProgressClick}
-        >
-          <div
-            className="h-full bg-gradient-to-r from-primary to-amber-500 rounded-full relative transition-all duration-100"
-            style={{
-              width: `${duration ? (currentTime / duration) * 100 : 0}%`,
-            }}
-          >
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity" />
-          </div>
+              <button
+                onClick={togglePlay}
+                className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-primary flex items-center justify-center text-white ring-8 ring-primary/15 hover:scale-105 active:scale-95 transition-transform"
+                aria-label={isPlaying ? "Pause" : "Play"}
+              >
+                {isPlaying ? (
+                  <Pause className="w-8 h-8" />
+                ) : (
+                  <Play className="w-8 h-8 ml-1" />
+                )}
+              </button>
+
+              <button
+                onClick={() => seek(15)}
+                className="text-white/55 hover:text-primary transition-colors p-2"
+                aria-label="Forward 15 seconds"
+              >
+                <SkipForward className="w-7 h-7" />
+              </button>
+            </div>
+
+            {/* Secondary Controls */}
+            <div className="flex items-center justify-center lg:justify-start gap-3 mt-8 pt-6 pb-10 border-t border-white/10">
+              {/* Repeat */}
+              <button
+                onClick={audio.toggleRepeat}
+                className={`w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 relative ${
+                  repeatMode === "one"
+                    ? "bg-primary/20 text-primary"
+                    : "border border-white/15 text-white/60 hover:text-white hover:border-white"
+                }`}
+                aria-label={
+                  repeatMode === "one"
+                    ? "Disable repeat"
+                    : "Repeat this message"
+                }
+                title={repeatMode === "one" ? "Repeat on" : "Repeat off"}
+              >
+                <Repeat2 className="w-5 h-5" />
+                {repeatMode === "one" && (
+                  <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary text-white text-[8px] font-black flex items-center justify-center">
+                    1
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={cycleSpeed}
+                className="flex items-center justify-center h-10 px-4 rounded-full border border-white/15 text-white/75 text-sm font-semibold tabular-nums transition-colors hover:border-white hover:text-white active:scale-95 min-w-[52px]"
+                aria-label={`Playback speed ${playbackRate}x`}
+              >
+                {playbackRate}x
+              </button>
+
+              <button
+                onClick={toggleMute}
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 text-white/60 hover:text-white hover:border-white transition-colors active:scale-95"
+                aria-label={isMuted ? "Unmute" : "Mute"}
+              >
+                {isMuted ? (
+                  <VolumeX className="w-5 h-5" />
+                ) : (
+                  <Volume2 className="w-5 h-5" />
+                )}
+              </button>
+
+              {sermon.downloadUrl && (
+                <a
+                  href={sermon.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 text-white/60 hover:text-white hover:border-white transition-colors active:scale-95"
+                  aria-label="Download"
+                >
+                  <Download className="w-5 h-5" />
+                </a>
+              )}
+
+              <button
+                onClick={handleShare}
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 text-white/60 hover:text-white hover:border-white transition-colors active:scale-95"
+                aria-label="Copy link"
+              >
+                {copied ? (
+                  <Check className="w-5 h-5 text-green-400" />
+                ) : (
+                  <LinkIcon className="w-5 h-5" />
+                )}
+              </button>
+            </div>
+          </motion.div>
         </div>
-        <div className="flex justify-between mt-2 text-xs text-white/40 font-mono">
-          <span>{formatTime(currentTime)}</span>
-          <span>{formatTime(duration)}</span>
-        </div>
-
-        {/* Main Controls */}
-        <div className="flex items-center justify-center gap-6 sm:gap-8 mt-6">
-          <button
-            onClick={() => seek(-15)}
-            className="text-white/60 hover:text-white transition-colors p-2"
-            aria-label="Rewind 15 seconds"
-          >
-            <SkipBack className="w-7 h-7" />
-          </button>
-
-          <button
-            onClick={togglePlay}
-            className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-r from-primary to-amber-500 flex items-center justify-center text-white shadow-xl shadow-primary/30 hover:scale-105 active:scale-95 transition-transform"
-            aria-label={isPlaying ? "Pause" : "Play"}
-          >
-            {isPlaying ? (
-              <Pause className="w-8 h-8" />
-            ) : (
-              <Play className="w-8 h-8 ml-1" />
-            )}
-          </button>
-
-          <button
-            onClick={() => seek(15)}
-            className="text-white/60 hover:text-white transition-colors p-2"
-            aria-label="Forward 15 seconds"
-          >
-            <SkipForward className="w-7 h-7" />
-          </button>
-        </div>
-
-        {/* Secondary Controls */}
-        <div className="flex items-center justify-center gap-4 mt-6 pb-8">
-          {/* Repeat */}
-          <button
-            onClick={audio.toggleRepeat}
-            className={`w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 relative ${
-              repeatMode === "one"
-                ? "bg-primary/20 text-primary"
-                : "bg-white/10 text-white/60 hover:text-white hover:bg-white/20"
-            }`}
-            aria-label={
-              repeatMode === "one" ? "Disable repeat" : "Repeat this message"
-            }
-            title={repeatMode === "one" ? "Repeat on" : "Repeat off"}
-          >
-            <Repeat2 className="w-5 h-5" />
-            {repeatMode === "one" && (
-              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary text-white text-[8px] font-black flex items-center justify-center">
-                1
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={cycleSpeed}
-            className="flex items-center justify-center px-4 py-2 rounded-full bg-white/10 text-white/70 text-sm font-bold transition-all hover:bg-white/20 active:scale-95 min-w-[52px]"
-            aria-label={`Playback speed ${playbackRate}x`}
-          >
-            {playbackRate}x
-          </button>
-
-          <button
-            onClick={toggleMute}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white/60 hover:text-white hover:bg-white/20 transition-all active:scale-95"
-            aria-label={isMuted ? "Unmute" : "Mute"}
-          >
-            {isMuted ? (
-              <VolumeX className="w-5 h-5" />
-            ) : (
-              <Volume2 className="w-5 h-5" />
-            )}
-          </button>
-
-          {sermon.downloadUrl && (
-            <a
-              href={sermon.downloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white/60 hover:text-white hover:bg-white/20 transition-all active:scale-95"
-              aria-label="Download"
-            >
-              <Download className="w-5 h-5" />
-            </a>
-          )}
-
-          <button
-            onClick={handleShare}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white/60 hover:text-white hover:bg-white/20 transition-all active:scale-95"
-            aria-label="Copy link"
-          >
-            {copied ? (
-              <Check className="w-5 h-5 text-green-400" />
-            ) : (
-              <LinkIcon className="w-5 h-5" />
-            )}
-          </button>
-        </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

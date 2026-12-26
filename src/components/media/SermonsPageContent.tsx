@@ -1,35 +1,10 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { AnimatePresence, m as motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
-import { stripLeadingSpeakerLine } from "@/utils/speakerLine";
 import TranscriptOverlay from "./TranscriptOverlay";
-import {
-  Search,
-  Loader2,
-  Headphones,
-  ChevronLeft,
-  ChevronRight,
-  Play,
-  Pause,
-  Download,
-  X,
-  User,
-  Calendar,
-  BookOpen,
-  Filter,
-  ChevronDown,
-  Clock,
-  Music,
-  SortAsc,
-  SortDesc,
-  RotateCcw,
-  FastForward,
-  Share2,
-} from "lucide-react";
+import { Loader2, Headphones } from "lucide-react";
 import { useAudioSermons, useFilterOptions } from "@/hooks/useAudioSermons";
 import { useQuery } from "@tanstack/react-query";
 import type { AudioSermon } from "@/lib/audioSermons";
@@ -38,17 +13,15 @@ import {
   getProgress,
   clearProgress,
   cleanupOldProgress,
-  formatProgressTime,
   PROGRESS_MIN_SECONDS,
   type SavedProgress,
 } from "@/utils/sermonProgress";
-import { logWarn, logError } from "@/lib/devLog";
 import { normalizeSearchQuery } from "@/lib/utils";
-import {
-  findTranscriptSlug,
-  getBaseSlug,
-  type TranscriptStub,
-} from "@/utils/transcriptSlug";
+import { fetchTranscriptSlugs } from "@/lib/transcriptSlugsClient";
+import { SermonCard } from "@/components/media/sermons/SermonCard";
+import { ResumeSermonPrompt } from "@/components/media/sermons/ResumeSermonPrompt";
+import { SermonFilters } from "@/components/media/sermons/SermonFilters";
+import { SermonPagination } from "@/components/media/sermons/SermonPagination";
 
 /**
  * Earliest year offered in the Year filter.
@@ -58,61 +31,6 @@ import {
  * before this year is simply not selectable.
  */
 const EARLIEST_SERMON_YEAR = 2021;
-
-// Transcript matching lives in utils/transcriptSlug (shared with the sermon
-// cards and the audio player) so every surface pairs sermons the same way.
-
-// Read transcript stubs from our cached server route (revalidated hourly), so
-// WordPress is queried at most once per hour instead of once per visitor.
-async function fetchTranscriptSlugs(): Promise<TranscriptStub[]> {
-  try {
-    const res = await fetch("/api/wp/transcript-slugs", {
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) {
-      logWarn(
-        "Failed to fetch transcript data",
-        { status: res.status },
-        { tag: "Transcripts" },
-      );
-      return [];
-    }
-
-    const data: {
-      items?: {
-        slug: string;
-        title: string;
-        id: number;
-        categories: number[];
-        date?: string;
-      }[];
-    } = await res.json();
-
-    return (data.items ?? []).map((p) => ({
-      slug: p.slug,
-      title: p.title,
-      id: p.id,
-      categories: p.categories,
-      date: p.date,
-      baseSlug: getBaseSlug(p.slug, p.title),
-    }));
-  } catch (err) {
-    logError("Failed to load transcript data", err, { tag: "Transcripts" });
-    return [];
-  }
-}
-
-// =============================================================================
-// Playback Progress Persistence
-// =============================================================================
-// This file used to carry its OWN inline copy of the progress helpers, writing
-// to the legacy "nlwc-sermon-progress-" keys. That's why resume never carried
-// between this list and the rest of the site. It now uses the shared module,
-// which reads/writes the single store (and migrates legacy entries forward).
-
-// =============================================================================
-// Main Component
-// =============================================================================
 
 export default function SermonsPageContent() {
   const searchParams = useSearchParams();
@@ -190,29 +108,26 @@ export default function SermonsPageContent() {
   // never be started); the query is cleaned up when it's sent.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(normalizeSearchQuery(search));
+      const next = normalizeSearchQuery(search);
+      // Unchanged on first load, so a shared ?page=3 link stays on page 3.
+      if (next === debouncedSearch) return;
+      setDebouncedSearch(next);
       setPage(1);
     }, 400);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch]);
 
   // Fetch data
-  const {
-    sermons,
-    isLoading,
-    error,
-    pagination,
-    fetchPage,
-    fetchSermonDetail,
-  } = useAudioSermons({
-    page,
-    perPage: 12,
-    search: debouncedSearch || undefined,
-    seriesId: selectedSeries,
-    speakerId: selectedSpeaker,
-    year: selectedYear,
-    order: sortOrder,
-  });
+  const { sermons, isLoading, error, pagination, fetchSermonDetail } =
+    useAudioSermons({
+      page,
+      perPage: 12,
+      search: debouncedSearch || undefined,
+      seriesId: selectedSeries,
+      speakerId: selectedSpeaker,
+      year: selectedYear,
+      order: sortOrder,
+    });
 
   const { series, speakers, isLoading: filtersLoading } = useFilterOptions();
 
@@ -224,15 +139,13 @@ export default function SermonsPageContent() {
     gcTime: 24 * 60 * 60 * 1000, // 24 hours — keep in cache to prevent frequent refetches
   });
 
-  // Page changes
-  useEffect(() => {
-    fetchPage(page);
-  }, [page, fetchPage]);
-
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [selectedSeries, selectedSpeaker, selectedYear, sortOrder]);
+  /** Wraps a filter's setter so changing the filter goes back to page 1. */
+  const fromFirstPage =
+    <T,>(setFilter: React.Dispatch<React.SetStateAction<T>>) =>
+    (value: React.SetStateAction<T>) => {
+      setFilter(value);
+      setPage(1);
+    };
 
   // ========================================================================
   // Sync filter state → URL query params (shareable links)
@@ -405,276 +318,45 @@ export default function SermonsPageContent() {
       {/* The <audio> element and progress saving live in GlobalAudioProvider. */}
 
       {/* ===== RESUME PLAYBACK PROMPT ===== */}
-      <AnimatePresence>
-        {resumePrompt && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-            onClick={handleDismissResume}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 400 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden"
-            >
-              {/* Header */}
-              <div className="relative bg-linear-to-r from-primary to-amber-500 p-6 text-white">
-                <button
-                  onClick={handleDismissResume}
-                  className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
-                  aria-label="Close"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                    <Headphones className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-white/80 text-xs font-medium uppercase tracking-wider">
-                      Resume Listening
-                    </p>
-                    <h3 className="font-bold text-sm sm:text-base leading-snug line-clamp-2">
-                      {resumePrompt.sermon.title}
-                    </h3>
-                  </div>
-                </div>
-
-                {/* Progress Indicator */}
-                <div className="mt-2">
-                  <div className="flex justify-between text-xs text-white/70 mb-1.5">
-                    <span>
-                      Listened:{" "}
-                      {formatProgressTime(
-                        resumePrompt.savedProgress.currentTime,
-                      )}
-                    </span>
-                    {resumePrompt.savedProgress.duration > 0 && (
-                      <span>
-                        Total:{" "}
-                        {formatProgressTime(
-                          resumePrompt.savedProgress.duration,
-                        )}
-                      </span>
-                    )}
-                  </div>
-                  <div className="h-2 bg-white/20 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{
-                        width: `${resumePrompt.savedProgress.duration > 0 ? (resumePrompt.savedProgress.currentTime / resumePrompt.savedProgress.duration) * 100 : 0}%`,
-                      }}
-                      transition={{ duration: 0.8, ease: "easeOut" }}
-                      className="h-full bg-white rounded-full"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="p-5 space-y-3">
-                <button
-                  onClick={handleResume}
-                  className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
-                  id="resume-playback"
-                >
-                  <FastForward className="w-5 h-5" />
-                  Continue from{" "}
-                  {formatProgressTime(resumePrompt.savedProgress.currentTime)}
-                </button>
-                <button
-                  onClick={handleStartOver}
-                  className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 transition-all active:scale-[0.98]"
-                  id="start-over"
-                >
-                  <RotateCcw className="w-5 h-5" />
-                  Start Over
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ResumeSermonPrompt
+        resumePrompt={resumePrompt}
+        handleDismissResume={handleDismissResume}
+        handleResume={handleResume}
+        handleStartOver={handleStartOver}
+      />
 
       {/* ===== SEARCH & FILTERS BAR ===== */}
-      <div className="space-y-4">
-        {/* Search + Filter Toggle Row */}
-        <div className="flex items-center gap-3">
-          {/* Search Input */}
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              aria-label="Search audio messages"
-              placeholder="Search messages by title or speaker..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-12 sm:h-14 pl-12 pr-4 rounded-xl sm:rounded-2xl border border-gray-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-gray-900 shadow-sm placeholder:text-gray-400 text-sm sm:text-base"
-              id="sermon-search"
-            />
-          </div>
-
-          {/* Filter Toggle */}
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className={`relative h-12 sm:h-14 px-4 sm:px-5 rounded-xl sm:rounded-2xl border font-semibold text-sm transition-all flex items-center gap-2 shrink-0 ${
-              showFilters || activeFilterCount > 0
-                ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
-                : "bg-white text-gray-600 border-gray-200 hover:border-primary hover:text-primary"
-            }`}
-            id="filter-toggle"
-          >
-            <Filter className="w-4 h-4" />
-            <span className="hidden sm:inline">Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-white text-primary text-xs font-bold flex items-center justify-center">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-
-          {/* Sort Toggle */}
-          <button
-            onClick={() => setSortOrder((o) => (o === "DESC" ? "ASC" : "DESC"))}
-            className="h-12 sm:h-14 px-4 rounded-xl sm:rounded-2xl border border-gray-200 bg-white text-gray-600 hover:border-primary hover:text-primary transition-all flex items-center gap-2 shrink-0"
-            title={sortOrder === "DESC" ? "Newest first" : "Oldest first"}
-            id="sort-toggle"
-          >
-            {sortOrder === "DESC" ? (
-              <SortDesc className="w-4 h-4" />
-            ) : (
-              <SortAsc className="w-4 h-4" />
-            )}
-            <span className="hidden sm:inline text-sm font-semibold">
-              {sortOrder === "DESC" ? "Newest" : "Oldest"}
-            </span>
-          </button>
-        </div>
-
-        {/* Expandable Filters Panel */}
-        <AnimatePresence>
-          {showFilters && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="overflow-hidden"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 sm:p-5 bg-gray-50/80 rounded-2xl border border-gray-100">
-                {/* Speaker Filter */}
-                <FilterDropdown
-                  icon={<User className="w-4 h-4" />}
-                  label="Speaker"
-                  value={selectedSpeaker}
-                  options={speakers.map((s) => ({
-                    value: s.id,
-                    label: s.name,
-                    count: s.messageCount,
-                  }))}
-                  onChange={(v) => setSelectedSpeaker(v || undefined)}
-                  isLoading={filtersLoading}
-                  id="filter-speaker"
-                />
-
-                {/* Series/Category Filter */}
-                <FilterDropdown
-                  icon={<Music className="w-4 h-4" />}
-                  label="Category"
-                  value={selectedSeries}
-                  options={series
-                    .filter((s) => s.id !== 1) // Exclude demo
-                    .map((s) => ({
-                      value: s.id,
-                      label: s.title,
-                      count: s.messageCount,
-                    }))}
-                  onChange={(v) => setSelectedSeries(v || undefined)}
-                  isLoading={filtersLoading}
-                  id="filter-category"
-                />
-
-                {/* Year Filter */}
-                <FilterDropdown
-                  icon={<Calendar className="w-4 h-4" />}
-                  label="Year"
-                  value={selectedYear}
-                  options={years.map((y) => ({
-                    value: y,
-                    label: y.toString(),
-                    count: 0, // We don't have counts for years easily available
-                  }))}
-                  onChange={(v) => setSelectedYear(v || undefined)}
-                  isLoading={filtersLoading}
-                  id="filter-year"
-                  hideCount
-                />
-
-                {/* Clear Filters */}
-                {activeFilterCount > 0 && (
-                  <div className="sm:col-span-3 flex justify-end">
-                    <button
-                      onClick={clearAllFilters}
-                      className="text-sm text-primary font-semibold hover:underline"
-                    >
-                      Clear all filters
-                    </button>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Active Filter Tags */}
-        {activeFilterCount > 0 && !showFilters && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">
-              Filtered by:
-            </span>
-            {selectedSpeaker && (
-              <FilterTag
-                label={
-                  speakers.find((s) => s.id === selectedSpeaker)?.name ||
-                  "Speaker"
-                }
-                onRemove={() => setSelectedSpeaker(undefined)}
-              />
-            )}
-            {selectedSeries && (
-              <FilterTag
-                label={
-                  series.find((s) => s.id === selectedSeries)?.title ||
-                  "Category"
-                }
-                onRemove={() => setSelectedSeries(undefined)}
-              />
-            )}
-            {selectedYear && (
-              <FilterTag
-                label={selectedYear.toString()}
-                onRemove={() => setSelectedYear(undefined)}
-              />
-            )}
-          </div>
-        )}
-      </div>
+      <SermonFilters
+        search={search}
+        setSearch={setSearch}
+        setShowFilters={setShowFilters}
+        showFilters={showFilters}
+        activeFilterCount={activeFilterCount}
+        setSortOrder={fromFirstPage(setSortOrder)}
+        sortOrder={sortOrder}
+        selectedSpeaker={selectedSpeaker}
+        speakers={speakers}
+        setSelectedSpeaker={fromFirstPage(setSelectedSpeaker)}
+        filtersLoading={filtersLoading}
+        selectedSeries={selectedSeries}
+        series={series}
+        setSelectedSeries={fromFirstPage(setSelectedSeries)}
+        selectedYear={selectedYear}
+        years={years}
+        setSelectedYear={fromFirstPage(setSelectedYear)}
+        clearAllFilters={clearAllFilters}
+      />
 
       {/* ===== LOADING STATE ===== */}
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-20">
           <div className="relative">
-            <div className="w-16 h-16 rounded-full bg-linear-to-tr from-primary to-amber-500 flex items-center justify-center animate-pulse">
-              <Headphones className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 rounded-full border border-primary/40 flex items-center justify-center animate-pulse">
+              <Headphones className="w-7 h-7 text-primary" strokeWidth={1.5} />
             </div>
             <Loader2 className="w-6 h-6 text-primary animate-spin absolute -bottom-1 -right-1" />
           </div>
-          <p className="text-muted-foreground font-medium text-lg mt-6">
+          <p className="font-display italic text-ink/60 text-xl mt-6">
             Loading messages...
           </p>
         </div>
@@ -683,10 +365,10 @@ export default function SermonsPageContent() {
       {/* ===== ERROR STATE ===== */}
       {error && !isLoading && (
         <div className="flex flex-col items-center justify-center py-20 text-center px-4">
-          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-6 shadow-inner">
-            <Headphones className="w-10 h-10 text-red-500" />
+          <div className="w-16 h-16 rounded-full border border-red-300 flex items-center justify-center mb-6">
+            <Headphones className="w-7 h-7 text-red-500" strokeWidth={1.5} />
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">
+          <h3 className="font-display text-3xl text-ink mb-2">
             Failed to load messages
           </h3>
           <p className="text-muted-foreground max-w-xs">{error}</p>
@@ -705,10 +387,13 @@ export default function SermonsPageContent() {
           >
             {sermons.length === 0 ? (
               <div className="py-20 text-center">
-                <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Headphones className="w-10 h-10 text-gray-300" />
+                <div className="w-16 h-16 rounded-full border border-ink/10 flex items-center justify-center mx-auto mb-6">
+                  <Headphones
+                    className="w-7 h-7 text-ink/30"
+                    strokeWidth={1.5}
+                  />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                <h3 className="font-display text-3xl text-ink mb-2">
                   No messages found
                 </h3>
                 <p className="text-muted-foreground mb-6">
@@ -719,7 +404,7 @@ export default function SermonsPageContent() {
                 {(debouncedSearch || activeFilterCount > 0) && (
                   <button
                     onClick={clearAllFilters}
-                    className="px-6 py-3 rounded-full bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors"
+                    className="px-6 py-3 rounded-full border border-ink/15 text-xs font-semibold uppercase tracking-[0.15em] text-ink hover:border-primary hover:text-primary transition-colors"
                   >
                     Clear all filters
                   </button>
@@ -756,68 +441,11 @@ export default function SermonsPageContent() {
 
       {/* ===== PAGINATION ===== */}
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex flex-col items-center justify-center gap-4 pt-8">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              aria-label="Previous Page"
-              id="pagination-prev"
-            >
-              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {Array.from(
-                { length: Math.min(pagination.totalPages, 5) },
-                (_, i) => {
-                  let pageNum;
-                  if (pagination.totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (page <= 3) {
-                    pageNum = i + 1;
-                  } else if (page >= pagination.totalPages - 2) {
-                    pageNum = pagination.totalPages - 4 + i;
-                  } else {
-                    pageNum = page - 2 + i;
-                  }
-
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setPage(pageNum)}
-                      className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl font-bold transition-all shadow-sm text-sm sm:text-base ${
-                        page === pageNum
-                          ? "bg-primary text-white scale-105 sm:scale-110 shadow-lg shadow-primary/20"
-                          : "bg-white border border-gray-200 text-gray-600 hover:border-primary hover:text-primary"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                },
-              )}
-            </div>
-
-            <button
-              onClick={() =>
-                setPage((p) => Math.min(pagination.totalPages, p + 1))
-              }
-              disabled={page === pagination.totalPages}
-              className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-gray-200 text-gray-700 shadow-sm hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              aria-label="Next Page"
-              id="pagination-next"
-            >
-              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-          </div>
-
-          <p className="text-center text-sm text-muted-foreground">
-            Page {page} of {pagination.totalPages} •{" "}
-            {pagination.total.toLocaleString()} messages
-          </p>
-        </div>
+        <SermonPagination
+          setPage={setPage}
+          page={page}
+          pagination={pagination}
+        />
       )}
 
       {/* The sticky bar, full-screen mobile player and bottom spacer now
@@ -825,356 +453,4 @@ export default function SermonsPageContent() {
           controls survive navigating away from this list. */}
     </div>
   );
-}
-
-// =============================================================================
-// Sub-components
-// =============================================================================
-
-function FilterDropdown({
-  icon,
-  label,
-  value,
-  options,
-  onChange,
-  isLoading,
-  id,
-  hideCount,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number | undefined;
-  options: { value: number; label: string; count: number }[];
-  onChange: (value: number | undefined) => void;
-  isLoading: boolean;
-  id: string;
-  hideCount?: boolean;
-}) {
-  return (
-    <div className="relative">
-      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-        {icon}
-      </div>
-      <select
-        value={value || ""}
-        onChange={(e) =>
-          onChange(e.target.value ? Number(e.target.value) : undefined)
-        }
-        disabled={isLoading}
-        className="w-full h-11 pl-10 pr-8 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 appearance-none cursor-pointer hover:border-primary focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all disabled:opacity-50"
-        id={id}
-      >
-        <option value="">All {label}s</option>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label} {!hideCount && opt.count > 0 ? `(${opt.count})` : ""}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-    </div>
-  );
-}
-
-function FilterTag({
-  label,
-  onRemove,
-}: {
-  label: string;
-  onRemove: () => void;
-}) {
-  return (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-      {label}
-      <button
-        aria-label={`Remove ${label} filter`}
-        onClick={onRemove}
-        className="w-4 h-4 rounded-full bg-primary/20 hover:bg-primary/30 flex items-center justify-center transition-colors"
-      >
-        <X className="w-2.5 h-2.5" />
-      </button>
-    </span>
-  );
-}
-
-// =============================================================================
-// Sermon Card Component
-// =============================================================================
-
-function SermonCard({
-  sermon,
-  index,
-  isActive,
-  isPlaying,
-  isLoadingDetail,
-  onPlay,
-  onPause,
-  transcriptSlugs,
-  onTranscriptClick,
-}: {
-  sermon: AudioSermon;
-  index: number;
-  isActive: boolean;
-  isPlaying: boolean;
-  isLoadingDetail: boolean;
-  onPlay: () => void;
-  onPause: () => void;
-  transcriptSlugs: TranscriptStub[];
-  onTranscriptClick: (slug: string, title: string, speaker?: string) => void;
-}) {
-  const matchedSlug = useMemo(
-    () =>
-      findTranscriptSlug(sermon.title, transcriptSlugs, sermon.id, sermon.date),
-    [sermon.title, transcriptSlugs, sermon.id, sermon.date],
-  );
-  const transcriptHref = matchedSlug
-    ? `/transcripts/${matchedSlug}`
-    : "/transcripts";
-  // Legacy rows can carry a stray leading "Minister: <name>" line; the speaker
-  // is already shown on the card, so drop it rather than repeating the name.
-  const cardDescription = useMemo(
-    () =>
-      stripLeadingSpeakerLine(sermon.description ?? "")
-        .replace(/\s+/g, " ")
-        .trim(),
-    [sermon.description],
-  );
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.04 }}
-      className={`group flex h-full flex-col rounded-2xl p-4 transition-all duration-300 sm:p-5 ${
-        isActive
-          ? "bg-primary/[0.04] ring-2 ring-primary shadow-lg shadow-primary/10"
-          : "bg-white ring-1 ring-gray-200/70 hover:ring-primary/40 hover:shadow-lg hover:shadow-gray-900/5"
-      }`}
-    >
-      {/* ===== Artwork + text ===== */}
-      <div className="flex items-start gap-4">
-        {/* Artwork — the whole square is the play/pause target */}
-        <div
-          className={`relative h-22 w-22 shrink-0 overflow-hidden rounded-xl bg-gray-100 transition-all duration-300 sm:h-24 sm:w-24 ${
-            isActive ? "ring-2 ring-primary/60" : "ring-1 ring-gray-200/80"
-          }`}
-        >
-          {sermon.thumbnailUrl ? (
-            <Image
-              src={sermon.thumbnailUrl}
-              alt={sermon.title}
-              fill
-              // Deliberately ~2× the rendered box (88px / 96px). Sermon art is
-              // mostly title slides, and a 96px rendition of a text-heavy slide
-              // reads as a blur. Over-requesting makes the browser downscale a
-              // sharp source instead: 256w at 1× DPR, 384w at 2×, 640w at 3×.
-              sizes="(max-width: 640px) 176px, 192px"
-              // Compression artefacts are far more visible at thumbnail size.
-              quality={90}
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary/25 to-amber-100">
-              <Headphones className="h-7 w-7 text-primary/45" />
-            </div>
-          )}
-
-          <button
-            onClick={isPlaying ? onPause : onPlay}
-            disabled={isLoadingDetail}
-            className={`absolute inset-0 flex items-center justify-center bg-black/40 transition-opacity duration-300 ${
-              isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
-            aria-label={isPlaying ? "Pause" : "Play"}
-          >
-            <span
-              className={`flex h-9 w-9 items-center justify-center rounded-full shadow-md transition-colors ${
-                isActive ? "bg-primary text-white" : "bg-white/95 text-gray-900"
-              }`}
-            >
-              {isLoadingDetail ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : isPlaying ? (
-                <Pause className="h-4 w-4" />
-              ) : (
-                <Play className="ml-0.5 h-4 w-4" />
-              )}
-            </span>
-          </button>
-
-          {/* Duration */}
-          {sermon.duration && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/65 py-0.5 text-[10px] font-medium text-white">
-              <Clock className="h-2.5 w-2.5" />
-              {sermon.duration}
-            </div>
-          )}
-        </div>
-
-        {/* Text column */}
-        <div className="min-w-0 flex-1">
-          {sermon.series && (
-            <span className="mb-1.5 inline-flex max-w-full items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-              <Music className="h-2.5 w-2.5 shrink-0" />
-              <span className="truncate">{sermon.series}</span>
-            </span>
-          )}
-
-          <h3
-            className={`line-clamp-2 text-[15px] font-bold leading-snug transition-colors sm:text-base ${
-              isActive
-                ? "text-primary"
-                : "text-gray-900 group-hover:text-primary"
-            }`}
-          >
-            {sermon.title}
-          </h3>
-
-          <div className="mt-2 space-y-1 text-xs text-muted-foreground">
-            {sermon.speaker && (
-              <span className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                <span className="truncate">{sermon.speaker}</span>
-              </span>
-            )}
-            {sermon.date && (
-              <span className="flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                <span className="truncate">{sermon.date}</span>
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Description — full width so the excerpt has room to read. Newlines are
-          collapsed to spaces: stored descriptions are often several short
-          metadata lines, which would eat the two-line clamp immediately. */}
-      {cardDescription && (
-        <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-          {cardDescription}
-        </p>
-      )}
-
-      {/* Grows to absorb spare height when a neighbour in the same grid row is
-          taller (e.g. it has a description). Without it the extra space pooled
-          under the action bar; with it the bars line up across the row and the
-          gap sits between content and controls, where it reads as breathing
-          room. On mobile (single column) cards are never stretched, so this is
-          zero-height there. */}
-      <div aria-hidden className="grow" />
-
-      {/* ===== Action bar ===== */}
-      <div className="mt-4 flex items-center gap-2 border-t border-gray-100 pt-3">
-        <button
-          onClick={isPlaying ? onPause : onPlay}
-          disabled={isLoadingDetail}
-          className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
-            isActive
-              ? "bg-primary text-white shadow-md shadow-primary/25"
-              : "bg-gray-100 text-gray-800 hover:bg-primary hover:text-white"
-          }`}
-          id={`play-sermon-${sermon.id}`}
-        >
-          {isLoadingDetail ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : isPlaying ? (
-            <>
-              <Pause className="h-4 w-4" />
-              <span>Pause</span>
-            </>
-          ) : (
-            <>
-              <Play className="ml-0.5 h-4 w-4" />
-              <span>Listen</span>
-            </>
-          )}
-        </button>
-
-        {/* Now Playing */}
-        {isPlaying && (
-          <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-primary">
-            <div className="flex h-3 items-end gap-[2px]">
-              {[0, 1, 2].map((i) => (
-                <motion.div
-                  key={i}
-                  className="w-[3px] rounded-full bg-primary"
-                  animate={{ height: ["40%", "100%", "60%", "80%", "40%"] }}
-                  transition={{
-                    duration: 0.8,
-                    repeat: Infinity,
-                    delay: i * 0.2,
-                  }}
-                />
-              ))}
-            </div>
-            {/* Label shows where the card is wide: 1-col mobile and xl 3-col */}
-            <span className="inline truncate sm:hidden xl:inline">
-              Now Playing
-            </span>
-          </div>
-        )}
-
-        <div className="ml-auto flex items-center gap-0.5">
-          {/* Transcript — overlay for a matched transcript, else the index page */}
-          {matchedSlug ? (
-            <button
-              onClick={() =>
-                onTranscriptClick(matchedSlug, sermon.title, sermon.speaker)
-              }
-              className="flex items-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium text-gray-500 transition-all hover:bg-primary/10 hover:text-primary"
-              title="Read Transcript"
-              id={`transcript-sermon-${sermon.id}`}
-            >
-              <BookOpen className="h-4 w-4" />
-              <span className="inline sm:hidden xl:inline">Transcript</span>
-            </button>
-          ) : (
-            <Link
-              href={transcriptHref}
-              className="flex items-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium text-gray-500 transition-all hover:bg-primary/10 hover:text-primary"
-              title="View All Transcripts"
-              id={`transcript-sermon-${sermon.id}`}
-            >
-              <BookOpen className="h-4 w-4" />
-              <span className="inline sm:hidden xl:inline">Transcripts</span>
-            </Link>
-          )}
-
-          <Link
-            href={`/sermons/audio/${sermon.id}`}
-            className="flex items-center rounded-full p-2 text-gray-400 transition-all hover:bg-primary/10 hover:text-primary"
-            title="Shareable link"
-            aria-label="Share this message"
-          >
-            <Share2 className="h-4 w-4" />
-          </Link>
-
-          {sermon.downloadUrl && (
-            <a
-              href={sermon.downloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center rounded-full p-2 text-gray-400 transition-all hover:bg-primary/10 hover:text-primary"
-              aria-label="Download"
-            >
-              <Download className="h-4 w-4" />
-            </a>
-          )}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-// =============================================================================
-// Helpers
-// =============================================================================
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }

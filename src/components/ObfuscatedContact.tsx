@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 
 type ContactType = "email" | "phone";
 
@@ -32,24 +33,17 @@ const ENCODED_PHONE = encode("+234 813 743 6770");
 const PHONE_RAW = encode("+2348137436770");
 
 export function useDecodedContact(type: ContactType) {
-  const [decoded, setDecoded] = useState<{
-    display: string;
-    raw: string;
-  } | null>(null);
+  // Decoded only in the browser, so the server's HTML never contains it.
+  const hydrated = useHydrated();
 
-  useEffect(() => {
+  return useMemo(() => {
+    if (!hydrated) return null;
     if (type === "email") {
       const val = decode(ENCODED_EMAIL);
-      setDecoded({ display: val, raw: val });
-    } else {
-      setDecoded({
-        display: decode(ENCODED_PHONE),
-        raw: decode(PHONE_RAW),
-      });
+      return { display: val, raw: val };
     }
-  }, [type]);
-
-  return decoded;
+    return { display: decode(ENCODED_PHONE), raw: decode(PHONE_RAW) };
+  }, [hydrated, type]);
 }
 
 export default function ObfuscatedContact({

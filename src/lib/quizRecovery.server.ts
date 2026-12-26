@@ -2,17 +2,12 @@
 // Imported exclusively by quiz API routes (never by client code).
 import { createHmac, randomInt, timingSafeEqual } from "crypto";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { quizPepper } from "./quizPepper.server";
 import {
   RECOVERY_CODE_TTL_HOURS,
   RECOVERY_LINK_PARAM,
   normalizeRecoveryCode,
 } from "./quizSecurity";
-
-// Same pepper family as the security-answer hash (quizSecurity.server.ts).
-const PEPPER =
-  process.env.QUIZ_SECURITY_PEPPER ||
-  process.env.WEBHOOK_SECRET ||
-  "nlwc-quiz-security-fallback-pepper";
 
 /** Unambiguous alphabet — no 0/O, 1/I/L, so the code survives being read aloud. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -28,7 +23,7 @@ export function generateRecoveryCode(): string {
 }
 
 export function hashRecoveryCode(code: string): string {
-  return createHmac("sha256", PEPPER)
+  return createHmac("sha256", quizPepper())
     .update(`recovery:${normalizeRecoveryCode(code)}`)
     .digest("hex");
 }
@@ -56,7 +51,9 @@ function b64url(input: Buffer | string): string {
 }
 
 function sign(payload: string): string {
-  return createHmac("sha256", PEPPER).update(`claim:${payload}`).digest("base64url");
+  return createHmac("sha256", quizPepper())
+    .update(`claim:${payload}`)
+    .digest("base64url");
 }
 
 export function signClaimToken(payload: ClaimPayload): string {
@@ -137,7 +134,9 @@ export async function issueRecoveryCode(
 }
 
 /** Whether an unexpired, unused code exists for the session. */
-export async function hasActiveRecoveryCode(sessionId: string): Promise<boolean> {
+export async function hasActiveRecoveryCode(
+  sessionId: string,
+): Promise<boolean> {
   const { data } = await getSupabaseAdmin()
     .from("session_recovery_codes")
     .select("expires_at, used_at")

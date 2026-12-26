@@ -3,7 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
-import { BookOpen, FileText, ExternalLink, RefreshCw, AlertCircle } from "lucide-react";
+import {
+  BookOpen,
+  FileText,
+  ExternalLink,
+  RefreshCw,
+  AlertCircle,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // ─── Shapes returned by the existing API routes ───────────────────────────────
@@ -71,9 +77,9 @@ async function fetchTranscripts(): Promise<ResourceRow[]> {
 // ─── Row skeleton ─────────────────────────────────────────────────────────────
 function RowSkeleton() {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-6 bg-white rounded-3xl border border-gray-100 shadow-sm gap-4">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between py-6 border-b border-ink/10 gap-4">
       <div className="flex items-center gap-5 flex-1">
-        <Skeleton className="w-14 h-14 rounded-2xl shrink-0" />
+        <Skeleton className="w-12 h-12 rounded-full shrink-0" />
         <div className="space-y-2 flex-1">
           <div className="flex gap-3">
             <Skeleton className="h-5 w-1/2" />
@@ -82,7 +88,7 @@ function RowSkeleton() {
           <Skeleton className="h-3 w-1/4" />
         </div>
       </div>
-      <Skeleton className="h-12 w-28 rounded-xl shrink-0" />
+      <Skeleton className="h-11 w-24 rounded-full shrink-0" />
     </div>
   );
 }
@@ -153,15 +159,13 @@ export default function ResourceList() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="flex flex-col items-center justify-center py-20 text-center space-y-4 bg-red-50/40 rounded-3xl border border-red-100"
+        className="flex flex-col items-center justify-center py-20 text-center space-y-4 rounded-sm border border-red-200"
       >
         <AlertCircle className="w-10 h-10 text-red-400" />
-        <p className="text-gray-600 font-medium">
-          Could not load resources right now.
-        </p>
+        <p className="text-ink/65">Could not load resources right now.</p>
         <button
           onClick={load}
-          className="flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white text-sm font-bold hover:scale-105 active:scale-95 transition-all shadow-md shadow-primary/20"
+          className="flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-95 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Try Again
@@ -175,18 +179,10 @@ export default function ResourceList() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-4"
+      className="border-t border-ink/15"
     >
       {rows.map((row, index) => {
         const Icon = row.kind === "manual" ? BookOpen : FileText;
-        const iconBg =
-          row.kind === "manual"
-            ? "bg-amber-50 group-hover:bg-amber-100 text-amber-600"
-            : "bg-blue-50 group-hover:bg-blue-100 text-blue-600";
-        const badgeColor =
-          row.kind === "manual"
-            ? "bg-amber-50 text-amber-700"
-            : "bg-blue-50 text-blue-700";
 
         return (
           <motion.div
@@ -194,32 +190,28 @@ export default function ResourceList() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="group flex flex-col sm:flex-row sm:items-center justify-between p-6 bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-primary/20 transition-all duration-300"
+            className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-6 border-b border-ink/10"
           >
             <div className="flex items-center gap-5 min-w-0">
-              <div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 transition-colors ${iconBg}`}
-              >
-                <Icon className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-full border border-ink/10 text-primary flex items-center justify-center shrink-0 transition-colors group-hover:border-primary">
+                <Icon className="w-5 h-5" strokeWidth={1.5} />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <h3 className="text-base sm:text-lg font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-1">
+                  <h3 className="font-display font-medium text-xl sm:text-2xl text-ink group-hover:text-primary transition-colors line-clamp-1">
                     {row.title}
                   </h3>
-                  <span
-                    className={`px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest rounded-full shrink-0 ${badgeColor}`}
-                  >
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary shrink-0">
                     {row.kind === "manual" ? "Manual" : "Transcript"}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground font-medium">
+                <div className="flex items-center gap-3 text-sm text-ink/55">
                   <span>{row.date}</span>
-                  <span className="w-1 h-1 bg-gray-300 rounded-full" />
+                  <span className="w-1 h-1 bg-ink/25 rounded-full" />
                   <span className="line-clamp-1">{row.category}</span>
                   {row.readingTime > 0 && (
                     <>
-                      <span className="w-1 h-1 bg-gray-300 rounded-full" />
+                      <span className="w-1 h-1 bg-ink/25 rounded-full" />
                       <span>{row.readingTime} min read</span>
                     </>
                   )}
@@ -230,7 +222,7 @@ export default function ResourceList() {
             <div className="mt-4 sm:mt-0 shrink-0">
               <Link
                 href={row.href}
-                className="flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-gray-50 text-gray-900 font-bold hover:bg-primary hover:text-white transition-all shadow-sm text-sm"
+                className="flex items-center justify-center gap-2 h-11 px-6 rounded-full border border-ink/15 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary hover:border-primary hover:text-white transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
                 Read

@@ -42,7 +42,7 @@ export default function ContactForm() {
         if (!value) return "Name is required";
         if (value.length < 2) return "Name must be at least 2 characters";
         if (value.length > 100) return "Name must be under 100 characters";
-        if (!/^[a-zA-Z\s'-]+$/.test(value))
+        if (!/^[\p{L}\p{M} .'’-]+$/u.test(value))
           return "Name contains invalid characters";
         return undefined;
 
@@ -68,7 +68,9 @@ export default function ContactForm() {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -96,7 +98,7 @@ export default function ContactForm() {
       return;
     }
 
-    if (!turnstileToken) {
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken) {
       setStatus("error");
       setErrorMessage("Please complete the verification check.");
       return;
@@ -111,7 +113,10 @@ export default function ContactForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ...formData, turnstileToken }),
+        body: JSON.stringify({
+          ...formData,
+          turnstileToken: turnstileToken ?? undefined,
+        }),
       });
 
       const data = await response.json();
@@ -146,11 +151,14 @@ export default function ContactForm() {
         setStatus("idle");
       }, 5000);
     } catch (error) {
+      // A bot-check token works once, so trying again needs a new one.
+      setTurnstileToken(null);
+      turnstileRef.current?.reset();
       setStatus("error");
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Failed to send message. Please try again."
+          : "Failed to send message. Please try again.",
       );
     }
   };
@@ -160,26 +168,33 @@ export default function ContactForm() {
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="h-full flex flex-col items-center justify-center text-center p-6 xs:p-8 bg-green-50 rounded-3xl border border-green-200"
+        className="h-full flex flex-col items-center justify-center text-center p-6 xs:p-8 md:p-12 bg-white rounded-sm border border-ink/10 relative"
       >
-        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
-          <CheckCircle2 className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />
+        <div className="w-16 h-16 rounded-full border border-primary/40 flex items-center justify-center mb-6">
+          <CheckCircle2 className="w-7 h-7 text-primary" strokeWidth={1.5} />
         </div>
-        <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+        <h3 className="font-display font-medium text-4xl sm:text-5xl text-ink mb-3">
           Message Sent!
         </h3>
-        <p className="text-base sm:text-lg text-gray-600 mb-8 max-w-sm">
-          Thank you for reaching out. Your information has been received and acknowledged. We will get back to you as soon as possible.
+        <p className="text-base sm:text-lg text-ink/65 mb-8 max-w-sm leading-relaxed">
+          Thank you for reaching out. We will get back to you as soon as
+          possible.
         </p>
       </motion.div>
     );
   }
 
   return (
-    <div className="bg-white p-5 xs:p-8 md:p-12 rounded-3xl shadow-xl shadow-gray-100 border border-gray-100">
-      <div className="mb-6 md:mb-8 font-bold">
-        <h3 className="text-xl md:text-2xl text-gray-900">Send us a message</h3>
-        <p className="text-muted-foreground font-medium mt-2 text-sm md:text-base">
+    <div className="relative bg-white p-6 xs:p-8 md:p-12 rounded-sm border border-ink/10">
+      <span
+        aria-hidden
+        className="absolute top-0 left-0 h-0.5 w-24 bg-primary"
+      />
+      <div className="mb-8 md:mb-10">
+        <h3 className="font-display font-medium text-3xl md:text-4xl text-ink">
+          Send us a <em className="italic text-primary">message</em>
+        </h3>
+        <p className="text-ink/55 mt-2 text-sm">
           Required fields are marked <span className="text-red-500">*</span>
         </p>
       </div>
@@ -189,7 +204,7 @@ export default function ContactForm() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3"
+          className="mb-6 p-4 border-l-2 border-red-500 bg-red-50/60 flex items-start gap-3"
         >
           <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
           <div>
@@ -204,7 +219,7 @@ export default function ContactForm() {
           <div className="space-y-2">
             <label
               htmlFor="name"
-              className="text-xs md:text-sm font-bold text-gray-700"
+              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55"
             >
               Full Name <span className="text-red-500">*</span>
             </label>
@@ -215,10 +230,10 @@ export default function ContactForm() {
               value={formData.name}
               onChange={handleChange}
               placeholder="John Abiodun"
-              className={`w-full h-12 md:h-14 px-4 md:px-6 rounded-2xl border-2 transition-all font-medium text-sm md:text-base outline-none ${
+              className={`w-full h-12 px-0 rounded-none border-0 border-b-2 bg-transparent transition-colors font-display text-xl outline-none text-ink placeholder:text-ink/30 ${
                 errors.name
-                  ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                  : "border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  ? "border-red-400 focus:border-red-500"
+                  : "border-ink/15 focus:border-primary"
               }`}
             />
             {errors.name && (
@@ -228,7 +243,7 @@ export default function ContactForm() {
           <div className="space-y-2">
             <label
               htmlFor="email"
-              className="text-xs md:text-sm font-bold text-gray-700"
+              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55"
             >
               Email Address <span className="text-red-500">*</span>
             </label>
@@ -239,10 +254,10 @@ export default function ContactForm() {
               value={formData.email}
               onChange={handleChange}
               placeholder="john@example.com"
-              className={`w-full h-12 md:h-14 px-4 md:px-6 rounded-2xl border-2 transition-all font-medium text-sm md:text-base outline-none ${
+              className={`w-full h-12 px-0 rounded-none border-0 border-b-2 bg-transparent transition-colors font-display text-xl outline-none text-ink placeholder:text-ink/30 ${
                 errors.email
-                  ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                  : "border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  ? "border-red-400 focus:border-red-500"
+                  : "border-ink/15 focus:border-primary"
               }`}
             />
             {errors.email && (
@@ -254,7 +269,7 @@ export default function ContactForm() {
         <div className="space-y-2">
           <label
             htmlFor="subject"
-            className="text-xs md:text-sm font-bold text-gray-700"
+            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55"
           >
             Subject <span className="text-red-500">*</span>
           </label>
@@ -264,10 +279,10 @@ export default function ContactForm() {
               name="subject"
               value={formData.subject}
               onChange={handleChange}
-              className={`w-full h-12 md:h-14 px-4 md:px-6 rounded-2xl border-2 transition-all font-medium appearance-none bg-white text-sm md:text-base pr-10 outline-none ${
+              className={`w-full h-12 px-0 rounded-none border-0 border-b-2 bg-transparent transition-colors font-display text-xl appearance-none pr-10 outline-none text-ink ${
                 errors.subject
-                  ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                  : "border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  ? "border-red-400 focus:border-red-500"
+                  : "border-ink/15 focus:border-primary"
               }`}
             >
               <option value="">Select a subject</option>
@@ -277,7 +292,7 @@ export default function ContactForm() {
               <option value="ministry">Join a House Fellowship</option>
               <option value="counseling">Counseling</option>
             </select>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-ink/40">
               <svg
                 className="w-4 h-4"
                 fill="none"
@@ -301,11 +316,11 @@ export default function ContactForm() {
         <div className="space-y-2">
           <label
             htmlFor="message"
-            className="text-xs md:text-sm font-bold text-gray-700"
+            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55"
           >
             Message <span className="text-red-500">*</span>
             {formData.message && (
-              <span className="text-xs text-gray-500 float-right">
+              <span className="text-xs text-ink/45 float-right normal-case tracking-normal font-normal tabular-nums">
                 {formData.message.length}/5000
               </span>
             )}
@@ -317,10 +332,10 @@ export default function ContactForm() {
             value={formData.message}
             onChange={handleChange}
             placeholder="How can we help you today?"
-            className={`w-full p-4 md:p-6 rounded-2xl border-2 transition-all font-medium resize-none text-sm md:text-base outline-none ${
+            className={`w-full p-4 rounded-sm border transition-colors resize-none text-base outline-none bg-paper text-ink placeholder:text-ink/35 ${
               errors.message
-                ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                : "border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                ? "border-red-400 focus:border-red-500"
+                : "border-ink/15 focus:border-primary"
             }`}
           ></textarea>
           {errors.message && (
@@ -344,7 +359,7 @@ export default function ContactForm() {
           type="submit"
           disabled={status === "loading" || Object.values(errors).some(Boolean)}
           size="lg"
-          className="w-full h-12 sm:h-14 md:h-16 rounded-full text-sm sm:text-base md:text-lg font-bold shadow-lg shadow-primary/20 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full h-13 sm:h-14 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-[0.98] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {status === "loading" ? (
             <span className="flex items-center gap-2">

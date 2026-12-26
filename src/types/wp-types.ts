@@ -24,7 +24,12 @@ export interface WPSermon extends WPContentBase {
 export interface WPTranscript extends WPContentBase {
   type: "transcript";
   speaker?: string;
-  transcriptType: "sunday-message" | "sunday-school" | "bible-study" | "other-meetings" | "season-of-the-spirit";
+  transcriptType:
+    | "sunday-message"
+    | "sunday-school"
+    | "bible-study"
+    | "other-meetings"
+    | "season-of-the-spirit";
   /** WP transcript category id. Takes precedence over `transcriptType`, and is
    *  the only way to file under a category added after the original five. */
   categoryId?: number;
@@ -108,7 +113,13 @@ export const wpTranscriptSchema = z.object({
   status: statusSchema,
   speaker: z.string().optional(),
   transcriptType: z
-    .enum(["sunday-message", "sunday-school", "bible-study", "other-meetings", "season-of-the-spirit"])
+    .enum([
+      "sunday-message",
+      "sunday-school",
+      "bible-study",
+      "other-meetings",
+      "season-of-the-spirit",
+    ])
     .default("sunday-message"),
   categoryId: z.coerce.number().int().positive().optional(),
 });

@@ -103,7 +103,9 @@ describe("ManualCard", () => {
 
   it("hides the share control on a scheduled manual", () => {
     render(<ManualCard manual={scheduledManual} />);
-    expect(screen.queryByLabelText("Share this manual")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Share this manual"),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps the share control on a published manual", () => {

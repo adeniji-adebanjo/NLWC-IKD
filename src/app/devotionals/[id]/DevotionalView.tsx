@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { m as motion } from "framer-motion";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Calendar,
-  Download,
-  Share2,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Share2 } from "lucide-react";
 import type { DevotionalLink, DevotionalViewData } from "./data";
 import PageHeader from "@/components/shared/PageHeader";
 import DevotionalSidebar from "@/components/devotionals/DevotionalSidebar";
@@ -78,7 +72,7 @@ export default function DevotionalView({
   };
 
   return (
-    <div className="bg-gray-50/30 min-h-screen">
+    <div className="bg-paper min-h-screen">
       <JsonLd data={devotionalLd} />
       <PageHeader
         title={devotional.title}
@@ -98,11 +92,11 @@ export default function DevotionalView({
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-6"
               >
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2 text-sm font-bold text-primary uppercase tracking-widest">
-                    <Calendar className="w-4 h-4" />
+                  <div className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold text-primary uppercase tracking-[0.25em]">
+                    <span aria-hidden className="h-px w-8 bg-primary" />
                     {formattedDate}
                   </div>
-                  <h2 className="text-2xl md:text-3xl font-black text-gray-900">
+                  <h2 className="mt-3 font-display font-medium text-3xl md:text-4xl lg:text-5xl leading-[1.05] tracking-[-0.015em] text-ink">
                     {devotional.title}
                   </h2>
                 </div>
@@ -110,7 +104,7 @@ export default function DevotionalView({
                 <div className="flex items-center gap-3">
                   <button
                     onClick={handleShare}
-                    className="flex items-center justify-center w-12 h-12 rounded-2xl bg-white border border-gray-100 text-gray-600 hover:text-primary hover:bg-primary/5 shadow-sm transition-all"
+                    className="flex items-center justify-center w-12 h-12 rounded-full border border-ink/15 text-ink/70 hover:border-ink hover:text-ink transition-colors"
                     title="Share Devotional"
                   >
                     <Share2 className="w-5 h-5" />
@@ -119,7 +113,7 @@ export default function DevotionalView({
                     href={devotional.pdfUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 h-12 px-6 rounded-2xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                    className="flex items-center gap-2 h-12 px-6 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-95 transition-colors"
                   >
                     <Download className="w-4 h-4" />
                     Download PDF
@@ -132,14 +126,14 @@ export default function DevotionalView({
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="relative rounded-[40px] overflow-hidden border border-white bg-white shadow-2xl shadow-gray-200/50"
+                className="relative rounded-sm overflow-hidden border border-ink/10 bg-white"
               >
                 {/* Visual Accent */}
-                <div className="h-1.5 w-full bg-linear-to-r from-primary via-amber-400 to-primary" />
+                <div className="h-0.5 w-24 bg-primary" />
 
                 <div className="p-2 sm:p-4">
                   <div
-                    className="relative w-full rounded-[28px] overflow-hidden bg-gray-100 shadow-inner"
+                    className="relative w-full rounded-sm overflow-hidden bg-paper"
                     style={{ height: "85vh", minHeight: "750px" }}
                   >
                     {/* Rendered on the page with PDF.js (falls back to Google's viewer). */}
@@ -165,20 +159,20 @@ export default function DevotionalView({
               </motion.div>
 
               {/* Navigation Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-12">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-12 pt-2">
                 {prev && (
                   <Link
                     href={`/devotionals/${prev.id}`}
-                    className="group flex items-center gap-6 p-6 rounded-3xl border border-gray-100 bg-white hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/5 transition-all"
+                    className="group flex items-center gap-5 py-5 border-t-2 border-ink/10 hover:border-primary transition-colors"
                   >
-                    <div className="w-14 h-14 rounded-2xl bg-gray-50 group-hover:bg-primary/10 flex items-center justify-center transition-colors shrink-0">
-                      <ChevronLeft className="w-6 h-6 text-gray-400 group-hover:text-primary transition-colors" />
+                    <div className="w-11 h-11 rounded-full border border-ink/15 group-hover:bg-primary group-hover:border-primary flex items-center justify-center transition-colors shrink-0">
+                      <ChevronLeft className="w-5 h-5 text-ink/60 group-hover:text-white transition-colors" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
+                      <p className="text-[10px] font-semibold text-ink/45 uppercase tracking-[0.2em] mb-1">
                         Previous
                       </p>
-                      <h4 className="text-base font-bold text-gray-900 truncate">
+                      <h4 className="font-display text-xl text-ink group-hover:text-primary transition-colors truncate">
                         {prev.title}
                       </h4>
                     </div>
@@ -188,18 +182,18 @@ export default function DevotionalView({
                 {next && (
                   <Link
                     href={`/devotionals/${next.id}`}
-                    className="group flex items-center justify-end gap-6 p-6 rounded-3xl border border-gray-100 bg-white hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/5 transition-all text-right ml-auto w-full"
+                    className="group flex items-center justify-end gap-5 py-5 border-t-2 border-ink/10 hover:border-primary transition-colors text-right ml-auto w-full"
                   >
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">
+                      <p className="text-[10px] font-semibold text-ink/45 uppercase tracking-[0.2em] mb-1">
                         Next
                       </p>
-                      <h4 className="text-base font-bold text-gray-900 truncate">
+                      <h4 className="font-display text-xl text-ink group-hover:text-primary transition-colors truncate">
                         {next.title}
                       </h4>
                     </div>
-                    <div className="w-14 h-14 rounded-2xl bg-gray-50 group-hover:bg-primary/10 flex items-center justify-center transition-colors shrink-0">
-                      <ChevronRight className="w-6 h-6 text-gray-400 group-hover:text-primary transition-colors" />
+                    <div className="w-11 h-11 rounded-full border border-ink/15 group-hover:bg-primary group-hover:border-primary flex items-center justify-center transition-colors shrink-0">
+                      <ChevronRight className="w-5 h-5 text-ink/60 group-hover:text-white transition-colors" />
                     </div>
                   </Link>
                 )}
@@ -221,19 +215,22 @@ export default function DevotionalView({
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.4 }}
-                className="p-8 rounded-[32px] bg-linear-to-br from-primary to-amber-500 text-white shadow-xl shadow-primary/20 relative overflow-hidden group"
+                className="p-8 rounded-sm bg-ink text-white relative overflow-hidden"
               >
-                <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700" />
-                <h4 className="text-xl font-bold mb-3 relative z-10">
-                  Help A Friend Grow
+                <span
+                  aria-hidden
+                  className="absolute top-0 left-0 h-0.5 w-16 bg-primary"
+                />
+                <h4 className="font-display text-3xl leading-tight mb-3">
+                  Help A Friend <em className="italic text-primary">Grow</em>
                 </h4>
-                <p className="text-white/80 text-sm mb-6 relative z-10">
+                <p className="text-white/65 text-sm leading-relaxed mb-6">
                   If these materials have blessed you, consider sharing with
                   others to spread the word of God.
                 </p>
                 <button
                   onClick={handleShare}
-                  className="w-full py-4 rounded-xl bg-white text-primary font-bold text-sm shadow-lg hover:bg-gray-50 transition-all relative z-10"
+                  className="w-full h-12 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-white hover:text-ink transition-colors"
                 >
                   Spread the Word
                 </button>

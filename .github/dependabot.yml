@@ -1,5 +1,6 @@
 # Weekly dependency update PRs. Minor/patch updates are grouped into one PR
-# per ecosystem so they're quick to review; CI runs on each.
+# per ecosystem so they're quick to review; CI runs on each. The website's merge
+# themselves where that is switched on (last job in workflows/ci.yml).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,6 +9,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Let a release age first, so a hijacked or broken one is usually withdrawn
+    # before it gets here. Security fixes don't wait.
+    cooldown:
+      default-days: 5
     groups:
       web-minor-and-patch:
         update-types: [minor, patch]

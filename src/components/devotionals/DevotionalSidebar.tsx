@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
-import { BookOpen, Calendar, ChevronRight, History } from "lucide-react";
+import { BookOpen, ChevronRight, History } from "lucide-react";
 import { getPublishedDevotionals, Devotional } from "@/lib/devotionals";
 
 interface DevotionalSidebarProps {
@@ -29,12 +29,12 @@ export default function DevotionalSidebar({
   if (loading) {
     return (
       <div className="space-y-4">
-        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <History className="w-5 h-5 text-primary" />
+        <h3 className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
+          <History className="w-4 h-4 text-primary" strokeWidth={1.5} />
           Recent Devotionals
         </h3>
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-20 bg-gray-50 rounded-2xl animate-pulse" />
+          <div key={i} className="h-20 border-b border-ink/10 animate-pulse" />
         ))}
       </div>
     );
@@ -44,12 +44,12 @@ export default function DevotionalSidebar({
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-        <History className="w-5 h-5 text-primary" />
+      <h3 className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
+        <History className="w-4 h-4 text-primary" strokeWidth={1.5} />
         Recent Devotionals
       </h3>
 
-      <div className="space-y-3">
+      <div className="border-t border-ink/15">
         {recent.map((d, index) => (
           <motion.div
             key={d.id}
@@ -59,21 +59,18 @@ export default function DevotionalSidebar({
           >
             <Link
               href={`/devotionals/${d.id}`}
-              className="group flex flex-col p-4 rounded-2xl border border-gray-100 bg-white hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5 transition-all"
+              className="group flex items-start gap-4 py-4 border-b border-ink/10"
             >
-              <div className="flex items-center gap-2 text-[10px] font-bold text-primary uppercase tracking-wider mb-2">
-                <Calendar className="w-3 h-3" />
+              <div className="w-12 shrink-0 text-[10px] font-semibold text-primary uppercase tracking-[0.15em] pt-1">
                 {d.scheduledDate.toDate().toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
                 })}
               </div>
-              <h4 className="text-sm font-bold text-gray-900 line-clamp-2 group-hover:text-primary transition-colors">
+              <h4 className="flex-1 font-display text-lg leading-snug text-ink line-clamp-2 group-hover:text-primary transition-colors">
                 {d.title}
               </h4>
-              <div className="mt-3 flex items-center justify-end">
-                <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-primary transition-colors" />
-              </div>
+              <ChevronRight className="mt-1 w-4 h-4 shrink-0 text-ink/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
             </Link>
           </motion.div>
         ))}
@@ -81,7 +78,7 @@ export default function DevotionalSidebar({
 
       <Link
         href="/devotionals"
-        className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl bg-gray-50 text-sm font-bold text-gray-600 hover:bg-primary/5 hover:text-primary transition-all border border-dashed border-gray-200"
+        className="flex items-center justify-center gap-2 w-full h-12 rounded-full border border-ink/15 text-xs font-semibold uppercase tracking-[0.15em] text-ink hover:border-ink transition-colors"
       >
         <BookOpen className="w-4 h-4" />
         View All Archive

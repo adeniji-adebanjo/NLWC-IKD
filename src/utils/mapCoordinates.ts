@@ -46,8 +46,11 @@ export function isGoogleMapsUrl(url: string): boolean {
   if (host === "goo.gl") return u.pathname.startsWith("/maps");
   // google.<country domain> only (google.com, google.ng, google.co.uk,
   // google.com.ng). "[a-z.]+" also let through maps.google.evil.com.
-  if (/^maps\.google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)) return true;
-  if (/^(www\.)?google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)) {
+  if (/^maps\.google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host))
+    return true;
+  if (
+    /^(www\.)?google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)
+  ) {
     return u.pathname.startsWith("/maps");
   }
   // Google's cookie-consent interstitial, which wraps the real maps URL.

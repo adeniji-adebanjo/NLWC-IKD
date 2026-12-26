@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { showConfirm } from "@/components/shared/CustomDialog";
 import { authFetch } from "@/lib/authClient";
+import { isInFuture } from "@/lib/date-utils";
 import {
   FREQUENCY_LABEL,
   KIND_LABEL,
@@ -38,7 +39,10 @@ import {
   type SitePopupInput,
 } from "@/lib/sitePopups";
 
-const STATUS: Record<ReturnType<typeof popupStatus>, { label: string; chip: string }> = {
+const STATUS: Record<
+  ReturnType<typeof popupStatus>,
+  { label: string; chip: string }
+> = {
   on: { label: "Showing", chip: "bg-emerald-100 text-emerald-700" },
   scheduled: { label: "Scheduled", chip: "bg-blue-100 text-blue-700" },
   ended: { label: "Ended", chip: "bg-gray-200 text-gray-600" },
@@ -54,12 +58,22 @@ function toInput(p: SitePopup): SitePopupInput {
 }
 
 const pagesSummary = (p: SitePopup) => {
-  const on = p.includePaths.length ? p.includePaths.map((x) => (x === "/" ? "Home" : x)).join(", ") : "Every page";
-  return p.excludePaths.length ? `${on} (not ${p.excludePaths.join(", ")})` : on;
+  const on = p.includePaths.length
+    ? p.includePaths.map((x) => (x === "/" ? "Home" : x)).join(", ")
+    : "Every page";
+  return p.excludePaths.length
+    ? `${on} (not ${p.excludePaths.join(", ")})`
+    : on;
 };
 
 const dateText = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 /**
  * Opens the page the pop-up shows on, in a new tab, with this (possibly
@@ -68,7 +82,10 @@ const dateText = (iso: string) =>
  */
 function previewOnSite(data: SitePopupInput, id?: string) {
   try {
-    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify({ ...data, id: id ?? "preview" }));
+    localStorage.setItem(
+      PREVIEW_STORAGE_KEY,
+      JSON.stringify({ ...data, id: id ?? "preview" }),
+    );
   } catch {
     toast.error("Your browser blocked the preview (storage is off).");
     return;
@@ -81,7 +98,10 @@ export default function PopupsAdminPage() {
   const [popups, setPopups] = useState<SitePopup[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [editing, setEditing] = useState<{ id?: string; data: SitePopupInput } | null>(null);
+  const [editing, setEditing] = useState<{
+    id?: string;
+    data: SitePopupInput;
+  } | null>(null);
   const [preview, setPreview] = useState<SitePopup | null>(null);
 
   const load = useCallback(async () => {
@@ -106,7 +126,7 @@ export default function PopupsAdminPage() {
     if (data.active && !wasLive) {
       const ok = await showConfirm(
         `“${data.name || data.title}” will start showing to visitors within about a minute${
-          data.startsAt && Date.parse(data.startsAt) > Date.now() ? " of its start date" : ""
+          data.startsAt && isInFuture(data.startsAt) ? " of its start date" : ""
         }. Use “Preview on site” first if you haven't.`,
         { title: "Publish this pop-up?", confirmLabel: "Publish" },
       );
@@ -122,7 +142,13 @@ export default function PopupsAdminPage() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "Save failed");
       toast.success(
-        data.active ? (id ? "Pop-up saved" : "Announcement published") : id ? "Pop-up saved (off)" : "Draft saved",
+        data.active
+          ? id
+            ? "Pop-up saved"
+            : "Announcement published"
+          : id
+            ? "Pop-up saved (off)"
+            : "Draft saved",
         {
           description: data.active
             ? "Visitors see the change within about a minute."
@@ -138,7 +164,8 @@ export default function PopupsAdminPage() {
     }
   };
 
-  const toggle = (p: SitePopup) => save({ ...toInput(p), active: !p.active }, p.id);
+  const toggle = (p: SitePopup) =>
+    save({ ...toInput(p), active: !p.active }, p.id);
 
   const remove = async (p: SitePopup) => {
     const ok = await showConfirm(`Delete “${p.name}”? This can't be undone.`, {
@@ -148,8 +175,14 @@ export default function PopupsAdminPage() {
     });
     if (!ok) return;
     try {
-      const res = await authFetch(`/api/popups/admin?id=${encodeURIComponent(p.id)}`, { method: "DELETE" });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Delete failed");
+      const res = await authFetch(
+        `/api/popups/admin?id=${encodeURIComponent(p.id)}`,
+        { method: "DELETE" },
+      );
+      if (!res.ok)
+        throw new Error(
+          (await res.json().catch(() => ({}))).error || "Delete failed",
+        );
       toast.success("Announcement deleted");
       await load();
     } catch (err) {
@@ -162,20 +195,22 @@ export default function PopupsAdminPage() {
   return (
     <div className="p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-linear-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg shadow-primary/20">
-            <Megaphone className="w-5 h-5 text-white" />
+        <div className="flex items-center gap-4">
+          <div className="w-11 h-11 rounded-full border border-gray-200 bg-white flex items-center justify-center shrink-0">
+            <Megaphone className="w-5 h-5 text-primary" strokeWidth={1.5} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Pop-ups</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <h1 className="font-display text-3xl sm:text-4xl leading-tight text-gray-900">
+              Pop-<em className="italic text-primary">ups</em>
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500">
               What appears on the website, where, and when. One shows at a time.
             </p>
           </div>
         </div>
         <button
           onClick={() => setEditing({ data: newAnnouncement() })}
-          className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-xl hover:bg-primary/90 cursor-pointer"
+          className="flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           New announcement
@@ -194,28 +229,41 @@ export default function PopupsAdminPage() {
             return (
               <div
                 key={p.id}
-                className={`rounded-2xl border p-4 sm:p-5 bg-white transition-all ${
-                  p.active ? "border-gray-100 shadow-sm" : "border-gray-200 opacity-70"
+                className={`relative rounded-sm border p-4 sm:p-5 bg-white transition-colors ${
+                  p.active
+                    ? "border-gray-200 hover:border-primary/40"
+                    : "border-gray-200 opacity-70"
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-bold text-gray-900 text-sm sm:text-base">{p.name}</h3>
-                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${status.chip}`}>
+                      <h3 className="font-display text-lg sm:text-xl leading-tight text-gray-900">
+                        {p.name}
+                      </h3>
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full ${status.chip}`}
+                      >
                         {status.label}
                       </span>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full border border-primary/40 text-primary">
                         {KIND_LABEL[p.kind]}
                       </span>
                     </div>
-                    {p.title && <p className="text-sm text-gray-600 mt-1 line-clamp-1">“{p.title}”</p>}
+                    {p.title && (
+                      <p className="font-display italic text-base text-gray-600 mt-1 line-clamp-1">
+                        “{p.title}”
+                      </p>
+                    )}
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
                       <span>{pagesSummary(p)}</span>
                       <span className="flex items-center gap-1">
                         <Timer className="w-3 h-3" />
-                        after {p.delaySeconds}s · {FREQUENCY_LABEL[p.frequency].toLowerCase()}
-                        {p.frequency === "once-every-days" ? ` (${p.frequencyDays} days)` : ""}
+                        after {p.delaySeconds}s ·{" "}
+                        {FREQUENCY_LABEL[p.frequency].toLowerCase()}
+                        {p.frequency === "once-every-days"
+                          ? ` (${p.frequencyDays} days)`
+                          : ""}
                       </span>
                       {p.liveOnly && (
                         <span className="flex items-center gap-1 text-red-600">
@@ -225,30 +273,51 @@ export default function PopupsAdminPage() {
                       {(p.startsAt || p.endsAt) && (
                         <span className="flex items-center gap-1">
                           <CalendarClock className="w-3 h-3" />
-                          {p.startsAt ? dateText(p.startsAt) : "Now"} → {p.endsAt ? dateText(p.endsAt) : "no end"}
+                          {p.startsAt ? dateText(p.startsAt) : "Now"} →{" "}
+                          {p.endsAt ? dateText(p.endsAt) : "no end"}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0 self-end sm:self-start">
-                    <button onClick={() => void toggle(p)} title={p.active ? "Switch off" : "Switch on"} className="p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
-                      {p.active ? <ToggleRight className="w-5 h-5 text-green-500" /> : <ToggleLeft className="w-5 h-5 text-gray-400" />}
+                    <button
+                      onClick={() => void toggle(p)}
+                      title={p.active ? "Switch off" : "Switch on"}
+                      className="p-2 rounded-full hover:bg-gray-100 cursor-pointer"
+                    >
+                      {p.active ? (
+                        <ToggleRight className="w-5 h-5 text-green-500" />
+                      ) : (
+                        <ToggleLeft className="w-5 h-5 text-gray-400" />
+                      )}
                     </button>
-                    <button onClick={() => setPreview(p)} title="Preview here" className="p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+                    <button
+                      onClick={() => setPreview(p)}
+                      title="Preview here"
+                      className="p-2 rounded-full hover:bg-gray-100 cursor-pointer"
+                    >
                       <Eye className="w-4 h-4 text-gray-500" />
                     </button>
                     <button
                       onClick={() => previewOnSite(toInput(p), p.id)}
                       title="Preview on the live site (new tab)"
-                      className="p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+                      className="p-2 rounded-full hover:bg-gray-100 cursor-pointer"
                     >
                       <ExternalLink className="w-4 h-4 text-gray-500" />
                     </button>
-                    <button onClick={() => setEditing({ id: p.id, data: toInput(p) })} title="Edit" className="p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+                    <button
+                      onClick={() => setEditing({ id: p.id, data: toInput(p) })}
+                      title="Edit"
+                      className="p-2 rounded-full hover:bg-gray-100 cursor-pointer"
+                    >
                       <Pencil className="w-4 h-4 text-gray-500" />
                     </button>
                     {!builtIn && (
-                      <button onClick={() => void remove(p)} title="Delete" className="p-2 rounded-lg hover:bg-red-50 cursor-pointer">
+                      <button
+                        onClick={() => void remove(p)}
+                        title="Delete"
+                        className="p-2 rounded-full hover:bg-red-50 cursor-pointer"
+                      >
                         <Trash2 className="w-4 h-4 text-red-400" />
                       </button>
                     )}
@@ -268,7 +337,9 @@ export default function PopupsAdminPage() {
           saving={saving}
           onClose={() => setEditing(null)}
           onSave={(data) => void save(data, editing.id)}
-          onPreview={(data) => setPreview({ ...data, id: editing.id ?? "preview" })}
+          onPreview={(data) =>
+            setPreview({ ...data, id: editing.id ?? "preview" })
+          }
           onPreviewOnSite={(data) => previewOnSite(data, editing.id)}
         />
       )}
@@ -276,19 +347,28 @@ export default function PopupsAdminPage() {
       {/* The real pop-up, as visitors see it (nothing is recorded); kept in
           the site's light look when the admin is in dark mode. */}
       <div data-admin-light>
-      {preview &&
-        (preview.kind === "fellowship" ? (
-          <FellowshipPopup popup={preview} open onClose={closePreview} />
-        ) : preview.kind === "devotional" ? (
-          <DevotionalPopup popup={preview} open onClose={closePreview} onUnavailable={() => {
-            toast.info("There's no devotional to show right now.");
-            closePreview();
-          }} />
-        ) : preview.kind === "first-time-visitor" ? (
-          <FirstTimeVisitorPopup popup={preview} open onClose={closePreview} />
-        ) : (
-          <AnnouncementPopup popup={preview} open onClose={closePreview} />
-        ))}
+        {preview &&
+          (preview.kind === "fellowship" ? (
+            <FellowshipPopup popup={preview} open onClose={closePreview} />
+          ) : preview.kind === "devotional" ? (
+            <DevotionalPopup
+              popup={preview}
+              open
+              onClose={closePreview}
+              onUnavailable={() => {
+                toast.info("There's no devotional to show right now.");
+                closePreview();
+              }}
+            />
+          ) : preview.kind === "first-time-visitor" ? (
+            <FirstTimeVisitorPopup
+              popup={preview}
+              open
+              onClose={closePreview}
+            />
+          ) : (
+            <AnnouncementPopup popup={preview} open onClose={closePreview} />
+          ))}
       </div>
     </div>
   );

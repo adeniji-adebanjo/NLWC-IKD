@@ -27,7 +27,6 @@ interface UseAudioSermonsResult {
   isLoading: boolean;
   error: string | null;
   pagination: AudioSermonsResponse["pagination"] | null;
-  fetchPage: (page: number) => void;
   fetchSermonDetail: (messageId: number) => Promise<AudioSermon | null>;
 }
 
@@ -35,7 +34,7 @@ export function useAudioSermons(
   options: UseAudioSermonsOptions = {},
 ): UseAudioSermonsResult {
   const {
-    page: initialPage = 1,
+    page = 1,
     perPage = 12,
     search,
     seriesId,
@@ -51,7 +50,6 @@ export function useAudioSermons(
   const [pagination, setPagination] = useState<
     AudioSermonsResponse["pagination"] | null
   >(null);
-  const [currentPage, setCurrentPage] = useState(initialPage);
 
   const fetchSermons = useCallback(
     async (page: number) => {
@@ -91,18 +89,9 @@ export function useAudioSermons(
     [perPage, search, seriesId, speakerId, topicId, year, order],
   );
 
-  // Reset page to 1 when filters change
   useEffect(() => {
-    setCurrentPage(1);
-  }, [search, seriesId, speakerId, topicId, year, order]);
-
-  useEffect(() => {
-    fetchSermons(currentPage);
-  }, [currentPage, fetchSermons]);
-
-  const fetchPage = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
+    fetchSermons(page);
+  }, [page, fetchSermons]);
 
   const fetchSermonDetail = useCallback(
     async (messageId: number): Promise<AudioSermon | null> => {
@@ -124,7 +113,6 @@ export function useAudioSermons(
     isLoading,
     error,
     pagination,
-    fetchPage,
     fetchSermonDetail,
   };
 }

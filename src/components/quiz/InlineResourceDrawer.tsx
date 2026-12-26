@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import TranscriptContent from "@/components/shared/TranscriptContent";
+import { formatProgressTime } from "@/lib/mediaProgress";
 
 interface AudioSermon {
   id: number;
@@ -32,18 +33,6 @@ interface InlineResourceDrawerProps {
   variant: "listen" | "read";
   title?: string;
   onInteracted?: () => void;
-}
-
-function formatTime(time: number) {
-  if (!time || isNaN(time)) return "0:00";
-  const totalSeconds = Math.floor(time);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  }
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
 export function InlineResourceDrawer({
@@ -194,7 +183,7 @@ export function InlineResourceDrawer({
         <>
           {/* Backdrop */}
           <motion.div
-            className="fixed inset-0 z-60 bg-black/40"
+            className="fixed inset-0 z-60 bg-ink/40"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -203,7 +192,7 @@ export function InlineResourceDrawer({
 
           {/* Drawer */}
           <motion.div
-            className="fixed bottom-0 left-0 right-0 z-60 rounded-t-3xl shadow-2xl flex flex-col overflow-hidden"
+            className="fixed bottom-0 left-0 right-0 z-60 rounded-t-sm shadow-2xl flex flex-col overflow-hidden before:absolute before:top-0 before:left-0 before:z-10 before:h-0.5 before:w-24 before:bg-primary"
             style={{ height: "min(70vh, 640px)" }}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
@@ -211,10 +200,10 @@ export function InlineResourceDrawer({
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
           >
             {variant === "listen" && (
-              <div className="flex flex-col h-full bg-gradient-to-b from-gray-900 via-gray-800 to-black">
+              <div className="flex flex-col h-full bg-ink">
                 {/* Header */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-                  <h3 className="text-sm font-semibold text-white/80 truncate pr-2">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/60 truncate pr-2">
                     {headerTitle}
                   </h3>
                   <button
@@ -247,9 +236,7 @@ export function InlineResourceDrawer({
                         ref={audioRef}
                         src={sermon.downloadUrl}
                         onTimeUpdate={() =>
-                          setCurrentTime(
-                            audioRef.current?.currentTime || 0,
-                          )
+                          setCurrentTime(audioRef.current?.currentTime || 0)
                         }
                         onLoadedMetadata={() =>
                           setDuration(audioRef.current?.duration || 0)
@@ -261,7 +248,7 @@ export function InlineResourceDrawer({
                       />
 
                       {/* Thumbnail */}
-                      <div className="relative w-36 h-36 rounded-2xl overflow-hidden shadow-2xl shadow-black/50 mb-5">
+                      <div className="relative w-36 h-36 rounded-sm overflow-hidden shadow-2xl shadow-black/50 mb-5">
                         {sermon.thumbnailUrl ? (
                           <Image
                             src={sermon.thumbnailUrl}
@@ -271,7 +258,7 @@ export function InlineResourceDrawer({
                             sizes="144px"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-primary/30 via-amber-500/20 to-primary/10 flex items-center justify-center">
+                          <div className="w-full h-full bg-white/5 border border-white/10 flex items-center justify-center">
                             <Headphones className="w-16 h-16 text-white/20" />
                           </div>
                         )}
@@ -290,7 +277,13 @@ export function InlineResourceDrawer({
                                   key={i}
                                   className="w-1 bg-primary rounded-full"
                                   animate={{
-                                    height: ["30%", "100%", "50%", "80%", "30%"],
+                                    height: [
+                                      "30%",
+                                      "100%",
+                                      "50%",
+                                      "80%",
+                                      "30%",
+                                    ],
                                   }}
                                   transition={{
                                     duration: 0.8,
@@ -306,7 +299,7 @@ export function InlineResourceDrawer({
 
                       {/* Song Info */}
                       <div className="text-center space-y-1 mb-5">
-                        <p className="font-bold text-white text-base leading-snug line-clamp-2">
+                        <p className="font-display font-medium text-white text-xl leading-snug line-clamp-2">
                           {sermon.title}
                         </p>
                         <p className="text-sm text-white/50">
@@ -317,11 +310,11 @@ export function InlineResourceDrawer({
                       {/* Progress Bar */}
                       <div className="w-full max-w-sm">
                         <div
-                          className="h-1.5 bg-white/10 rounded-full cursor-pointer group relative"
+                          className="h-1 bg-white/10 rounded-full cursor-pointer group relative"
                           onClick={handleProgressClick}
                         >
                           <div
-                            className="h-full bg-gradient-to-r from-primary to-amber-500 rounded-full relative transition-all duration-100"
+                            className="h-full bg-primary rounded-full relative transition-all duration-100"
                             style={{
                               width: `${duration ? (currentTime / duration) * 100 : 0}%`,
                             }}
@@ -329,9 +322,9 @@ export function InlineResourceDrawer({
                             <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
                         </div>
-                        <div className="flex justify-between mt-1.5 text-[10px] text-white/40 font-mono">
-                          <span>{formatTime(currentTime)}</span>
-                          <span>{formatTime(duration)}</span>
+                        <div className="flex justify-between mt-1.5 text-[11px] text-white/45 tabular-nums lining-nums">
+                          <span>{formatProgressTime(currentTime)}</span>
+                          <span>{formatProgressTime(duration)}</span>
                         </div>
                       </div>
 
@@ -347,7 +340,7 @@ export function InlineResourceDrawer({
 
                         <button
                           onClick={handlePlayPause}
-                          className="w-14 h-14 rounded-full bg-gradient-to-r from-primary to-amber-500 flex items-center justify-center text-white shadow-xl shadow-primary/30 hover:scale-105 active:scale-95 transition-transform"
+                          className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-white shadow-xl shadow-black/30 hover:bg-white hover:text-ink hover:scale-105 active:scale-95 transition-transform"
                           aria-label={isPlaying ? "Pause" : "Play"}
                         >
                           {isPlaying ? (
@@ -372,15 +365,15 @@ export function InlineResourceDrawer({
             )}
 
             {variant === "read" && (
-              <div className="flex flex-col h-full bg-card text-card-foreground">
+              <div className="flex flex-col h-full bg-paper text-ink">
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card/95 backdrop-blur supports-backdrop-filter:bg-card/80">
-                  <h3 className="text-sm font-semibold text-foreground truncate pr-2">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-ink/10 bg-paper/95 backdrop-blur supports-backdrop-filter:bg-paper/80">
+                  <h3 className="font-display text-lg font-medium text-ink truncate pr-2">
                     {headerTitle}
                   </h3>
                   <button
                     onClick={onClose}
-                    className="p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                    className="p-1.5 rounded-full text-ink/50 hover:text-ink hover:bg-ink/5 transition-colors"
                     aria-label="Close"
                   >
                     <X className="w-5 h-5" />
@@ -394,13 +387,13 @@ export function InlineResourceDrawer({
                 >
                   {loading ? (
                     <div className="flex items-center justify-center py-12">
-                      <Loader2 className="w-7 h-7 text-muted-foreground animate-spin" />
+                      <Loader2 className="w-7 h-7 text-primary animate-spin" />
                     </div>
                   ) : transcriptHtml ? (
                     <TranscriptContent content={transcriptHtml} />
                   ) : (
                     <div className="flex flex-col items-center justify-center py-12 text-center gap-3">
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-ink/60">
                         Unable to load the transcript.
                       </p>
                       <a
@@ -422,4 +415,3 @@ export function InlineResourceDrawer({
     </AnimatePresence>
   );
 }
-

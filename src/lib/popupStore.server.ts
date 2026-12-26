@@ -12,7 +12,11 @@ import {
 const COLLECTION = "site_popups";
 const META = { collection: "site_popups_meta", id: "settings" };
 
-const path = z.string().trim().max(200).regex(/^\/[^\s]*$/, "Paths start with / and have no spaces");
+const path = z
+  .string()
+  .trim()
+  .max(200)
+  .regex(/^\/[^\s]*$/, "Paths start with / and have no spaces");
 const isoOrEmpty = z
   .string()
   .trim()
@@ -21,11 +25,19 @@ const urlOrEmpty = z
   .string()
   .trim()
   .max(2000)
-  .refine((s) => s === "" || /^https:\/\/\S+$/i.test(s) || /^\/\S*$/.test(s), "Use a full https:// link or a site path like /live");
+  .refine(
+    (s) => s === "" || /^https:\/\/\S+$/i.test(s) || /^\/\S*$/.test(s),
+    "Use a full https:// link or a site path like /live",
+  );
 
 export const popupInputSchema = z
   .object({
-    kind: z.enum(["announcement", "fellowship", "devotional", "first-time-visitor"]),
+    kind: z.enum([
+      "announcement",
+      "fellowship",
+      "devotional",
+      "first-time-visitor",
+    ]),
     name: z.string().trim().min(1, "Give it a name").max(120),
     active: z.boolean(),
     eyebrow: z.string().trim().max(60),
@@ -36,7 +48,10 @@ export const popupInputSchema = z
       .trim()
       .max(2000)
       .refine(
-        (s) => s === "" || /^https:\/\/\S+$/i.test(s) || /^\/[^\s?#]+\.(png|jpe?g|webp|gif|avif|svg)$/i.test(s),
+        (s) =>
+          s === "" ||
+          /^https:\/\/\S+$/i.test(s) ||
+          /^\/[^\s?#]+\.(png|jpe?g|webp|gif|avif|svg)$/i.test(s),
         "Image: a full https:// link, or a site file like /flyer.png",
       ),
     imageAlt: z.string().trim().max(200).optional().default(""),
@@ -46,13 +61,21 @@ export const popupInputSchema = z
     whatsapp: z
       .string()
       .trim()
-      .regex(/^\d{0,15}$/, "WhatsApp number: digits only, with country code (e.g. 2348012345678)"),
+      .regex(
+        /^\d{0,15}$/,
+        "WhatsApp number: digits only, with country code (e.g. 2348012345678)",
+      ),
     layout: z.enum(["modal", "corner", "walk"]),
     includePaths: z.array(path).max(30),
     excludePaths: z.array(path).max(30),
     liveOnly: z.boolean(),
     delaySeconds: z.number().int().min(0).max(600),
-    frequency: z.enum(["every-visit", "once-per-session", "once-every-days", "until-completed"]),
+    frequency: z.enum([
+      "every-visit",
+      "once-per-session",
+      "once-every-days",
+      "until-completed",
+    ]),
     frequencyDays: z.number().int().min(1).max(365),
     startsAt: isoOrEmpty,
     endsAt: isoOrEmpty,
@@ -61,20 +84,44 @@ export const popupInputSchema = z
   .superRefine((p, ctx) => {
     // An announcement needs something to show: a title, or just an image.
     if (p.kind === "announcement" && !p.title && !p.imageUrl) {
-      ctx.addIssue({ code: "custom", path: ["title"], message: "Add a title or an image" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["title"],
+        message: "Add a title or an image",
+      });
     }
     // (An image-only pop-up shows no button; its image is the link, if any.)
-    if (p.kind === "announcement" && (p.title || p.message) && p.ctaLabel && !p.ctaUrl) {
-      ctx.addIssue({ code: "custom", path: ["ctaUrl"], message: "Add the link the button opens (or clear the button text)" });
+    if (
+      p.kind === "announcement" &&
+      (p.title || p.message) &&
+      p.ctaLabel &&
+      !p.ctaUrl
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ctaUrl"],
+        message: "Add the link the button opens (or clear the button text)",
+      });
     }
-    if (p.startsAt && p.endsAt && Date.parse(p.endsAt) <= Date.parse(p.startsAt)) {
-      ctx.addIssue({ code: "custom", path: ["endsAt"], message: "The end must be after the start" });
+    if (
+      p.startsAt &&
+      p.endsAt &&
+      Date.parse(p.endsAt) <= Date.parse(p.startsAt)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["endsAt"],
+        message: "The end must be after the start",
+      });
     }
   });
 
 function fromDoc(id: string, data: Partial<SitePopup>): SitePopup {
   // Fill any field missing from older documents with the built-in/blank default.
-  const base = BUILT_IN_POPUPS.find((p) => p.id === id) ?? { ...BUILT_IN_POPUPS[0], ...blankAnnouncement() };
+  const base = BUILT_IN_POPUPS.find((p) => p.id === id) ?? {
+    ...BUILT_IN_POPUPS[0],
+    ...blankAnnouncement(),
+  };
   return { ...base, ...data, id } as SitePopup;
 }
 
@@ -114,20 +161,35 @@ export async function listPopups(): Promise<SitePopup[]> {
     db.collection(COLLECTION).get(),
     db.collection(META.collection).doc(META.id).get(),
   ]);
-  let popups = snap.docs.map((d) => fromDoc(d.id, d.data() as Partial<SitePopup>));
+  let popups = snap.docs.map((d) =>
+    fromDoc(d.id, d.data() as Partial<SitePopup>),
+  );
 
   if (!meta.exists || !meta.get("seeded")) {
     const now = new Date().toISOString();
-    const missing = BUILT_IN_POPUPS.filter((b) => !popups.some((p) => p.id === b.id));
+    const missing = BUILT_IN_POPUPS.filter(
+      (b) => !popups.some((p) => p.id === b.id),
+    );
     await Promise.all(
       missing.map(({ id, ...rest }) =>
-        db.collection(COLLECTION).doc(id).set({ ...rest, createdAt: now, updatedAt: now }),
+        db
+          .collection(COLLECTION)
+          .doc(id)
+          .set({ ...rest, createdAt: now, updatedAt: now }),
       ),
     );
-    await db.collection(META.collection).doc(META.id).set({ seeded: true, seededAt: now }, { merge: true });
-    popups = [...popups, ...missing.map((p) => ({ ...p, createdAt: now, updatedAt: now }))];
+    await db
+      .collection(META.collection)
+      .doc(META.id)
+      .set({ seeded: true, seededAt: now }, { merge: true });
+    popups = [
+      ...popups,
+      ...missing.map((p) => ({ ...p, createdAt: now, updatedAt: now })),
+    ];
   }
-  return popups.sort((a, b) => b.priority - a.priority || a.name.localeCompare(b.name));
+  return popups.sort(
+    (a, b) => b.priority - a.priority || a.name.localeCompare(b.name),
+  );
 }
 
 export async function createPopup(input: SitePopupInput): Promise<SitePopup> {
@@ -135,10 +197,19 @@ export async function createPopup(input: SitePopupInput): Promise<SitePopup> {
   const ref = await getAdminDb()
     .collection(COLLECTION)
     .add({ ...input, kind: "announcement", createdAt: now, updatedAt: now });
-  return { ...input, kind: "announcement", id: ref.id, createdAt: now, updatedAt: now };
+  return {
+    ...input,
+    kind: "announcement",
+    id: ref.id,
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
-export async function updatePopup(id: string, input: SitePopupInput): Promise<void> {
+export async function updatePopup(
+  id: string,
+  input: SitePopupInput,
+): Promise<void> {
   const ref = getAdminDb().collection(COLLECTION).doc(id);
   const existing = await ref.get();
   if (!existing.exists) throw new Error("not-found");

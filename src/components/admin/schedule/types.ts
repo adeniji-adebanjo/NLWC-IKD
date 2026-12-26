@@ -1,6 +1,4 @@
-import type { RecurringService, SpecialService } from "@/lib/scheduleService";
-
-export type ActiveTab = "recurring" | "special";
+export type ActiveTab = "recurring" | "special" | "annual";
 export type ModalMode = "create" | "edit" | null;
 
 export const DAY_NAMES = [
@@ -29,4 +27,8 @@ export function formatHour(h: number): string {
   return `${h - 12}:00 PM`;
 }
 
-export type { RecurringService, SpecialService };
+/** Shared look of the labels and inputs in the schedule pop-ups. */
+export const LABEL_CLASS =
+  "block text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1.5";
+export const FIELD_CLASS =
+  "w-full px-3 py-2 border border-gray-200 rounded-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none";

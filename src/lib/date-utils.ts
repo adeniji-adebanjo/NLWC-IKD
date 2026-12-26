@@ -20,3 +20,8 @@ export function toGoogleImageURL(src: string): string {
   if (src.includes("http")) return src;
   return `https://lh3.googleusercontent.com/d/${src}`;
 }
+
+/** Whether a moment is still to come, judged by this device's clock. */
+export function isInFuture(when: Date | string): boolean {
+  return new Date(when).getTime() > Date.now();
+}

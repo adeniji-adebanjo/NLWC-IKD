@@ -3,7 +3,13 @@ import { render, fireEvent, act } from "@testing-library/react";
 import React, { useState } from "react";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 
-function Dialog({ modal = true, onClose }: { modal?: boolean; onClose: () => void }) {
+function Dialog({
+  modal = true,
+  onClose,
+}: {
+  modal?: boolean;
+  onClose: () => void;
+}) {
   const [open, setOpen] = useState(true);
   const close = () => {
     onClose();
@@ -24,7 +30,8 @@ function Dialog({ modal = true, onClose }: { modal?: boolean; onClose: () => voi
   );
 }
 
-const nextFrame = () => act(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+const nextFrame = () =>
+  act(() => new Promise((r) => requestAnimationFrame(() => r(null))));
 
 describe("useDialogA11y", () => {
   it("closes on Escape", () => {

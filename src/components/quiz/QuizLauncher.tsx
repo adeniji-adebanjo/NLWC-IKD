@@ -123,30 +123,35 @@ export default function QuizLauncher({
       animate={{ opacity: 1, y: 0 }}
       className="max-w-2xl mx-auto"
     >
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-100/50">
+      <div className="relative bg-white rounded-sm border border-ink/10 p-6 sm:p-10">
+        <span
+          aria-hidden
+          className="absolute top-0 left-0 h-0.5 w-24 bg-primary"
+        />
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            <Brain className="w-8 h-8 text-primary" />
+          <div className="w-14 h-14 rounded-full border border-ink/10 flex items-center justify-center mx-auto mb-5">
+            <Brain className="w-6 h-6 text-primary" strokeWidth={1.5} />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">
+          <h2 className="font-display font-medium text-3xl sm:text-4xl text-ink mb-2">
             Church Knowledge Quiz
           </h2>
           {username && (
-            <p className="text-base font-semibold text-primary mb-1">
+            <p className="font-display italic text-xl text-primary mb-1">
               Welcome, {username}
             </p>
           )}
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-ink/55">
             Test what you&rsquo;ve learned from services and messages
           </p>
         </div>
 
         {/* Category Selection */}
         <div className="mb-8">
-          <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3 block">
+          <label className="flex items-center gap-3 text-[11px] font-semibold text-ink/55 uppercase tracking-[0.25em] mb-4">
+            <span aria-hidden className="h-px w-8 bg-primary" />
             Choose Category
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 border-t border-ink/10">
             {categoryList.map((cat) => {
               const isSelected =
                 selected === cat.value ||
@@ -155,22 +160,26 @@ export default function QuizLauncher({
                 <button
                   key={cat.label}
                   onClick={() => setSelected(cat.value)}
-                  className={`flex items-start gap-3 p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-                    isSelected
-                      ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                      : "border-gray-200 hover:border-primary/40"
+                  className={`group relative flex items-start gap-3 py-4 pl-4 pr-2 border-b border-ink/10 text-left transition-colors cursor-pointer ${
+                    isSelected ? "bg-paper" : "hover:bg-paper/60"
                   }`}
                 >
                   <span
-                    className={`mt-0.5 ${isSelected ? "text-primary" : "text-gray-400"}`}
+                    aria-hidden
+                    className={`absolute left-0 top-3 bottom-3 w-0.5 transition-colors ${isSelected ? "bg-primary" : "bg-transparent"}`}
+                  />
+                  <span
+                    className={`mt-0.5 ${isSelected ? "text-primary" : "text-ink/35 group-hover:text-ink/60"}`}
                   >
                     {cat.icon}
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p
+                      className={`font-display text-xl leading-tight ${isSelected ? "italic text-primary" : "text-ink"}`}
+                    >
                       {cat.label}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
+                    <p className="text-xs text-ink/50 mt-1">
                       {cat.description}
                     </p>
                   </div>
@@ -184,7 +193,7 @@ export default function QuizLauncher({
         <Button
           onClick={() => onStart(selected)}
           disabled={loading}
-          className="w-full h-12 rounded-full font-bold cursor-pointer"
+          className="w-full h-12 rounded-full text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink cursor-pointer"
         >
           {loading ? (
             <Loader2 className="w-5 h-5 animate-spin" />

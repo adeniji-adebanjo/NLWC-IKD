@@ -28,26 +28,29 @@ export default function FirstTimeVisitorPopup({
   const handleClose = useCallback(() => onClose("closed"), [onClose]);
   const panelRef = useDialogA11y(isVisible, handleClose);
 
-  const handleSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = useCallback(
+    (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
 
-    const formData = new FormData(e.currentTarget);
-    const name = formData.get("name");
-    const phone = formData.get("phone");
-    const location = formData.get("location");
+      const formData = new FormData(e.currentTarget);
+      const name = formData.get("name");
+      const phone = formData.get("phone");
+      const location = formData.get("location");
 
-    const text = `Hello NLWC Ikorodu Admin, a first-time streaming viewer just connected!\n\n*Name:* ${name}\n*Phone Number:* ${phone}\n*Location:* ${location}\n\n_Sent from the Live Streaming Page_`;
+      const text = `Hello NLWC Ikorodu Admin, a first-time streaming viewer just connected!\n\n*Name:* ${name}\n*Phone Number:* ${phone}\n*Location:* ${location}\n\n_Sent from the Live Streaming Page_`;
 
-    // Submitted: it won't be shown again. The streaming page stays untouched.
-    onClose("completed");
+      // Submitted: it won't be shown again. The streaming page stays untouched.
+      onClose("completed");
 
-    // Open WhatsApp in a new tab — browser switches focus to it.
-    // The streaming page remains intact in the background tab.
-    window.open(
-      `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`,
-      "_blank",
-    );
-  }, [onClose, whatsapp]);
+      // Open WhatsApp in a new tab — browser switches focus to it.
+      // The streaming page remains intact in the background tab.
+      window.open(
+        `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`,
+        "_blank",
+      );
+    },
+    [onClose, whatsapp],
+  );
 
   return (
     <AnimatePresence>
@@ -61,7 +64,7 @@ export default function FirstTimeVisitorPopup({
             transition={{ duration: 0.3 }}
             onClick={handleClose}
             aria-hidden="true"
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
           />
 
           {/* Modal */}
@@ -74,15 +77,15 @@ export default function FirstTimeVisitorPopup({
             role="dialog"
             aria-modal="true"
             aria-label="Welcome! Tell us about your visit"
-            className="relative w-full max-w-md bg-white rounded-[28px] shadow-2xl shadow-black/20 overflow-hidden"
+            className="relative w-full max-w-md bg-paper rounded-sm border border-ink/10 shadow-2xl shadow-ink/20 overflow-hidden"
           >
             {/* Top Accent Gradient */}
-            <div className="h-1.5 bg-gradient-to-r from-primary via-amber-500 to-orange-500" />
+            <div className="h-0.5 w-24 bg-primary" />
 
             {/* Close Button */}
             <button
               onClick={handleClose}
-              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-all hover:scale-110 active:scale-90"
+              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full border border-ink/15 flex items-center justify-center text-ink/60 hover:border-primary hover:text-primary transition-colors active:scale-90"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -91,25 +94,25 @@ export default function FirstTimeVisitorPopup({
             <div className="p-6 sm:p-8">
               {/* Header */}
               <div className="text-center mb-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/60 text-amber-700 text-xs font-bold uppercase tracking-widest mb-4">
-                  <Sparkles className="w-3.5 h-3.5" />
+                <div className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55 mb-4">
+                  <Sparkles className="w-3.5 h-3.5 text-primary" />
                   {popup.eyebrow || "First Time Here?"}
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                <h3 className="font-display text-3xl sm:text-4xl text-ink leading-tight">
                   {popup.title}
                 </h3>
-                <p className="text-sm text-muted-foreground mt-2 leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-ink/60 mt-3 leading-relaxed whitespace-pre-line">
                   {popup.message}
                 </p>
               </div>
 
               {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Name */}
                 <div className="space-y-1.5">
                   <label
                     htmlFor="first-time-name"
-                    className="text-xs font-bold text-gray-600 flex items-center gap-1.5"
+                    className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-1.5"
                   >
                     <User className="w-3.5 h-3.5 text-primary" />
                     Full Name
@@ -120,7 +123,7 @@ export default function FirstTimeVisitorPopup({
                     type="text"
                     id="first-time-name"
                     placeholder="e.g. John Abiodun"
-                    className="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium text-sm bg-gray-50/50 focus:bg-white"
+                    className="w-full h-11 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 outline-none focus:border-primary transition-colors"
                   />
                 </div>
 
@@ -128,7 +131,7 @@ export default function FirstTimeVisitorPopup({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="first-time-phone"
-                    className="text-xs font-bold text-gray-600 flex items-center gap-1.5"
+                    className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-1.5"
                   >
                     <Phone className="w-3.5 h-3.5 text-primary" />
                     Phone Number
@@ -139,7 +142,7 @@ export default function FirstTimeVisitorPopup({
                     type="tel"
                     id="first-time-phone"
                     placeholder="e.g. 08012345678"
-                    className="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium text-sm bg-gray-50/50 focus:bg-white"
+                    className="w-full h-11 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 outline-none focus:border-primary transition-colors"
                   />
                 </div>
 
@@ -147,7 +150,7 @@ export default function FirstTimeVisitorPopup({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="first-time-location"
-                    className="text-xs font-bold text-gray-600 flex items-center gap-1.5"
+                    className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-1.5"
                   >
                     <MapPin className="w-3.5 h-3.5 text-primary" />
                     Location
@@ -158,7 +161,7 @@ export default function FirstTimeVisitorPopup({
                     type="text"
                     id="first-time-location"
                     placeholder="e.g. Lagos, Nigeria"
-                    className="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium text-sm bg-gray-50/50 focus:bg-white"
+                    className="w-full h-11 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 outline-none focus:border-primary transition-colors"
                   />
                 </div>
 
@@ -166,10 +169,11 @@ export default function FirstTimeVisitorPopup({
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full h-12 rounded-full text-sm font-bold shadow-lg shadow-primary/20 active:scale-[0.98] transition-all mt-2"
+                  className="w-full h-12 rounded-full text-[11px] font-semibold uppercase tracking-[0.15em] shadow-none hover:bg-ink active:scale-[0.98] transition-colors mt-3"
                 >
                   <span className="flex items-center gap-2">
-                    {popup.ctaLabel || "Connect with Us"} <Send className="w-4 h-4" />
+                    {popup.ctaLabel || "Connect with Us"}{" "}
+                    <Send className="w-4 h-4" />
                   </span>
                 </Button>
 
@@ -177,7 +181,7 @@ export default function FirstTimeVisitorPopup({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-full text-center cursor-pointer text-xs text-muted-foreground hover:text-gray-700 font-medium py-1 transition-colors"
+                  className="w-full text-center cursor-pointer font-display text-base italic text-ink/50 hover:text-primary py-1 transition-colors"
                 >
                   {popup.dismissLabel || "Cancel, this is not my first time!"}
                 </button>

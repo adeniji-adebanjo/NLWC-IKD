@@ -85,11 +85,24 @@ export async function POST(req: NextRequest) {
         .from("quiz_categories")
         .select("name")
         .order("name");
-      validCategories = data && data.length > 0
-        ? data.map((c: { name: string }) => c.name)
-        : ["Sunday Message", "Sunday School", "Bible Study", "Special Meeting", "Season of the Spirit"];
+      validCategories =
+        data && data.length > 0
+          ? data.map((c: { name: string }) => c.name)
+          : [
+              "Sunday Message",
+              "Sunday School",
+              "Bible Study",
+              "Special Meeting",
+              "Season of the Spirit",
+            ];
     } catch {
-      validCategories = ["Sunday Message", "Sunday School", "Bible Study", "Special Meeting", "Season of the Spirit"];
+      validCategories = [
+        "Sunday Message",
+        "Sunday School",
+        "Bible Study",
+        "Special Meeting",
+        "Season of the Spirit",
+      ];
     }
     if (!validCategories.includes(category)) {
       return NextResponse.json(

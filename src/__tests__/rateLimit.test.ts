@@ -44,10 +44,10 @@ describe("rateLimitMiddleware (in-memory fallback)", () => {
 
   it("counts each client separately", async () => {
     for (let i = 0; i < 10; i++) {
-      await rateLimitMiddleware(req("/api/newsletter", "3.3.3.3"), "strict");
+      await rateLimitMiddleware(req("/api/testimonies", "3.3.3.3"), "strict");
     }
     expect(
-      await rateLimitMiddleware(req("/api/newsletter", "4.4.4.4"), "strict"),
+      await rateLimitMiddleware(req("/api/testimonies", "4.4.4.4"), "strict"),
     ).toBeNull();
   });
 });

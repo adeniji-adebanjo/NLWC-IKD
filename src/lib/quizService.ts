@@ -1,4 +1,4 @@
-import * as admin from "firebase-admin";
+import type { Query } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { getAudioSermonDetail, getAudioSermons } from "@/lib/audioSermons";
@@ -14,7 +14,6 @@ import type {
   QuizAttempt,
   QuizCategory,
   WeakArea,
-  QuizResult,
   Recommendation,
   ContentMapping,
 } from "@/types/quiz";
@@ -26,7 +25,7 @@ export async function fetchQuizQuestions(
   excludeIds: string[] = [],
 ): Promise<QuizQuestion[]> {
   const adminDb = getAdminDb();
-  let q: admin.firestore.Query = adminDb.collection("quiz_questions");
+  let q: Query = adminDb.collection("quiz_questions");
 
   if (category) {
     q = q.where("category", "==", category);
@@ -213,11 +212,16 @@ function cachedRecommendation(ref: {
  * data-entry slip); those get no targeted recommendation.
  */
 export function isUsableSermonRef(ref: string): boolean {
-  return /^\d+$/.test(ref) || (/^[a-z0-9][a-z0-9-]*$/i.test(ref) && ref.length <= 150);
+  return (
+    /^\d+$/.test(ref) ||
+    (/^[a-z0-9][a-z0-9-]*$/i.test(ref) && ref.length <= 150)
+  );
 }
 
 const STOP_WORDS = new Set(
-  "a an the of in on at to for and or but is are was were be by with from as its it that this not no".split(" "),
+  "a an the of in on at to for and or but is are was were be by with from as its it that this not no".split(
+    " ",
+  ),
 );
 
 /** The transcript's real title (the audio message has the same title). */
@@ -265,7 +269,11 @@ async function recommendationForRef(ref: {
 
   let match: { id: number; title: string } | null = null;
   try {
-    const { data } = await getAudioSermons({ search: searchQuery, perPage: 20, page: 1 });
+    const { data } = await getAudioSermons({
+      search: searchQuery,
+      perPage: 20,
+      page: 1,
+    });
     match = matchSermonTitle(title, data);
   } catch (error) {
     console.warn("Audio sermon search failed for:", ref.slug, error);
@@ -326,51 +334,4 @@ async function addCategoryRecommendations(
   } catch {
     // content_mapping query failed — skip category fallback
   }
-}
-
-// ── Build quiz result after submission ──
-export async function buildQuizResult(
-  sessionId: string,
-  attempts: Omit<QuizAttempt, "id" | "answered_at">[],
-  failedSermonRefs: { slug: string; category: string }[] = [],
-): Promise<QuizResult> {
-  await saveQuizAttempts(sessionId, attempts);
-
-  const correct = attempts.filter((a) => a.is_correct).length;
-  const total = attempts.length;
-
-  const byCategory: QuizResult["by_category"] = {};
-  for (const a of attempts) {
-    if (!byCategory[a.category]) {
-      byCategory[a.category] = { correct: 0, total: 0 };
-    }
-    byCategory[a.category]!.total++;
-    if (a.is_correct) byCategory[a.category]!.correct++;
-  }
-
-  // Get failed questions with explanations
-  const failedQuestions: Array<{
-    question: QuizQuestion;
-    explanation?: string;
-  }> = [];
-  const [questions, weakAreas] = await Promise.all([
-    fetchQuestionsByIds(
-      attempts.filter((a) => !a.is_correct).map((a) => a.question_id),
-    ),
-    getWeakAreas(sessionId),
-  ]);
-  for (const question of questions) {
-    failedQuestions.push({ question, explanation: question.explain });
-  }
-
-  const recommendations = await getRecommendations(weakAreas, failedSermonRefs);
-
-  return {
-    total_questions: total,
-    correct_answers: correct,
-    score_percent: total > 0 ? Math.round((correct / total) * 100) : 0,
-    by_category: byCategory,
-    recommendations,
-    failed_questions: failedQuestions,
-  };
 }

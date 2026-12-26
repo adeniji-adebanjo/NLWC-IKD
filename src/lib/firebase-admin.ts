@@ -1,10 +1,12 @@
-import * as admin from "firebase-admin";
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth, type Auth } from "firebase-admin/auth";
+import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
-let adminDb: admin.firestore.Firestore;
-let adminAuth: admin.auth.Auth;
+let adminDb: Firestore;
+let adminAuth: Auth;
 let initError: Error | null = null;
 
-if (!admin.apps.length) {
+if (!getApps().length) {
   try {
     const projectId =
       process.env.FIREBASE_ADMIN_PROJECT_ID ||
@@ -15,7 +17,6 @@ if (!admin.apps.length) {
       "\n",
     );
 
-
     if (!projectId || !clientEmail || !privateKey) {
       throw new Error(`Missing Firebase Admin credentials:
         - projectId: ${projectId ? "✓" : "✗"}
@@ -24,16 +25,16 @@ if (!admin.apps.length) {
       `);
     }
 
-    admin.initializeApp({
-      credential: admin.credential.cert({
+    initializeApp({
+      credential: cert({
         projectId,
         clientEmail,
         privateKey,
       }),
     });
 
-    adminDb = admin.firestore();
-    adminAuth = admin.auth();
+    adminDb = getFirestore();
+    adminAuth = getAuth();
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
     console.error("✗ Firebase admin initialization failed:", errorMsg);
@@ -41,8 +42,8 @@ if (!admin.apps.length) {
   }
 } else {
   // App already initialized
-  adminDb = admin.firestore();
-  adminAuth = admin.auth();
+  adminDb = getFirestore();
+  adminAuth = getAuth();
 }
 
 // Export a wrapper that checks if Firebase is properly initialized
@@ -68,4 +69,3 @@ export const getAdminAuth = () => {
 
 // Legacy exports for backward compatibility
 export { adminDb as default };
-export type { admin };

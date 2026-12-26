@@ -23,7 +23,6 @@ import type { SitePopup } from "@/lib/sitePopups";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import type { PopupCloseReason } from "./SitePopups";
 
-
 function findNearestCenters(
   centers: FellowshipCenter[],
   lat: number,
@@ -73,7 +72,10 @@ export default function FellowshipPopup({
   const panelRef = useDialogA11y(visible, dismiss);
 
   // "Yes, I belong to one" answers the question.
-  const handleAlreadyMember = useCallback(() => onClose("completed"), [onClose]);
+  const handleAlreadyMember = useCallback(
+    () => onClose("completed"),
+    [onClose],
+  );
 
   const handleFindCenter = useCallback(() => {
     setStep("locating");
@@ -130,7 +132,7 @@ export default function FellowshipPopup({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-70 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-70 flex items-end sm:items-center justify-center p-4 bg-ink/50 backdrop-blur-sm"
           onClick={dismiss}
         >
           <motion.div
@@ -143,7 +145,7 @@ export default function FellowshipPopup({
             role="dialog"
             aria-modal="true"
             aria-label="Find a house fellowship near you"
-            className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
+            className="w-full max-w-md bg-paper rounded-t-sm sm:rounded-sm border border-ink/10 shadow-2xl shadow-ink/20 overflow-hidden"
           >
             {/* ─── Step: Ask ──────────────────────────────────────── */}
             <AnimatePresence mode="wait">
@@ -156,30 +158,30 @@ export default function FellowshipPopup({
                   transition={{ duration: 0.2 }}
                 >
                   {/* Header */}
-                  <div className="relative bg-linear-to-br from-primary via-orange-500 to-amber-500 p-7 text-white">
+                  <div className="relative bg-ink p-7 text-white">
                     <button
                       onClick={dismiss}
-                      className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                      className="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 text-white/70 hover:border-primary hover:text-primary flex items-center justify-center transition-colors"
                       aria-label="Close"
                     >
                       <X className="w-4 h-4" />
                     </button>
                     <div className="flex items-center gap-4 mb-4">
-                      <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                        <Users className="w-7 h-7" />
+                      <div className="w-14 h-14 rounded-full border border-white/15 flex items-center justify-center text-primary">
+                        <Users className="w-6 h-6" strokeWidth={1.5} />
                       </div>
                       <div>
                         {popup.eyebrow && (
-                          <p className="text-white/80 text-xs font-bold uppercase tracking-widest">
+                          <p className="text-white/55 text-[11px] font-semibold uppercase tracking-[0.25em]">
                             {popup.eyebrow}
                           </p>
                         )}
-                        <h3 className="text-xl font-bold leading-tight">
+                        <h3 className="mt-1 font-display text-3xl leading-tight">
                           {popup.title}
                         </h3>
                       </div>
                     </div>
-                    <p className="text-white/85 text-sm leading-relaxed whitespace-pre-line">
+                    <p className="text-white/70 text-sm leading-relaxed whitespace-pre-line">
                       {popup.message}
                     </p>
                   </div>
@@ -188,19 +190,19 @@ export default function FellowshipPopup({
                   <div className="p-5 space-y-3">
                     <button
                       onClick={handleAlreadyMember}
-                      className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 transition-all active:scale-[0.98]"
+                      className="w-full flex items-center justify-center gap-3 h-12 rounded-full border border-ink/20 text-ink text-[11px] font-semibold uppercase tracking-[0.15em] hover:border-primary hover:text-primary transition-colors active:scale-[0.98]"
                     >
-                      <Home className="w-5 h-5" />
+                      <Home className="w-4 h-4" />
                       {popup.dismissLabel || "Yes, I belong to one"}
                     </button>
                     <button
                       onClick={handleFindCenter}
-                      className="w-full flex items-center justify-center gap-3 h-14 rounded-2xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
+                      className="w-full flex items-center justify-center gap-3 h-12 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors active:scale-[0.98]"
                     >
-                      <Navigation className="w-5 h-5" />
+                      <Navigation className="w-4 h-4" />
                       {popup.ctaLabel || "Find a Center Near Me"}
                     </button>
-                    <p className="text-center text-[11px] text-gray-400 pt-1">
+                    <p className="text-center font-display text-sm italic text-ink/45 pt-1">
                       We&apos;ll use your location to find the nearest
                       fellowship center
                     </p>
@@ -218,14 +220,17 @@ export default function FellowshipPopup({
                   transition={{ duration: 0.2 }}
                   className="p-10 text-center space-y-5"
                 >
-                  <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-                    <Loader2 className="w-10 h-10 text-primary animate-spin" />
+                  <div className="w-20 h-20 rounded-full border border-ink/15 flex items-center justify-center mx-auto">
+                    <Loader2
+                      className="w-8 h-8 text-primary animate-spin"
+                      strokeWidth={1.5}
+                    />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">
+                    <h3 className="font-display text-2xl text-ink mb-2">
                       Getting Your Location...
                     </h3>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-ink/55">
                       Please allow location access when prompted by your
                       browser.
                     </p>
@@ -243,23 +248,23 @@ export default function FellowshipPopup({
                   transition={{ duration: 0.2 }}
                 >
                   {/* Header */}
-                  <div className="relative bg-linear-to-r from-emerald-500 to-green-600 p-6 text-white">
+                  <div className="relative bg-ink p-6 text-white">
                     <button
                       onClick={dismiss}
-                      className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                      className="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 text-white/70 hover:border-primary hover:text-primary flex items-center justify-center transition-colors"
                       aria-label="Close"
                     >
                       <X className="w-4 h-4" />
                     </button>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-primary">
                         <MapPin className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-white/80 text-xs font-bold uppercase tracking-wider">
+                        <p className="text-white/55 text-[11px] font-semibold uppercase tracking-[0.25em]">
                           Nearest Center Found
                         </p>
-                        <h3 className="font-bold text-lg leading-tight">
+                        <h3 className="mt-1 font-display text-2xl leading-tight">
                           We found{" "}
                           {nearestCenters.length === 1 ? "a center" : "centers"}{" "}
                           near you!
@@ -273,23 +278,23 @@ export default function FellowshipPopup({
                     {nearestCenters.map(({ center, distanceKm }, idx) => (
                       <div
                         key={center.id}
-                        className={`rounded-2xl border p-4 space-y-3 ${
+                        className={`relative rounded-sm border p-4 space-y-3 ${
                           idx === 0
-                            ? "border-primary/30 bg-primary/5 ring-1 ring-primary/10"
-                            : "border-gray-100 bg-gray-50"
+                            ? "border-primary/40 bg-white"
+                            : "border-ink/10 bg-white"
                         }`}
                       >
                         {idx === 0 && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold uppercase tracking-wider">
+                          <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
                             Closest to you
                           </span>
                         )}
 
-                        <h4 className="font-bold text-gray-900 text-base">
+                        <h4 className="font-display text-xl text-ink">
                           {center.name}
                         </h4>
 
-                        <div className="space-y-1.5 text-xs text-gray-600">
+                        <div className="space-y-1.5 text-xs text-ink/65">
                           <p className="flex items-start gap-2">
                             <MapPin className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
                             {center.address}
@@ -315,7 +320,7 @@ export default function FellowshipPopup({
                             href={center.mapLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 h-10 rounded-xl bg-gray-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-gray-800 transition-colors active:scale-[0.97]"
+                            className="flex-1 h-10 rounded-full bg-ink text-white text-[10px] font-semibold uppercase tracking-[0.15em] flex items-center justify-center gap-1.5 hover:bg-primary transition-colors active:scale-[0.97]"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             Directions
@@ -324,7 +329,7 @@ export default function FellowshipPopup({
                             href={center.whatsappLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 h-10 rounded-xl bg-green-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-green-700 transition-colors active:scale-[0.97]"
+                            className="flex-1 h-10 rounded-full border border-primary text-primary text-[10px] font-semibold uppercase tracking-[0.15em] flex items-center justify-center gap-1.5 hover:bg-primary hover:text-white transition-colors active:scale-[0.97]"
                           >
                             <MessageCircle className="w-3.5 h-3.5" />
                             WhatsApp
@@ -336,7 +341,7 @@ export default function FellowshipPopup({
                     <Link
                       href="/fellowship"
                       onClick={() => onClose("completed")}
-                      className="flex items-center justify-center gap-2 w-full h-12 rounded-2xl border border-gray-200 text-gray-700 text-sm font-bold hover:bg-gray-50 transition-all active:scale-[0.98]"
+                      className="flex items-center justify-center gap-2 w-full h-12 rounded-full border border-ink/20 text-ink text-[11px] font-semibold uppercase tracking-[0.15em] hover:border-primary hover:text-primary transition-colors active:scale-[0.98]"
                     >
                       View All Centers
                       <ChevronRight className="w-4 h-4" />
@@ -354,19 +359,19 @@ export default function FellowshipPopup({
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <div className="relative bg-linear-to-r from-amber-500 to-orange-500 p-6 text-white">
+                  <div className="relative bg-ink p-6 text-white">
                     <button
                       onClick={dismiss}
-                      className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                      className="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 text-white/70 hover:border-primary hover:text-primary flex items-center justify-center transition-colors"
                       aria-label="Close"
                     >
                       <X className="w-4 h-4" />
                     </button>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-primary">
                         <MapPin className="w-5 h-5" />
                       </div>
-                      <h3 className="font-bold text-lg">
+                      <h3 className="font-display text-2xl">
                         {locationError
                           ? "Location Unavailable"
                           : "No Nearby Center"}
@@ -375,7 +380,7 @@ export default function FellowshipPopup({
                   </div>
 
                   <div className="p-5 space-y-4">
-                    <p className="text-sm text-gray-600 leading-relaxed">
+                    <p className="text-sm text-ink/65 leading-relaxed">
                       {locationError ||
                         "We couldn't find a center very close to your location, but you can browse all our fellowship centers to find one that works for you."}
                     </p>
@@ -384,18 +389,18 @@ export default function FellowshipPopup({
                       <Link
                         href="/fellowship"
                         onClick={() => onClose("completed")}
-                        className="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-[0.98]"
+                        className="flex items-center justify-center gap-2 w-full h-12 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors active:scale-[0.98]"
                       >
-                        <Home className="w-5 h-5" />
+                        <Home className="w-4 h-4" />
                         Browse All Centers
                       </Link>
                       <Link
                         href={`https://wa.me/${coordinatorWhatsapp}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-green-50 text-green-700 font-bold text-sm border border-green-100 hover:bg-green-100 transition-all active:scale-[0.98]"
+                        className="flex items-center justify-center gap-2 w-full h-12 rounded-full border border-primary text-primary text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-primary hover:text-white transition-colors active:scale-[0.98]"
                       >
-                        <MessageCircle className="w-5 h-5" />
+                        <MessageCircle className="w-4 h-4" />
                         Contact General Coordinator
                       </Link>
                     </div>

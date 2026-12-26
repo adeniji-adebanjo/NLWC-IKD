@@ -90,14 +90,6 @@ export interface Recommendation {
 }
 
 // ── Failed Question with Recommendations ──
-export interface FailedQuestionState {
-  question: QuizQuestion;
-  selectedAnswer: number;
-  correctAnswer: number;
-  recommendations: Recommendation[];
-  explanation?: string;
-}
-
 // ── Quiz Result (returned after submitting a quiz) ──
 export interface QuizResult {
   total_questions: number;

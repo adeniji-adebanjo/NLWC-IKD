@@ -15,7 +15,11 @@ import {
  * each service on the admin schedule. Renders nothing until the browser's
  * state is known, or when reminders aren't set up on the server.
  */
-export default function ServiceReminderButton({ className = "" }: { className?: string }) {
+export default function ServiceReminderButton({
+  className = "",
+}: {
+  className?: string;
+}) {
   const [state, setState] = useState<ReminderState | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -27,11 +31,12 @@ export default function ServiceReminderButton({ className = "" }: { className?: 
     };
   }, []);
 
-  if (!state || state === "unconfigured" || state === "unsupported") return null;
+  if (!state || state === "unconfigured" || state === "unsupported")
+    return null;
 
   if (state === "ios-install") {
     return (
-      <p className={`text-xs text-muted-foreground text-center ${className}`}>
+      <p className={`text-xs text-ink/55 text-center ${className}`}>
         To get service reminders on iPhone, tap Share, then &ldquo;Add to Home
         Screen&rdquo;, and open the site from there.
       </p>
@@ -40,9 +45,9 @@ export default function ServiceReminderButton({ className = "" }: { className?: 
 
   if (state === "denied") {
     return (
-      <p className={`text-xs text-muted-foreground text-center ${className}`}>
-        Notifications are blocked for this site. Allow them in your browser&apos;s
-        site settings to get service reminders.
+      <p className={`text-xs text-ink/55 text-center ${className}`}>
+        Notifications are blocked for this site. Allow them in your
+        browser&apos;s site settings to get service reminders.
       </p>
     );
   }
@@ -53,7 +58,8 @@ export default function ServiceReminderButton({ className = "" }: { className?: 
     try {
       const next = on ? await disableReminders() : await enableReminders();
       setState(next);
-      if (next === "on") toast.success("We'll remind you about 30 minutes before each service.");
+      if (next === "on")
+        toast.success("We'll remind you about 30 minutes before each service.");
       else if (on) toast.success("Service reminders turned off.");
     } catch (err) {
       console.error("[reminders]", err);
@@ -70,10 +76,10 @@ export default function ServiceReminderButton({ className = "" }: { className?: 
       onClick={() => void toggle()}
       disabled={busy}
       aria-pressed={on}
-      className={`inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition disabled:opacity-60 cursor-pointer ${
+      className={`inline-flex items-center justify-center gap-2 rounded-full border h-11 px-5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors disabled:opacity-60 cursor-pointer ${
         on
-          ? "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-          : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/15"
+          ? "border-ink/15 text-ink/60 hover:border-ink hover:text-ink"
+          : "border-primary text-primary hover:bg-primary hover:text-white"
       } ${className}`}
     >
       <Icon className={`w-4 h-4 ${busy ? "animate-spin" : ""}`} />

@@ -49,10 +49,10 @@ export default function TabPaginator({
                   key={d.date + i}
                   onClick={() => onSelectGlobalIndex(globalIdx)}
                   className={cn(
-                    "relative px-4 py-2 md:px-5 md:py-3 rounded-xl md:rounded-2xl text-[11px] md:text-sm font-bold transition-all duration-300 flex items-center gap-1.5 md:gap-2 overflow-hidden whitespace-nowrap shrink-0",
+                    "relative isolate h-9 md:h-10 px-4 md:px-5 rounded-full border text-[11px] font-semibold uppercase tracking-[0.15em] tabular-nums lining-nums transition-colors duration-300 flex items-center gap-1.5 md:gap-2 overflow-hidden whitespace-nowrap shrink-0",
                     isSelected
-                      ? "text-white shadow-lg shadow-primary/20 scale-105"
-                      : "bg-gray-50 text-gray-500 hover:bg-gray-100",
+                      ? "border-primary text-white"
+                      : "border-ink/15 bg-transparent text-ink/60 hover:border-primary hover:text-primary",
                   )}
                 >
                   {isSelected && (
@@ -69,7 +69,7 @@ export default function TabPaginator({
                   <Calendar
                     className={cn(
                       "w-3.5 h-3.5 md:w-4 md:h-4",
-                      isSelected ? "text-white/60" : "text-gray-400",
+                      isSelected ? "text-white/70" : "text-ink/35",
                     )}
                   />
                   {formatTabDate(d.date)}
@@ -81,22 +81,22 @@ export default function TabPaginator({
 
         {/* Pagination Controls - More compact on mobile */}
         <div className="flex items-center gap-2 self-center md:self-auto shrink-0">
-          <div className="flex items-center bg-gray-50 p-1 md:p-1.5 rounded-xl md:rounded-2xl border border-gray-100">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => onPageChange(Math.max(0, pageIndex - 1))}
               disabled={pageIndex === 0}
-              className="h-8 w-8 md:h-10 md:w-10 flex items-center justify-center rounded-lg md:rounded-xl bg-white border border-gray-100 text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed hover:border-primary transition-all shadow-sm"
+              className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-full border border-ink/15 text-ink/70 disabled:opacity-30 disabled:cursor-not-allowed hover:border-primary hover:text-primary transition-colors"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4 md:h-5 md:w-5" />
             </button>
 
             <div className="px-4 md:px-6 flex flex-col items-center">
-              <span className="text-[8px] md:text-[10px] font-black uppercase tracking-widest text-gray-400 leading-none mb-0.5">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-ink/45 leading-none mb-1">
                 Page
               </span>
-              <span className="text-xs md:text-sm font-bold text-gray-900 leading-none">
-                {pageIndex + 1} <span className="text-gray-300">/</span>{" "}
+              <span className="font-display text-lg md:text-xl text-ink leading-none tabular-nums lining-nums">
+                {pageIndex + 1} <span className="italic text-primary">/</span>{" "}
                 {totalPages}
               </span>
             </div>
@@ -106,7 +106,7 @@ export default function TabPaginator({
                 onPageChange(Math.min(totalPages - 1, pageIndex + 1))
               }
               disabled={pageIndex >= totalPages - 1}
-              className="h-8 w-8 md:h-10 md:w-10 flex items-center justify-center rounded-lg md:rounded-xl bg-white border border-gray-100 text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed hover:border-primary transition-all shadow-sm"
+              className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-full border border-ink/15 text-ink/70 disabled:opacity-30 disabled:cursor-not-allowed hover:border-primary hover:text-primary transition-colors"
               aria-label="Next page"
             >
               <ChevronRight className="h-4 w-4 md:h-5 md:w-5" />

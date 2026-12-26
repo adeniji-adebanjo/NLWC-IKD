@@ -28,21 +28,21 @@ export default function ManualThumbnail({
       />
 
       {/* Dark overlay for text readability */}
-      <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/50 to-black/30" />
+      <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/55 to-ink/30" />
 
       {/* Icon */}
-      <div className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-white/15 backdrop-blur-sm flex items-center justify-center z-10">
-        <BookOpen className="w-4 h-4 text-white/80" />
+      <div className="absolute top-3 left-3 w-8 h-8 rounded-full border border-white/25 flex items-center justify-center z-10">
+        <BookOpen className="w-4 h-4 text-primary" strokeWidth={1.5} />
       </div>
 
       {/* "Sunday School" label */}
-      <span className="absolute top-3 right-3 text-[9px] font-bold uppercase tracking-[0.15em] text-white/50 bg-white/10 backdrop-blur-sm px-2 py-1 rounded z-10">
+      <span className="absolute top-4 right-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/55 z-10">
         Sunday School Manuals
       </span>
 
       {/* Full title text */}
       <div className="absolute bottom-0 left-0 right-0 p-4 z-10">
-        <p className="text-white font-bold text-sm sm:text-base leading-snug drop-shadow-lg">
+        <p className="text-white font-display font-medium text-lg sm:text-xl leading-snug drop-shadow-lg">
           {title}
         </p>
       </div>

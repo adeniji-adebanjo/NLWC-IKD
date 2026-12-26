@@ -8,33 +8,7 @@ import { requireAuthActor } from "@/lib/auth";
 import { recordAudit } from "@/lib/auditLog";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { getTranscriptCategoryIds } from "@/lib/wordpress";
-
-/**
- * Safely call revalidatePath without crashing in dev/Turbopack.
- * revalidatePath can throw outside of a rendering context, or under
- * Turbopack in development. We never want that to turn a successful
- * publish into a 500.
- */
-async function safeRevalidate(
-  targets: Array<{ path: string; kind?: "page" | "layout" }>,
-) {
-  try {
-    const { revalidatePath } = await import("next/cache");
-    for (const t of targets) {
-      try {
-        // Dynamic detail routes ("/manuals/[slug]", "/sermons/audio/[id]") must
-        // be revalidated with the "page" kind so every cached instance — not
-        // just the literal path — is refreshed.
-        if (t.kind) revalidatePath(t.path, t.kind);
-        else revalidatePath(t.path);
-      } catch {
-        // individual path failure is non-fatal
-      }
-    }
-  } catch {
-    // next/cache unavailable in this runtime context — safe to skip
-  }
-}
+import { revalidateTargets } from "@/lib/revalidateTargets";
 
 /**
  * POST /api/wp/publish
@@ -43,11 +17,6 @@ async function safeRevalidate(
  * validates it, and publishes to WordPress.
  *
  * Requires: Authorization: Bearer <Firebase ID token>
- *
- * Changes from original:
- *  1. safeRevalidate() replaces the bare revalidatePath() calls so a
- *     cache-bust failure in dev/Turbopack never turns a successful
- *     publish into a 500.
  */
 export async function POST(request: NextRequest) {
   // ── Auth guard ────────────────────────────────────────────────────────────
@@ -93,7 +62,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(sermonResult, { status: 500 });
     }
 
-    await safeRevalidate([
+    revalidateTargets([
       { path: "/admin/content" },
       { path: "/sermons" },
       { path: "/sermons/audio/[id]", kind: "page" },
@@ -150,7 +119,10 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Publish to WordPress ──────────────────────────────────────────────────
-  const result = await publishToWordPress(parsed.data, { featuredMediaId, date });
+  const result = await publishToWordPress(parsed.data, {
+    featuredMediaId,
+    date,
+  });
 
   if (!result.success) {
     return NextResponse.json(result, { status: 500 });
@@ -179,7 +151,7 @@ export async function POST(request: NextRequest) {
       { path: "/api/manuals/themes" },
     );
   }
-  await safeRevalidate(targets);
+  revalidateTargets(targets);
 
   void recordAudit({
     actor: auth.actor,

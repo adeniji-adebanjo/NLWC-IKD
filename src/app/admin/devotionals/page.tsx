@@ -64,7 +64,6 @@ export default function AdminDevotionalsPage() {
   const [editTitle, setEditTitle] = useState("");
   const [editDate, setEditDate] = useState("");
   const [replacingId, setReplacingId] = useState<string | null>(null);
-  const [replaceProgress, setReplaceProgress] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -229,11 +228,8 @@ export default function AdminDevotionalsPage() {
     const file = e.target.files?.[0];
     if (!file || !replacingId) return;
 
-    setReplaceProgress(0);
     try {
-      await replaceDevotionalPdf(replacingId, file, (p) =>
-        setReplaceProgress(p),
-      );
+      await replaceDevotionalPdf(replacingId, file);
       setReplacingId(null);
       await refresh();
     } catch (err) {
@@ -302,14 +298,10 @@ export default function AdminDevotionalsPage() {
     setSearchTerm("");
     setFilterStartDate("");
     setFilterEndDate("");
+    setCurrentPage(1);
   };
 
   const isFiltered = searchTerm || filterStartDate || filterEndDate;
-
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, filterStartDate, filterEndDate]);
 
   // Pagination logic
   const totalPages = Math.ceil(filteredDevotionals.length / ITEMS_PER_PAGE);
@@ -322,8 +314,12 @@ export default function AdminDevotionalsPage() {
       {/* Header & Filter */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8">
         <div className="flex-1 min-w-0">
-          <h1 className="text-xl sm:text-3xl font-bold text-gray-900">
-            Manage Devotionals
+          <p className="mb-2 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
+            <span aria-hidden className="h-px w-6 bg-primary" />
+            Daily Devotionals
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl text-gray-900">
+            Manage <em className="italic text-primary">Devotionals</em>
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1 mb-4 sm:mb-6">
             Upload, edit, and manage daily devotional PDFs
@@ -333,33 +329,42 @@ export default function AdminDevotionalsPage() {
             {/* Search Input */}
             <SearchInput
               value={searchTerm}
-              onChange={setSearchTerm}
+              onChange={(value) => {
+                setSearchTerm(value);
+                setCurrentPage(1);
+              }}
               placeholder="Search by title..."
               wrapperClassName="flex-1 min-w-0 sm:min-w-[280px]"
               iconClassName="left-3 sm:left-4 text-muted-foreground"
-              className="h-10 sm:h-11 pl-9 sm:pl-11 pr-3 sm:pr-4 rounded-2xl focus:ring-2 focus:ring-primary/10"
+              className="h-10 sm:h-11 pl-9 sm:pl-11 pr-3 sm:pr-4 rounded-sm border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
 
             {/* Date Range Inputs */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <div className="flex items-center h-10 sm:h-11 px-3 sm:px-4 rounded-2xl border border-gray-200 bg-white focus-within:ring-2 focus-within:ring-primary/10 transition-all flex-1 sm:flex-none min-w-0">
+              <div className="flex items-center h-10 sm:h-11 px-3 sm:px-4 rounded-sm border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all flex-1 sm:flex-none min-w-0">
                 <CustomDatePicker
                   value={filterStartDate}
-                  onChange={setFilterStartDate}
+                  onChange={(value) => {
+                    setFilterStartDate(value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="From"
                   wrapperClassName="w-full min-w-0"
                   className="w-full flex items-center justify-between gap-2 bg-transparent text-xs sm:text-sm text-left focus:outline-none cursor-pointer"
                 />
               </div>
 
-              <span className="text-gray-400 text-xs font-bold uppercase tracking-widest px-1">
+              <span className="text-gray-400 text-[11px] font-semibold uppercase tracking-[0.2em] px-1">
                 to
               </span>
 
-              <div className="flex items-center h-10 sm:h-11 px-3 sm:px-4 rounded-2xl border border-gray-200 bg-white focus-within:ring-2 focus-within:ring-primary/10 transition-all flex-1 sm:flex-none min-w-0">
+              <div className="flex items-center h-10 sm:h-11 px-3 sm:px-4 rounded-sm border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all flex-1 sm:flex-none min-w-0">
                 <CustomDatePicker
                   value={filterEndDate}
-                  onChange={setFilterEndDate}
+                  onChange={(value) => {
+                    setFilterEndDate(value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="To"
                   wrapperClassName="w-full min-w-0"
                   className="w-full flex items-center justify-between gap-2 bg-transparent text-xs sm:text-sm text-left focus:outline-none cursor-pointer"
@@ -371,7 +376,7 @@ export default function AdminDevotionalsPage() {
             {isFiltered && (
               <button
                 onClick={clearFilters}
-                className="h-10 sm:h-11 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-500 transition-all flex items-center gap-2 self-start"
+                className="h-10 sm:h-11 px-4 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-600 hover:border-primary hover:text-primary transition-colors flex items-center gap-2 self-start"
               >
                 <X className="w-3.5 h-3.5" />
                 Clear
@@ -384,14 +389,14 @@ export default function AdminDevotionalsPage() {
           <button
             onClick={refresh}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 sm:gap-2 h-10 sm:h-11 px-3 sm:px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-xs sm:text-sm font-semibold text-gray-700 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 sm:gap-2 h-10 sm:h-11 px-4 sm:px-5 rounded-full border border-gray-300 text-xs font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
           <button
             onClick={() => setShowUploadPanel(true)}
-            className="inline-flex items-center gap-1.5 sm:gap-2 h-10 sm:h-11 px-4 sm:px-6 rounded-2xl bg-primary text-white text-xs sm:text-sm font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
+            className="inline-flex items-center gap-1.5 sm:gap-2 h-10 sm:h-11 px-5 sm:px-6 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Upload
@@ -406,7 +411,7 @@ export default function AdminDevotionalsPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mb-6 flex items-center gap-3 p-4 rounded-2xl bg-red-50 border border-red-100"
+            className="mb-6 flex items-center gap-3 p-4 rounded-sm bg-red-50 border-l-2 border-red-500"
           >
             <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
             <p className="text-sm text-red-700 flex-1">{actionError}</p>
@@ -429,12 +434,15 @@ export default function AdminDevotionalsPage() {
             exit={{ opacity: 0, height: 0 }}
             className="mb-8 overflow-hidden"
           >
-            <div className="rounded-2xl sm:rounded-3xl border border-gray-100 bg-white shadow-xl overflow-hidden">
-              <div className="h-1 bg-linear-to-r from-primary via-amber-400 to-primary" />
+            <div className="relative rounded-sm border border-gray-200 bg-white overflow-hidden">
+              <span
+                aria-hidden
+                className="absolute left-0 top-0 h-0.5 w-24 bg-primary"
+              />
 
               <div className="p-4 sm:p-8">
                 <div className="flex items-center justify-between mb-4 sm:mb-6">
-                  <h2 className="text-base sm:text-lg font-bold text-gray-900">
+                  <h2 className="font-display text-2xl sm:text-3xl text-gray-900">
                     Upload Devotionals
                   </h2>
                   <button
@@ -455,10 +463,13 @@ export default function AdminDevotionalsPage() {
                   onDragOver={handleDragOver}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-gray-200 hover:border-primary/40 rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-colors group"
+                  className="border border-dashed border-gray-300 bg-gray-50 hover:border-primary rounded-sm p-6 sm:p-10 text-center cursor-pointer transition-colors group"
                 >
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary/5 group-hover:bg-primary/10 flex items-center justify-center mx-auto mb-3 sm:mb-4 transition-colors">
-                    <Upload className="w-6 h-6 sm:w-7 sm:h-7 text-primary" />
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-gray-200 bg-white group-hover:border-primary flex items-center justify-center mx-auto mb-3 sm:mb-4 transition-colors">
+                    <Upload
+                      className="w-5 h-5 sm:w-6 sm:h-6 text-primary"
+                      strokeWidth={1.5}
+                    />
                   </div>
                   <p className="text-sm font-semibold text-gray-700 mb-1">
                     Drag & drop PDF files here
@@ -482,7 +493,7 @@ export default function AdminDevotionalsPage() {
                     {uploadQueue.map((item, index) => (
                       <div
                         key={index}
-                        className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-100"
+                        className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 p-3 sm:p-4 rounded-sm bg-gray-50 border border-gray-200"
                       >
                         <FileText className="w-5 h-5 text-primary shrink-0 hidden sm:block" />
 
@@ -498,12 +509,12 @@ export default function AdminDevotionalsPage() {
                             }
                             placeholder="Devotional Title"
                             disabled={item.status !== "pending"}
-                            className="h-9 sm:h-10 px-3 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60 w-full min-w-0"
+                            className="h-9 sm:h-10 px-3 rounded-sm border border-gray-200 bg-white text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60 w-full min-w-0"
                           />
 
                           {/* Date input */}
-                          <div className="flex items-center h-9 sm:h-10 px-3 rounded-xl border border-gray-200 bg-white focus-within:ring-2 focus-within:ring-primary/30 disabled:opacity-60 min-w-0">
-                            <span className="text-[10px] font-bold text-gray-400 mr-2 uppercase hidden lg:block shrink-0">
+                          <div className="flex items-center h-9 sm:h-10 px-3 rounded-sm border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 disabled:opacity-60 min-w-0">
+                            <span className="text-[10px] font-semibold tracking-[0.15em] text-gray-400 mr-2 uppercase hidden lg:block shrink-0">
                               Date:
                             </span>
                             <CustomDatePicker
@@ -562,7 +573,7 @@ export default function AdminDevotionalsPage() {
                       <button
                         onClick={processUploads}
                         disabled={processingUploads}
-                        className="w-full h-10 sm:h-12 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+                        className="w-full h-11 sm:h-12 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
                       >
                         {processingUploads ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -586,14 +597,16 @@ export default function AdminDevotionalsPage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20">
           <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-          <p className="text-muted-foreground font-medium">Loading...</p>
+          <p className="font-display text-lg italic text-gray-500">
+            Loading...
+          </p>
         </div>
       ) : filteredDevotionals.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 sm:py-20 bg-white rounded-2xl sm:rounded-3xl border border-dashed border-gray-200 px-4">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/5 flex items-center justify-center mb-4 sm:mb-6">
+        <div className="flex flex-col items-center justify-center py-12 sm:py-20 bg-white rounded-sm border border-dashed border-gray-300 px-4">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-gray-200 flex items-center justify-center mb-4 sm:mb-6">
             <BookOpen className="w-8 h-8 sm:w-10 sm:h-10 text-primary/40" />
           </div>
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2 text-center">
+          <h3 className="font-display text-2xl sm:text-3xl text-gray-900 mb-2 text-center">
             No devotionals found
           </h3>
           <p className="text-muted-foreground text-center max-w-md mb-4 sm:mb-6 text-xs sm:text-base">
@@ -604,7 +617,7 @@ export default function AdminDevotionalsPage() {
           {!isFiltered && (
             <button
               onClick={() => setShowUploadPanel(true)}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Upload Devotional
@@ -612,25 +625,28 @@ export default function AdminDevotionalsPage() {
           )}
         </div>
       ) : filteredDevotionals.length > 0 ? (
-        <div className="rounded-2xl sm:rounded-3xl border border-gray-100 bg-white shadow-lg overflow-hidden">
-          <div className="h-1 bg-linear-to-r from-primary via-amber-400 to-primary" />
+        <div className="relative rounded-sm border border-gray-200 bg-white overflow-hidden">
+          <span
+            aria-hidden
+            className="absolute left-0 top-0 h-0.5 w-24 bg-primary"
+          />
 
-          <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-50 flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-gray-700">
+          <div className="px-3 sm:px-6 py-4 sm:py-5 border-b border-gray-200 flex items-center justify-between gap-2">
+            <span className="font-display text-lg sm:text-xl text-gray-900 tabular-nums lining-nums">
               {filteredDevotionals.length} Devotional(s)
               {isFiltered && (
-                <span className="text-muted-foreground font-normal ml-1 sm:ml-2">
+                <span className="italic text-primary ml-1 sm:ml-2">
                   (Filtered)
                 </span>
               )}
             </span>
-            <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground shrink-0">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 tabular-nums shrink-0">
               Page {currentPage} of {totalPages}
             </span>
           </div>
 
           {/* Table header — desktop only */}
-          <div className="hidden lg:grid grid-cols-[1fr_180px_120px_200px] gap-4 px-6 py-4 bg-gray-50 border-b border-gray-100 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <div className="hidden lg:grid grid-cols-[1fr_180px_120px_200px] gap-4 px-6 py-4 bg-gray-50 border-b border-gray-200 text-[11px] font-semibold text-gray-500 uppercase tracking-[0.2em]">
             <span>Title</span>
             <span>Scheduled Date</span>
             <span>Status</span>
@@ -638,7 +654,7 @@ export default function AdminDevotionalsPage() {
           </div>
 
           {/* Table rows */}
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-gray-100">
             {paginatedDevotionals.map((d) => {
               const isFuture = isScheduledFuture(d.scheduledDate);
 
@@ -656,11 +672,11 @@ export default function AdminDevotionalsPage() {
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="flex-1 h-9 px-3 rounded-lg border border-primary/30 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 min-w-0"
+                        className="flex-1 h-9 px-3 rounded-sm border border-primary/40 bg-white text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 min-w-0"
                         autoFocus
                       />
                     ) : (
-                      <span className="text-sm font-semibold text-gray-900 truncate">
+                      <span className="font-display text-base sm:text-lg text-gray-900 truncate">
                         {d.title}
                       </span>
                     )}
@@ -673,7 +689,7 @@ export default function AdminDevotionalsPage() {
                         <CustomDatePicker
                           value={editDate}
                           onChange={setEditDate}
-                          className="w-full min-w-0 h-9 flex items-center justify-between gap-2 px-3 rounded-lg border border-primary/30 bg-white text-sm text-left focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                          className="w-full min-w-0 h-9 flex items-center justify-between gap-2 px-3 rounded-sm border border-primary/40 bg-white text-sm text-left focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                         />
                       ) : (
                         <span className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5">
@@ -703,14 +719,14 @@ export default function AdminDevotionalsPage() {
                       <>
                         <button
                           onClick={saveEdit}
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-green-50 hover:bg-green-100 flex items-center justify-center transition-colors"
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-green-200 bg-green-50 hover:bg-green-100 flex items-center justify-center transition-colors"
                           title="Save"
                         >
                           <Check className="w-4 h-4 text-green-600" />
                         </button>
                         <button
                           onClick={() => setEditingId(null)}
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gray-200 hover:border-primary hover:text-primary flex items-center justify-center transition-colors"
                           title="Cancel"
                         >
                           <X className="w-4 h-4 text-gray-500" />
@@ -720,7 +736,7 @@ export default function AdminDevotionalsPage() {
                       <>
                         <button
                           onClick={() => startEditing(d)}
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gray-200 hover:border-primary hover:text-primary flex items-center justify-center transition-colors"
                           title="Edit"
                         >
                           <Pencil className="w-4 h-4 text-gray-500" />
@@ -732,20 +748,20 @@ export default function AdminDevotionalsPage() {
                             replaceInputRef.current?.click();
                           }}
                           disabled={replacingId === d.id}
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 hover:bg-blue-100 flex items-center justify-center transition-colors disabled:opacity-50"
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gray-200 hover:border-primary flex items-center justify-center transition-colors disabled:opacity-50"
                           title="Replace PDF"
                         >
                           {replacingId === d.id ? (
-                            <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+                            <Loader2 className="w-4 h-4 text-primary animate-spin" />
                           ) : (
-                            <RefreshCw className="w-4 h-4 text-blue-500" />
+                            <RefreshCw className="w-4 h-4 text-primary" />
                           )}
                         </button>
 
                         <button
                           onClick={() => setConfirmDeleteId(d.id)}
                           disabled={deletingId === d.id}
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-50 hover:bg-red-100 flex items-center justify-center transition-colors disabled:opacity-50"
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 flex items-center justify-center transition-colors disabled:opacity-50"
                           title="Delete"
                         >
                           {deletingId === d.id ? (
@@ -764,11 +780,11 @@ export default function AdminDevotionalsPage() {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="px-3 sm:px-6 py-3 sm:py-4 border-t border-gray-50 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
+            <div className="px-3 sm:px-6 py-3 sm:py-4 border-t border-gray-200 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
               <button
                 onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
-                className="h-8 sm:h-10 px-2.5 sm:px-4 rounded-lg border border-gray-200 bg-white text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="h-8 sm:h-10 px-3 sm:px-4 rounded-full border border-gray-300 bg-white text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 Prev
               </button>
@@ -795,10 +811,10 @@ export default function AdminDevotionalsPage() {
                       <button
                         key={pageNum}
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`h-8 w-8 sm:h-10 sm:w-10 rounded-lg font-semibold text-xs sm:text-sm transition-colors ${
+                        className={`h-8 w-8 sm:h-10 sm:w-10 font-display text-base sm:text-lg tabular-nums lining-nums transition-colors ${
                           isCurrentPage
-                            ? "bg-primary text-white shadow-lg shadow-primary/20"
-                            : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                            ? "border-b-2 border-primary text-primary italic"
+                            : "text-gray-600 hover:text-primary"
                         }`}
                       >
                         {pageNum}
@@ -813,7 +829,7 @@ export default function AdminDevotionalsPage() {
                   setCurrentPage(Math.min(totalPages, currentPage + 1))
                 }
                 disabled={currentPage === totalPages}
-                className="h-8 sm:h-10 px-2.5 sm:px-4 rounded-lg border border-gray-200 bg-white text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="h-8 sm:h-10 px-3 sm:px-4 rounded-full border border-gray-300 bg-white text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 Next
               </button>
@@ -836,9 +852,9 @@ export default function AdminDevotionalsPage() {
         open={confirmDeleteId !== null}
         onOpenChange={(open) => !open && setConfirmDeleteId(null)}
       >
-        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md rounded-2xl sm:rounded-3xl mx-auto">
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md rounded-sm mx-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl font-bold text-gray-900">
+            <DialogTitle className="font-display text-2xl sm:text-3xl font-normal text-gray-900">
               Confirm Deletion
             </DialogTitle>
             <DialogDescription className="text-muted-foreground py-2 text-xs sm:text-sm">
@@ -855,14 +871,14 @@ export default function AdminDevotionalsPage() {
             <Button
               variant="outline"
               onClick={() => setConfirmDeleteId(null)}
-              className="rounded-xl px-4 sm:px-6 h-10 sm:h-11 text-xs sm:text-sm"
+              className="rounded-full px-5 sm:px-6 h-10 sm:h-11 text-xs font-semibold uppercase tracking-[0.15em]"
             >
               Cancel
             </Button>
             <Button
               variant="destructive"
               onClick={handleDelete}
-              className="rounded-xl px-4 sm:px-6 h-10 sm:h-11 text-xs sm:text-sm bg-red-600 hover:bg-red-700"
+              className="rounded-full px-5 sm:px-6 h-10 sm:h-11 text-xs font-semibold uppercase tracking-[0.15em] bg-red-600 hover:bg-red-700"
             >
               Delete
             </Button>

@@ -4,8 +4,7 @@ import { useEffect, type RefObject } from "react";
 
 /** Where to scroll: a ref, or a resolver so the target can depend on viewport. */
 export type AutoScrollTarget =
-  | RefObject<HTMLElement | null>
-  | (() => HTMLElement | null);
+  RefObject<HTMLElement | null> | (() => HTMLElement | null);
 
 interface AutoScrollOptions {
   /**

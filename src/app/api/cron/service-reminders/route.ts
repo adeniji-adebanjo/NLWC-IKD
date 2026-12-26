@@ -7,7 +7,10 @@ import {
   removeSubscription,
   setLatestMessage,
 } from "@/lib/pushStore";
-import { getRecurringServices, getSpecialServices } from "@/lib/scheduleService";
+import {
+  getRecurringServices,
+  getSpecialServices,
+} from "@/lib/scheduleService";
 import { dueReminder } from "@/lib/serviceReminders";
 import { sendPush, vapidConfig } from "@/lib/webPush";
 
@@ -35,7 +38,10 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const [recurring, special] = await Promise.all([getRecurringServices(), getSpecialServices()]);
+    const [recurring, special] = await Promise.all([
+      getRecurringServices(),
+      getSpecialServices(),
+    ]);
     applySchedule({ recurring, special });
     const now = new Date();
     let next = null;
@@ -65,14 +71,23 @@ export async function GET(request: NextRequest) {
       await Promise.all(
         results.map((r, j) => {
           counts[r]++;
-          return r === "gone" ? removeSubscription(batch[j]).catch(() => {}) : null;
+          return r === "gone"
+            ? removeSubscription(batch[j]).catch(() => {})
+            : null;
         }),
       );
     }
     console.info("[cron/service-reminders]", reminder.title, counts);
-    return NextResponse.json({ due: true, reminder: reminder.title, ...counts });
+    return NextResponse.json({
+      due: true,
+      reminder: reminder.title,
+      ...counts,
+    });
   } catch (err) {
     console.error("[cron/service-reminders] failed:", err);
-    return NextResponse.json({ error: "Failed to send reminders" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to send reminders" },
+      { status: 500 },
+    );
   }
 }

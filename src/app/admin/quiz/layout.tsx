@@ -11,12 +11,12 @@ export default function QuizAdminLayout({
   return (
     <div className="flex flex-col min-h-full">
       {/* Quiz sub-header */}
-      <div className="bg-white/80 backdrop-blur-xl border-b border-gray-100">
+      <div className="bg-white/80 backdrop-blur-xl border-b border-gray-200">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-10 flex items-center justify-between h-12">
           <div className="flex items-center gap-2">
             <BrainCircuit className="w-4 h-4 text-primary" />
-            <span className="text-sm font-bold text-gray-900">
-              Quiz Manager
+            <span className="font-display text-lg text-gray-900">
+              Quiz <em className="italic text-primary">Manager</em>
             </span>
           </div>
         </div>

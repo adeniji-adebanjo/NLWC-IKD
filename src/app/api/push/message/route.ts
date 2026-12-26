@@ -19,11 +19,14 @@ export async function GET() {
     const latest = await getLatestMessage();
     // A stale message (e.g. a push delivered hours late) gets the generic text.
     const fresh =
-      latest && Date.now() - new Date(latest.sentAt).getTime() < 3 * 60 * 60 * 1000;
+      latest &&
+      Date.now() - new Date(latest.sentAt).getTime() < 3 * 60 * 60 * 1000;
     return NextResponse.json(fresh ? latest : FALLBACK, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch {
-    return NextResponse.json(FALLBACK, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(FALLBACK, {
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 }

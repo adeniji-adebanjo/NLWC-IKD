@@ -1,8 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  getMessageTranscriptBySlug,
-} from "@/lib/wordpress";
+import { getMessageTranscriptBySlug } from "@/lib/wordpress";
 import SectionContainer from "@/components/shared/SectionContainer";
 import ShareButton from "@/components/shared/ShareButton";
 import TranscriptContent from "@/components/shared/TranscriptContent";
@@ -114,49 +112,48 @@ export default async function SermonPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-paper">
       <JsonLd data={[articleLd, breadcrumbLd]} />
       {/* Header */}
-      <div className="bg-white border-b border-gray-100">
-        <SectionContainer className="py-8 md:py-12">
+      <div className="bg-paper border-b border-ink/10">
+        <SectionContainer className="py-10 md:py-16">
           <div className="max-w-4xl mx-auto">
             {/* Back Button */}
             <Link
               href="/sermons"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-6"
+              className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/50 hover:text-primary transition-colors mb-10"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Sermons
             </Link>
 
             {/* Type Badge */}
-            <div className="flex items-center gap-3 mb-4">
-              <div className="bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-2">
-                <BookOpen className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-3 mb-5">
+              <div className="text-primary text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] flex items-center gap-3">
+                <span aria-hidden className="h-px w-8 bg-primary" />
+                <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
                 Sunday Message
               </div>
             </div>
 
             {/* Title */}
-            <h1
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-6 leading-tight wrap-break-word"
-            >
+            <h1 className="font-display font-medium text-4xl sm:text-5xl lg:text-6xl text-ink mb-8 leading-[1.05] tracking-[-0.015em] wrap-break-word">
               {sermon.title}
             </h1>
 
             {/* Meta Info */}
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-muted-foreground bg-gray-50/50 p-4 rounded-2xl sm:bg-transparent sm:p-0">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-ink/60 pt-6 border-t border-ink/10">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-primary" />
+                <Calendar className="w-4 h-4 text-primary" strokeWidth={1.5} />
                 {sermon.formattedDate}
               </div>
               {sermon.speaker && (
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-primary" />
+                  <User className="w-4 h-4 text-primary" strokeWidth={1.5} />
                   {sermon.speaker}
                 </div>
               )}
-              <div className="w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 flex sm:block justify-end">
+              <div className="w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-ink/10 flex sm:block justify-end sm:ml-auto">
                 <ShareButton title={sermon.title} url={sermon.link} />
               </div>
             </div>
@@ -165,8 +162,8 @@ export default async function SermonPage({ params }: Props) {
       </div>
 
       {/* Content */}
-      <SectionContainer className="py-8 sm:py-12">
-        <article className="max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 p-5 sm:p-8 md:p-12 overflow-hidden">
+      <SectionContainer className="py-10 sm:py-16">
+        <article className="max-w-4xl mx-auto bg-white rounded-sm border border-ink/10 p-5 sm:p-8 md:p-14 overflow-hidden">
           <TranscriptContent content={sermon.content} />
         </article>
       </SectionContainer>
@@ -176,7 +173,7 @@ export default async function SermonPage({ params }: Props) {
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
           <Link
             href="/sermons"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-gray-100 text-gray-700 font-bold hover:bg-gray-200 transition-all active:scale-95"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full border border-ink/15 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink transition-colors active:scale-95"
           >
             <ArrowLeft className="w-4 h-4" />
             All Sermons

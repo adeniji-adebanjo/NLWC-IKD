@@ -19,24 +19,29 @@ type SelectFieldProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
 export const SelectField = React.forwardRef<
   HTMLSelectElement,
   SelectFieldProps
->(({ className, wrapperClassName, chevronClassName, children, ...props }, ref) => (
-  <div className={cn("relative", wrapperClassName)}>
-    <select
-      ref={ref}
-      {...props}
-      className={cn(
-        "w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all cursor-pointer",
-        className,
-      )}
-    >
-      {children}
-    </select>
-    <ChevronDown
-      className={cn(
-        "pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400",
-        chevronClassName,
-      )}
-    />
-  </div>
-));
+>(
+  (
+    { className, wrapperClassName, chevronClassName, children, ...props },
+    ref,
+  ) => (
+    <div className={cn("relative", wrapperClassName)}>
+      <select
+        ref={ref}
+        {...props}
+        className={cn(
+          "w-full appearance-none rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all cursor-pointer",
+          className,
+        )}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        className={cn(
+          "pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400",
+          chevronClassName,
+        )}
+      />
+    </div>
+  ),
+);
 SelectField.displayName = "SelectField";

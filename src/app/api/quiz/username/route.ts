@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { exactILike } from "@/lib/ilike";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 
 /**
@@ -21,11 +22,7 @@ export async function GET(req: NextRequest) {
   const { data, error } = await getSupabaseAdmin()
     .from("sessions")
     .select("session_id")
-    // Escape LIKE wildcards so the check is an exact, case-insensitive match.
-    .ilike(
-      "username",
-      name.replace(/[\\%_]/g, (c) => `\\${c}`),
-    )
+    .ilike("username", exactILike(name))
     .limit(1);
 
   if (error) {

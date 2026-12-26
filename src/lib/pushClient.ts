@@ -20,7 +20,10 @@ const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 function isIos(): boolean {
   const ua = navigator.userAgent;
   // iPadOS reports itself as a Mac with touch.
-  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  return (
+    /iPhone|iPad|iPod/.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+  );
 }
 
 function isStandalone(): boolean {
@@ -48,8 +51,12 @@ async function registration(): Promise<ServiceWorkerRegistration> {
 export async function getReminderState(): Promise<ReminderState> {
   if (typeof window === "undefined") return "unsupported";
   if (!PUBLIC_KEY) return "unconfigured";
-  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  if (!supported) return isIos() && !isStandalone() ? "ios-install" : "unsupported";
+  const supported =
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window;
+  if (!supported)
+    return isIos() && !isStandalone() ? "ios-install" : "unsupported";
   if (Notification.permission === "denied") return "denied";
   try {
     const sub = await (await registration()).pushManager.getSubscription();
@@ -59,7 +66,10 @@ export async function getReminderState(): Promise<ReminderState> {
   }
 }
 
-async function send(method: "POST" | "DELETE", sub: PushSubscription): Promise<void> {
+async function send(
+  method: "POST" | "DELETE",
+  sub: PushSubscription,
+): Promise<void> {
   const res = await fetch("/api/push/subscribe", {
     method,
     headers: { "Content-Type": "application/json" },
@@ -71,7 +81,8 @@ async function send(method: "POST" | "DELETE", sub: PushSubscription): Promise<v
 /** Ask permission (must run from a tap) and turn reminders on. */
 export async function enableReminders(): Promise<ReminderState> {
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") return permission === "denied" ? "denied" : "off";
+  if (permission !== "granted")
+    return permission === "denied" ? "denied" : "off";
   const reg = await registration();
   const sub =
     (await reg.pushManager.getSubscription()) ??

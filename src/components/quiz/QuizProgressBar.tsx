@@ -21,24 +21,28 @@ export default function QuizProgressBar({
   return (
     <div className="space-y-4">
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-center">
-          <p className="text-xs text-gray-600 font-bold uppercase tracking-wider mb-1">
+      <div className="grid grid-cols-3 divide-x divide-ink/10 border-y border-ink/10 bg-white">
+        <div className="py-4 px-3 text-center">
+          <p className="text-[10px] sm:text-[11px] text-ink/55 font-semibold uppercase tracking-[0.25em] mb-1">
             Question
           </p>
-          <p className="text-xl font-bold text-primary">{current}</p>
-        </div>
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-          <p className="text-xs text-emerald-700 font-bold uppercase tracking-wider mb-1 flex items-center justify-center gap-1">
-            <Trophy className="w-3 h-3" /> Correct
+          <p className="font-display text-3xl font-medium text-primary tabular-nums lining-nums">
+            {current}
           </p>
-          <p className="text-xl font-bold text-emerald-600">{correct}</p>
         </div>
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
-          <p className="text-xs text-amber-700 font-bold uppercase tracking-wider mb-1">
+        <div className="py-4 px-3 text-center">
+          <p className="text-[10px] sm:text-[11px] text-ink/55 font-semibold uppercase tracking-[0.25em] mb-1 flex items-center justify-center gap-1">
+            <Trophy className="w-3 h-3 text-primary" /> Correct
+          </p>
+          <p className="font-display text-3xl font-medium text-ink tabular-nums lining-nums">
+            {correct}
+          </p>
+        </div>
+        <div className="py-4 px-3 text-center">
+          <p className="text-[10px] sm:text-[11px] text-ink/55 font-semibold uppercase tracking-[0.25em] mb-1">
             Score
           </p>
-          <p className="text-xl font-bold text-amber-600">
+          <p className="font-display text-3xl font-medium text-ink tabular-nums lining-nums">
             {Math.round(percentage)}%
           </p>
         </div>
@@ -48,19 +52,19 @@ export default function QuizProgressBar({
       {total > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-gray-600 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-ink/55 uppercase tracking-[0.25em]">
               Quiz Progress
             </p>
-            <p className="text-xs font-bold text-gray-600">
+            <p className="text-xs font-semibold text-ink/70 tabular-nums lining-nums">
               {Math.round(progress)}%
             </p>
           </div>
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div className="h-0.5 bg-ink/10 overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.3 }}
-              className="h-full bg-linear-to-r from-primary to-blue-500"
+              className="h-full bg-primary"
             />
           </div>
         </div>

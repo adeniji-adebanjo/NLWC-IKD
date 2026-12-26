@@ -35,18 +35,9 @@ import MobileFullPlayer from "@/components/media/MobileFullPlayer";
 import { MarqueeText } from "@/components/media/MarqueeText";
 import { isServiceLive, loadScheduleFromApi } from "@/lib/liveSchedule";
 import { useAutoScrollTo } from "@/hooks/useAutoScrollTo";
+import { formatProgressTime } from "@/lib/mediaProgress";
 
-function formatTime(time: number): string {
-  if (!time || isNaN(time)) return "0:00";
-  const totalSeconds = Math.floor(time);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  }
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-}
+const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
 
 export default function ListenLivePage() {
   const [isLive, setIsLive] = useState(false);
@@ -155,8 +146,6 @@ export default function ListenLivePage() {
     );
   }, []);
 
-  // Playback speed
-  const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
   const cycleSpeed = useCallback(() => {
     setPlaybackRate((prev) => {
       const idx = SPEED_OPTIONS.indexOf(prev);
@@ -266,24 +255,28 @@ export default function ListenLivePage() {
         backgroundImage="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=2070&auto=format&fit=crop"
       />
 
-      <SectionContainer id="audio-player" className="pb-10">
+      <SectionContainer
+        id="audio-player"
+        className="bg-paper pt-10 sm:pt-16 pb-10 sm:pb-16"
+      >
         <div ref={playerSectionRef} className="scroll-mt-24">
           <AudioLivePlayer />
         </div>
       </SectionContainer>
 
-      <SectionContainer className="bg-gray-50 overflow-hidden">
+      <SectionContainer className="bg-white border-y border-ink/10 overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div className="space-y-8">
             <div className="space-y-4 text-center lg:text-left">
-              <h4 className="text-primary font-bold uppercase tracking-widest text-sm">
-                — AUDIO EXPERIENCE
+              <h4 className="flex items-center justify-center lg:justify-start gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55">
+                <span aria-hidden className="h-px w-8 bg-primary" />
+                Audio Experience
               </h4>
-              <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 leading-tight">
+              <h2 className="font-display font-medium text-4xl sm:text-5xl lg:text-6xl text-ink leading-[1.02] tracking-[-0.015em]">
                 Listen Anywhere, <br className="hidden sm:block" />
-                <span className="text-primary">Anytime</span>
+                <em className="italic text-primary">Anytime</em>
               </h2>
-              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+              <p className="text-base sm:text-lg text-ink/65 leading-relaxed">
                 Can&apos;t watch the video? Our audio stream is optimized for
                 all mobile devices and low-bandwidth environments, ensuring you
                 never miss a moment of the service.
@@ -294,9 +287,9 @@ export default function ListenLivePage() {
               {isLive && (
                 <Link
                   href="/welcome"
-                  className="inline-flex items-center justify-center h-12 sm:h-14 px-8 sm:px-10 rounded-full bg-linear-to-r from-amber-500 to-orange-600 text-white font-bold shadow-lg shadow-orange-500/20 hover:scale-105 transition-transform text-sm sm:text-base gap-2 group"
+                  className="inline-flex items-center justify-center h-12 px-7 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors gap-2 group"
                 >
-                  <Sparkles className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                  <Sparkles className="w-4 h-4 group-hover:rotate-12 transition-transform" />
                   First Timer?
                 </Link>
               )}
@@ -305,13 +298,13 @@ export default function ListenLivePage() {
               </button> */}
               <Link
                 href="/live#live-player"
-                className="inline-flex items-center justify-center h-12 sm:h-14 px-8 sm:px-10 rounded-full border border-gray-100 bg-white font-bold hover:bg-gray-50 transition-all text-sm sm:text-base"
+                className="inline-flex items-center justify-center h-12 px-7 rounded-full border border-ink/15 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink transition-colors"
               >
                 Switch to Video
               </Link>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid sm:grid-cols-2 gap-x-8 border-t border-ink/10">
               {[
                 {
                   icon: <Headset className="w-5 h-5" />,
@@ -334,16 +327,15 @@ export default function ListenLivePage() {
                   desc: "Get notified before we start",
                 },
               ].map((item, i) => (
-                <div
-                  key={i}
-                  className="flex gap-4 p-5 rounded-3xl bg-white border border-gray-100 shadow-sm"
-                >
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                <div key={i} className="flex gap-4 py-5 border-b border-ink/10">
+                  <div className="w-10 h-10 rounded-full border border-ink/10 flex items-center justify-center text-primary shrink-0">
                     {item.icon}
                   </div>
                   <div>
-                    <p className="font-bold text-gray-900">{item.title}</p>
-                    <p className="text-sm text-gray-500">{item.desc}</p>
+                    <p className="font-display text-xl text-ink leading-tight">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 text-sm text-ink/55">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -351,33 +343,35 @@ export default function ListenLivePage() {
           </div>
 
           <div className="relative">
-            <div className="absolute inset-0 bg-primary/5 rounded-[40px] transform md:rotate-3 scale-100 md:scale-105" />
-            <div className="relative bg-white p-5 sm:p-12 rounded-[40px] shadow-xl border border-gray-100">
-              <div className="text-center mb-8">
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
-                  Next Service In:
-                </h3>
-              </div>
+            {/* Offset orange frame behind the countdown card */}
+            <div
+              aria-hidden
+              className="hidden sm:block absolute inset-0 translate-x-3 translate-y-3 rounded-sm border border-primary/40"
+            />
+            <div className="relative bg-paper p-5 sm:p-12 rounded-sm border border-ink/10">
               <ServiceCountdown />
             </div>
           </div>
         </div>
       </SectionContainer>
 
-      <SectionContainer>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+      <SectionContainer className="bg-paper">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="space-y-2">
-            <h4 className="text-primary font-bold uppercase tracking-widest text-sm">
-              — RECENT AUDIO
+            <h4 className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-ink/55">
+              <span aria-hidden className="h-px w-8 bg-primary" />
+              Recent Audio
             </h4>
-            <h2 className="text-3xl font-bold text-gray-900">Audio Archives</h2>
+            <h2 className="mt-4 font-display font-medium text-4xl sm:text-5xl text-ink leading-[1.05] tracking-[-0.015em]">
+              Audio <em className="italic text-primary">Archives</em>
+            </h2>
           </div>
           <Link
             href="/sermons"
-            className="inline-flex items-center gap-2 text-primary font-bold group"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink hover:text-primary transition-colors group"
           >
             View Full Archive
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
@@ -385,7 +379,7 @@ export default function ListenLivePage() {
           <div className="grid md:grid-cols-3 gap-8">
             {[1, 2, 3].map((i) => (
               <div key={i} className="space-y-4">
-                <Skeleton className="aspect-video rounded-3xl" />
+                <Skeleton className="aspect-video rounded-sm" />
                 <Skeleton className="h-4 w-1/4" />
                 <Skeleton className="h-8 w-full" />
                 <Skeleton className="h-4 w-1/2" />
@@ -393,7 +387,7 @@ export default function ListenLivePage() {
             ))}
           </div>
         ) : error ? (
-          <div className="text-center py-16 text-muted-foreground">
+          <div className="text-center py-16 text-ink/55">
             Failed to load recent audio messages.
           </div>
         ) : (
@@ -413,7 +407,7 @@ export default function ListenLivePage() {
                   whileHover={{ y: -5, transition: { duration: 0.3 } }}
                   className="group cursor-pointer"
                 >
-                  <div className="relative aspect-video rounded-3xl overflow-hidden mb-4 shadow-md group-hover:shadow-2xl transition-all duration-500">
+                  <div className="relative aspect-video rounded-sm overflow-hidden mb-4 bg-ink">
                     {sermon.thumbnailUrl ? (
                       <Image
                         src={sermon.thumbnailUrl}
@@ -423,15 +417,18 @@ export default function ListenLivePage() {
                         className="object-cover group-hover:scale-105 transition-transform duration-700"
                       />
                     ) : (
-                      <div className="w-full h-full bg-linear-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                        <Headphones className="w-12 h-12 text-primary/40" />
+                      <div className="w-full h-full bg-ink flex items-center justify-center">
+                        <Headphones
+                          className="w-12 h-12 text-primary"
+                          strokeWidth={1}
+                        />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300" />
+                    <div className="absolute inset-0 bg-ink/15 group-hover:bg-ink/45 transition-colors duration-300" />
 
                     {/* Series badge */}
                     {sermon.series && (
-                      <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-[10px] font-black text-primary flex items-center gap-2 uppercase tracking-widest shadow-lg z-10">
+                      <div className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] bg-ink/85 px-2.5 py-1 rounded-sm text-[10px] font-semibold text-white flex items-center gap-1.5 uppercase tracking-[0.2em] z-10">
                         <Headphones className="w-3 h-3" />
                         {sermon.series}
                       </div>
@@ -452,25 +449,25 @@ export default function ListenLivePage() {
                       }
                     >
                       <div
-                        className={`w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-2xl transform transition-all duration-300 ${
+                        className={`w-14 h-14 bg-primary rounded-full flex items-center justify-center transform transition-all duration-300 ${
                           isActive
-                            ? "scale-100 ring-4 ring-primary/30"
+                            ? "scale-100 ring-8 ring-primary/25"
                             : "scale-90 group-hover:scale-100"
                         }`}
                       >
                         {isThisLoading ? (
-                          <Loader2 className="w-6 h-6 text-primary animate-spin" />
+                          <Loader2 className="w-5 h-5 text-white animate-spin" />
                         ) : isThisPlaying ? (
-                          <Pause className="w-6 h-6 text-primary fill-primary" />
+                          <Pause className="w-5 h-5 text-white fill-white" />
                         ) : (
-                          <Play className="w-6 h-6 text-primary fill-primary ml-1" />
+                          <Play className="w-5 h-5 text-white fill-white ml-0.5" />
                         )}
                       </div>
                     </button>
 
                     {/* Progress on card */}
                     {isActive && (
-                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/20 z-10">
+                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-ink/40 z-10">
                         <div
                           className="h-full bg-primary transition-[width] duration-200"
                           style={{
@@ -483,15 +480,13 @@ export default function ListenLivePage() {
 
                   <Link href="/sermons">
                     <div className="space-y-2">
-                      <p className="text-xs font-black text-primary uppercase tracking-widest">
+                      <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.2em]">
                         {sermon.date}
                       </p>
-                      <h3 className="text-lg sm:text-xl font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-1">
+                      <h3 className="font-display font-medium text-2xl text-ink group-hover:text-primary transition-colors line-clamp-1 leading-tight">
                         {sermon.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-                        {sermon.speaker}
-                      </p>
+                      <p className="text-sm text-ink/55">{sermon.speaker}</p>
                     </div>
                   </Link>
                 </motion.div>
@@ -509,12 +504,12 @@ export default function ListenLivePage() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 350 }}
-            className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-gray-200 shadow-[0_-4px_30px_rgba(0,0,0,0.1)]"
+            className="fixed bottom-0 left-0 right-0 z-50 bg-ink/95 backdrop-blur-xl text-white border-t border-white/10 shadow-[0_-4px_30px_rgba(0,0,0,0.25)]"
             style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
           >
             {/* Progress Bar */}
             <div
-              className="h-1.5 bg-gray-100 cursor-pointer group/progress"
+              className="h-1 bg-white/10 cursor-pointer group/progress"
               onClick={handleProgressClick}
             >
               <div
@@ -530,7 +525,7 @@ export default function ListenLivePage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-4">
               <div className="flex items-center gap-3 sm:gap-5">
                 {/* Thumbnail */}
-                <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 shadow-md">
+                <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-sm overflow-hidden shrink-0 ring-1 ring-white/10">
                   {activeSermon.thumbnailUrl ? (
                     <Image
                       src={activeSermon.thumbnailUrl}
@@ -540,8 +535,11 @@ export default function ListenLivePage() {
                       className="object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full bg-primary/10 flex items-center justify-center">
-                      <Headphones className="w-6 h-6 text-primary" />
+                    <div className="w-full h-full bg-white/5 flex items-center justify-center">
+                      <Headphones
+                        className="w-6 h-6 text-primary"
+                        strokeWidth={1.5}
+                      />
                     </div>
                   )}
                 </div>
@@ -555,25 +553,25 @@ export default function ListenLivePage() {
                   <MarqueeText
                     text={activeSermon.title}
                     active={isPlaying}
-                    className="font-bold text-gray-900 text-sm sm:text-base"
+                    className="font-display text-base sm:text-lg text-white"
                   />
-                  <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                  <p className="text-xs sm:text-sm text-white/55 truncate">
                     {activeSermon.speaker}
                   </p>
                 </button>
 
                 {/* Time Display */}
-                <div className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground font-mono shrink-0">
-                  <span>{formatTime(currentTime)}</span>
+                <div className="hidden sm:flex items-center gap-1 text-xs text-white/45 tabular-nums shrink-0">
+                  <span>{formatProgressTime(currentTime)}</span>
                   <span>/</span>
-                  <span>{formatTime(duration)}</span>
+                  <span>{formatProgressTime(duration)}</span>
                 </div>
 
                 {/* Controls */}
                 <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                   <button
                     onClick={() => seek(-15)}
-                    className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors"
+                    className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors"
                     aria-label="Rewind 15 seconds"
                   >
                     <SkipBack className="w-4 h-4" />
@@ -581,7 +579,7 @@ export default function ListenLivePage() {
 
                   <button
                     onClick={togglePlay}
-                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-105 active:scale-95 transition-all"
+                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary text-white flex items-center justify-center ring-4 ring-primary/20 hover:scale-105 active:scale-95 transition-transform"
                     aria-label={isPlaying ? "Pause" : "Play"}
                   >
                     {isPlaying ? (
@@ -593,7 +591,7 @@ export default function ListenLivePage() {
 
                   <button
                     onClick={() => seek(15)}
-                    className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors"
+                    className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors"
                     aria-label="Forward 15 seconds"
                   >
                     <SkipForward className="w-4 h-4" />
@@ -601,7 +599,7 @@ export default function ListenLivePage() {
 
                   <button
                     onClick={toggleMute}
-                    className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors"
+                    className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors"
                     aria-label={isMuted ? "Unmute" : "Mute"}
                     title="Adjust volume"
                   >
@@ -615,7 +613,7 @@ export default function ListenLivePage() {
                   {/* Speed Control */}
                   <button
                     onClick={cycleSpeed}
-                    className="flex items-center justify-center px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 hover:bg-primary/10 hover:text-primary text-xs font-bold transition-all min-w-[44px]"
+                    className="flex items-center justify-center px-2.5 py-1 rounded-full border border-white/15 text-white/75 hover:border-white hover:text-white text-xs font-semibold tabular-nums transition-colors min-w-[44px]"
                     aria-label={`Playback speed ${playbackRate}x`}
                     title="Change playback speed"
                   >
@@ -627,8 +625,8 @@ export default function ListenLivePage() {
                     onClick={toggleShuffle}
                     className={`hidden sm:flex w-9 h-9 items-center justify-center rounded-full transition-colors ${
                       isShuffled
-                        ? "text-primary bg-primary/10"
-                        : "text-gray-500 hover:text-primary hover:bg-primary/5"
+                        ? "text-primary bg-primary/15"
+                        : "text-white/60 hover:text-white hover:bg-white/10"
                     }`}
                     aria-label={
                       isShuffled ? "Disable shuffle" : "Enable shuffle"
@@ -643,8 +641,8 @@ export default function ListenLivePage() {
                     onClick={toggleRepeat}
                     className={`hidden sm:flex w-9 h-9 items-center justify-center rounded-full transition-colors relative ${
                       repeatMode === "one"
-                        ? "text-primary bg-primary/10"
-                        : "text-gray-500 hover:text-primary hover:bg-primary/5"
+                        ? "text-primary bg-primary/15"
+                        : "text-white/60 hover:text-white hover:bg-white/10"
                     }`}
                     aria-label={
                       repeatMode === "one" ? "Disable repeat" : "Repeat current"
@@ -661,7 +659,7 @@ export default function ListenLivePage() {
 
                   <button
                     onClick={closePlayer}
-                    className="w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                    className="w-9 h-9 flex items-center justify-center rounded-full text-white/50 hover:text-white hover:bg-white/10 transition-colors"
                     aria-label="Close player"
                   >
                     <X className="w-4 h-4" />

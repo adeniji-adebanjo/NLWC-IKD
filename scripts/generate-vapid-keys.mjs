@@ -11,7 +11,9 @@
  */
 import { generateKeyPairSync } from "node:crypto";
 
-const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+const { publicKey, privateKey } = generateKeyPairSync("ec", {
+  namedCurve: "prime256v1",
+});
 const pub = publicKey.export({ format: "jwk" });
 const priv = privateKey.export({ format: "jwk" });
 const raw = Buffer.concat([

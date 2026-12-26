@@ -34,13 +34,21 @@ export default function AnnouncementPopup({
   });
 
   if (imageOnly) {
-    return <ImageOnly popup={popup} open={open} onClose={onClose} corner={corner} external={external} />;
+    return (
+      <ImageOnly
+        popup={popup}
+        open={open}
+        onClose={onClose}
+        corner={corner}
+        external={external}
+      />
+    );
   }
 
   const body = (
     <div
-      className={`relative overflow-hidden bg-white shadow-2xl ${
-        corner ? "rounded-3xl border border-primary/20" : "w-full max-w-md rounded-t-3xl sm:rounded-3xl"
+      className={`relative overflow-hidden bg-paper border border-ink/10 shadow-2xl shadow-ink/20 ${
+        corner ? "rounded-sm" : "w-full max-w-md rounded-t-sm sm:rounded-sm"
       }`}
       onClick={(e) => e.stopPropagation()}
       ref={panelRef}
@@ -51,7 +59,9 @@ export default function AnnouncementPopup({
       <button
         onClick={() => onClose("closed")}
         className={`absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-          popup.imageUrl ? "bg-black/40 text-white hover:bg-black/60" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+          popup.imageUrl
+            ? "bg-ink/50 text-white hover:bg-primary"
+            : "border border-ink/15 text-ink/60 hover:border-primary hover:text-primary"
         }`}
         aria-label="Close"
       >
@@ -60,33 +70,42 @@ export default function AnnouncementPopup({
 
       {popup.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- admin-provided image from any host
-        <img src={popup.imageUrl} alt="" className={`w-full object-cover ${corner ? "h-36" : "h-48"}`} />
+        <img
+          src={popup.imageUrl}
+          alt=""
+          className={`w-full object-cover ${corner ? "h-36" : "h-48"}`}
+        />
       ) : (
-        <div className="h-1.5 w-full bg-linear-to-r from-primary via-amber-400 to-primary" />
+        <div className="h-0.5 w-24 bg-primary" />
       )}
 
       <div className={corner ? "p-5 pr-12" : "p-6 sm:p-7"}>
         {popup.eyebrow && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 mb-3 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
-            <Megaphone className="w-3 h-3" />
+          <span className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
+            <Megaphone className="w-3.5 h-3.5 text-primary" />
             {popup.eyebrow}
           </span>
         )}
-        <h3 id={`popup-${popup.id}-title`} className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">
+        <h3
+          id={`popup-${popup.id}-title`}
+          className="font-display text-2xl sm:text-3xl text-ink leading-tight"
+        >
           {popup.title}
         </h3>
         {popup.message && (
-          <p className="mt-2 text-sm text-gray-600 leading-relaxed whitespace-pre-line">{popup.message}</p>
+          <p className="mt-3 text-sm text-ink/65 leading-relaxed whitespace-pre-line">
+            {popup.message}
+          </p>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-dashed border-ink/15 pt-5">
           {popup.ctaLabel && popup.ctaUrl && (
             <Link
               href={popup.ctaUrl}
               target={external ? "_blank" : undefined}
               rel={external ? "noopener noreferrer" : undefined}
               onClick={() => onClose("completed")}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:bg-primary/90 active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink active:scale-95 transition-colors"
             >
               {popup.ctaLabel}
               <ArrowRight className="w-4 h-4" />
@@ -94,7 +113,7 @@ export default function AnnouncementPopup({
           )}
           <button
             onClick={() => onClose("closed")}
-            className="h-11 px-5 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
+            className="h-11 px-5 rounded-full border border-ink/15 text-[11px] font-semibold uppercase tracking-[0.15em] text-ink/70 hover:border-primary hover:text-primary transition-colors"
           >
             {popup.dismissLabel || "Close"}
           </button>
@@ -121,7 +140,7 @@ export default function AnnouncementPopup({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-70 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-70 flex items-end sm:items-center justify-center p-4 bg-ink/50 backdrop-blur-sm"
             onClick={() => onClose("closed")}
           >
             <motion.div
@@ -160,7 +179,8 @@ function ImageOnly({
 }) {
   const local = popup.imageUrl.startsWith("/");
   // The admin's image description; the internal name is only a fallback.
-  const alt = popup.imageAlt?.trim() || popup.name || popup.eyebrow || "Announcement";
+  const alt =
+    popup.imageAlt?.trim() || popup.name || popup.eyebrow || "Announcement";
   const panelRef = useDialogA11y(open, () => onClose("closed"), {
     modal: !corner && popup.layout !== "walk",
   });
@@ -210,19 +230,19 @@ function ImageOnly({
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       onClick={() => onClose("completed")}
-      className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-lg shadow-black/30 ring-2 ring-white/90 hover:bg-primary/90 active:scale-95 transition"
+      className="group absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.15em] text-white shadow-lg shadow-ink/30 ring-2 ring-primary hover:bg-primary active:scale-95 transition-colors"
     >
       {popup.ctaLabel}
-      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+      <ArrowRight className="w-3.5 h-3.5 text-primary group-hover:text-white" />
     </Link>
   ) : null;
   const close = (
     <button
       onClick={() => onClose("closed")}
-      className="absolute -top-2 right-0 sm:top-0 z-10 w-10 h-10 rounded-full bg-white/95 text-gray-700 shadow-lg flex items-center justify-center hover:bg-white active:scale-95 transition"
+      className="absolute -top-2 right-0 sm:top-0 z-10 w-9 h-9 rounded-full border border-ink/10 bg-paper text-ink/70 shadow-lg shadow-ink/20 flex items-center justify-center hover:border-primary hover:text-primary active:scale-95 transition-colors"
       aria-label={popup.dismissLabel || "Close"}
     >
-      <X className="w-5 h-5" />
+      <X className="w-4 h-4" />
     </button>
   );
 
@@ -279,7 +299,7 @@ function ImageOnly({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-70 flex items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-sm"
+            className="fixed inset-0 z-70 flex items-center justify-center p-3 sm:p-6 bg-ink/60 backdrop-blur-sm"
             onClick={() => onClose("closed")}
           >
             <motion.div

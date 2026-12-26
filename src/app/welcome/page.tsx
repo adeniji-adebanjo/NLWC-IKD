@@ -11,7 +11,6 @@ import {
   Phone,
   MapPin,
   Heart,
-  Sparkles,
   CheckCircle2,
   Users,
   Flame,
@@ -47,33 +46,33 @@ export default function WelcomePage() {
 
   if (submitted) {
     return (
-      <div className="bg-gray-50/30 min-h-screen">
+      <div className="bg-paper min-h-screen">
         <PageHeader
           title="Welcome Home!"
           subtitle="We are so glad you joined us today."
           backgroundImage="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop"
         />
-        <SectionContainer>
+        <SectionContainer className="bg-paper">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="max-w-2xl mx-auto p-12 rounded-[40px] bg-white shadow-2xl shadow-primary/5 border border-gray-100 text-center space-y-8"
+            className="relative max-w-2xl mx-auto p-10 sm:p-14 rounded-sm bg-white border border-ink/10 text-center space-y-6"
           >
-            <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto mb-6">
-              <CheckCircle2 className="w-12 h-12" />
+            <div className="w-20 h-20 rounded-full border border-primary/40 flex items-center justify-center text-primary mx-auto mb-4">
+              <CheckCircle2 className="w-9 h-9" strokeWidth={1.5} />
             </div>
-            <h2 className="text-3xl font-bold text-gray-900">
-              Details Received!
+            <h2 className="font-display text-4xl text-ink">
+              Details <em className="italic text-primary">Received</em>!
             </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed">
+            <p className="text-base md:text-lg text-ink/65 leading-relaxed">
               Thank you for sharing your details with us. Someone from our
               welcome team will reach out to you shortly. We hope you enjoy the
               rest of our service!
             </p>
-            <div className="pt-6">
+            <div className="pt-4 border-t border-dashed border-ink/15">
               <button
                 onClick={() => window.history.back()}
-                className="h-14 px-10 rounded-full bg-primary text-white font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                className="h-12 px-8 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors"
               >
                 Back to Stream
               </button>
@@ -85,14 +84,14 @@ export default function WelcomePage() {
   }
 
   return (
-    <div className="bg-gray-50/30 min-h-screen">
+    <div className="bg-paper min-h-screen">
       <PageHeader
         title="First Time Here?"
         subtitle="You are a special guest and we would love to know you better."
         backgroundImage="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop"
       />
 
-      <SectionContainer>
+      <SectionContainer className="bg-paper">
         <div className="max-w-5xl mx-auto grid lg:grid-cols-[1fr_550px] gap-12 lg:gap-20 items-start">
           {/* Welcome Message Column */}
           <motion.div
@@ -101,22 +100,22 @@ export default function WelcomePage() {
             className="space-y-8"
           >
             <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest">
-                <Sparkles className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-ink/55">
+                <span className="h-px w-8 bg-primary" />
                 You are welcome
               </span>
-              <h2 className="text-4xl md:text-5xl font-black text-gray-900 leading-tight">
-                We are <span className="text-primary italic">honored</span> to
-                have you join us.
+              <h2 className="font-display text-4xl md:text-6xl text-ink leading-[1.05]">
+                We are <em className="text-primary italic">honored</em> to have
+                you join us.
               </h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
+              <p className="text-base md:text-lg text-ink/65 leading-relaxed">
                 At New and Living Way Church, we believe there are no accidents
                 in the kingdom of God. Your presence today is a blessing to us,
                 and we want to ensure you feel right at home.
               </p>
             </div>
 
-            <div className="space-y-6">
+            <div className="border-t border-ink/10">
               {[
                 {
                   icon: <Heart className="w-5 h-5" />,
@@ -129,16 +128,15 @@ export default function WelcomePage() {
                   desc: "Get updates about upcoming events and special programs.",
                 },
               ].map((benefit, i) => (
-                <div
-                  key={i}
-                  className="flex gap-4 p-6 rounded-3xl bg-white border border-gray-100 shadow-sm"
-                >
-                  <div className="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shrink-0">
+                <div key={i} className="flex gap-5 py-6 border-b border-ink/10">
+                  <div className="w-11 h-11 rounded-full border border-ink/15 flex items-center justify-center text-primary shrink-0">
                     {benefit.icon}
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-900">{benefit.title}</h4>
-                    <p className="text-sm text-gray-500 leading-relaxed">
+                    <h4 className="font-display text-xl text-ink">
+                      {benefit.title}
+                    </h4>
+                    <p className="mt-1 text-sm text-ink/60 leading-relaxed">
                       {benefit.desc}
                     </p>
                   </div>
@@ -154,13 +152,26 @@ export default function WelcomePage() {
             transition={{ delay: 0.2 }}
             className="relative"
           >
-            <div className="absolute inset-0 bg-primary/5 rounded-[48px] transform rotate-2 blur-2xl" />
-            <div className="relative p-8 sm:p-12 rounded-[48px] bg-white border border-gray-100 shadow-2xl shadow-gray-200/50">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid sm:grid-cols-2 gap-6">
+            <div className="relative p-7 sm:p-10 rounded-sm bg-white border border-ink/10">
+              <span
+                aria-hidden
+                className="absolute left-0 top-0 h-0.5 w-24 bg-primary"
+              />
+              <h3 className="font-display text-3xl text-ink">
+                Tell us about <em className="italic text-primary">you</em>
+              </h3>
+              <p className="mt-2 mb-8 text-sm text-ink/55">
+                All fields are required. Submitting opens WhatsApp with your
+                details.
+              </p>
+              <form onSubmit={handleSubmit} className="space-y-7">
+                <div className="grid sm:grid-cols-2 gap-7">
                   <div className="space-y-2">
-                    <label htmlFor="welcome-fullName" className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
-                      <User className="w-4 h-4 text-primary/60" /> Full Name
+                    <label
+                      htmlFor="welcome-fullName"
+                      className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-2"
+                    >
+                      <User className="w-3.5 h-3.5 text-primary" /> Full Name
                     </label>
                     <input
                       id="welcome-fullName"
@@ -168,12 +179,16 @@ export default function WelcomePage() {
                       required
                       type="text"
                       placeholder="John Abiodun"
-                      className="w-full h-14 px-6 rounded-2xl border border-gray-100 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+                      className="w-full h-12 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="welcome-phone" className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
-                      <Phone className="w-4 h-4 text-primary/60" /> Phone Number
+                    <label
+                      htmlFor="welcome-phone"
+                      className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-2"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-primary" /> Phone
+                      Number
                     </label>
                     <input
                       id="welcome-phone"
@@ -181,14 +196,17 @@ export default function WelcomePage() {
                       required
                       type="tel"
                       placeholder="+234 123 456 789"
-                      className="w-full h-14 px-6 rounded-2xl border border-gray-100 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+                      className="w-full h-12 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="welcome-email" className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-primary/60" /> Email Address
+                  <label
+                    htmlFor="welcome-email"
+                    className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-2"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-primary" /> Email Address
                   </label>
                   <input
                     id="welcome-email"
@@ -196,13 +214,16 @@ export default function WelcomePage() {
                     required
                     type="email"
                     placeholder="john@example.com"
-                    className="w-full h-14 px-6 rounded-2xl border border-gray-100 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+                    className="w-full h-12 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 focus:outline-none focus:border-primary transition-colors"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="welcome-address" className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-primary/60" /> Residential
+                  <label
+                    htmlFor="welcome-address"
+                    className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-2"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-primary" /> Residential
                     Address
                   </label>
                   <textarea
@@ -211,14 +232,17 @@ export default function WelcomePage() {
                     required
                     placeholder="Where are you joining us from?"
                     rows={3}
-                    className="w-full p-6 rounded-2xl border border-gray-100 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium resize-none"
+                    className="w-full p-4 rounded-sm border border-ink/15 bg-paper font-display text-lg text-ink placeholder:text-ink/30 focus:outline-none focus:border-primary transition-colors resize-none"
                   />
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-6">
+                <div className="grid sm:grid-cols-2 gap-7">
                   <div className="space-y-2">
-                    <label htmlFor="welcome-bornAgain" className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
-                      <Heart className="w-4 h-4 text-primary/60" /> Born Again?
+                    <label
+                      htmlFor="welcome-bornAgain"
+                      className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-2"
+                    >
+                      <Heart className="w-3.5 h-3.5 text-primary" /> Born Again?
                     </label>
                     <div className="relative">
                       <select
@@ -226,7 +250,7 @@ export default function WelcomePage() {
                         name="bornAgain"
                         required
                         defaultValue=""
-                        className="w-full h-14 px-6 pr-10 rounded-2xl border border-gray-100 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none"
+                        className="w-full h-12 px-0 pr-8 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 focus:outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
                       >
                         <option value="" disabled>
                           Select an option
@@ -234,7 +258,7 @@ export default function WelcomePage() {
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                      <div className="absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none text-ink/40">
                         <svg
                           className="w-4 h-4"
                           fill="none"
@@ -252,8 +276,11 @@ export default function WelcomePage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="welcome-holyGhost" className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
-                      <Flame className="w-4 h-4 text-primary/60" /> Holy Ghost
+                    <label
+                      htmlFor="welcome-holyGhost"
+                      className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-2"
+                    >
+                      <Flame className="w-3.5 h-3.5 text-primary" /> Holy Ghost
                       Baptized?
                     </label>
                     <div className="relative">
@@ -262,7 +289,7 @@ export default function WelcomePage() {
                         name="holyGhost"
                         required
                         defaultValue=""
-                        className="w-full h-14 px-6 pr-10 rounded-2xl border border-gray-100 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none"
+                        className="w-full h-12 px-0 pr-8 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 focus:outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
                       >
                         <option value="" disabled>
                           Select an option
@@ -270,7 +297,7 @@ export default function WelcomePage() {
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                      <div className="absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none text-ink/40">
                         <svg
                           className="w-4 h-4"
                           fill="none"
@@ -286,15 +313,18 @@ export default function WelcomePage() {
                         </svg>
                       </div>
                     </div>
-                    <p className="text-[10px] text-gray-400 ml-1 mt-1 leading-tight">
+                    <p className="font-display text-sm italic text-ink/45 mt-1.5 leading-tight">
                       With the evidence of speaking in tongues
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="welcome-invitedBy" className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-primary/60" /> Who invited
+                  <label
+                    htmlFor="welcome-invitedBy"
+                    className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55 flex items-center gap-2"
+                  >
+                    <Users className="w-3.5 h-3.5 text-primary" /> Who invited
                     you to church?
                   </label>
                   <input
@@ -303,7 +333,7 @@ export default function WelcomePage() {
                     required
                     type="text"
                     placeholder="Name of inviter, or 'Social Media', etc."
-                    className="w-full h-14 px-6 rounded-2xl border border-gray-100 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+                    className="w-full h-12 px-0 rounded-none border-0 border-b-2 border-ink/15 bg-transparent font-display text-lg text-ink placeholder:text-ink/30 focus:outline-none focus:border-primary transition-colors"
                   />
                 </div>
 
@@ -311,20 +341,20 @@ export default function WelcomePage() {
                   <button
                     disabled={loading}
                     type="submit"
-                    className="w-full h-16 rounded-2xl bg-primary text-white font-bold text-lg shadow-xl shadow-primary/20 hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-70"
+                    className="w-full h-14 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors flex items-center justify-center gap-3 disabled:opacity-70"
                   >
                     {loading ? (
                       <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                     ) : (
                       <>
-                        <Send className="w-5 h-5" />
+                        <Send className="w-4 h-4" />
                         Submit My Details
                       </>
                     )}
                   </button>
                 </div>
 
-                <p className="text-center text-xs text-gray-400 font-medium px-4">
+                <p className="border-t border-dashed border-ink/15 pt-5 text-center text-xs text-ink/45 px-4">
                   By submitting this form, you agree to allow our welcome team
                   to contact you. Your privacy is important to us.
                 </p>

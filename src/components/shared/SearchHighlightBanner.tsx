@@ -12,6 +12,13 @@ interface SearchHighlightBannerProps {
   backLabel: string;
 }
 
+function scrollToHighlight(el: HTMLElement) {
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  // Briefly emphasize the current highlight
+  el.classList.add("search-highlight-active");
+  setTimeout(() => el.classList.remove("search-highlight-active"), 1500);
+}
+
 /**
  * Banner displayed at the top of a detail page when the user
  * arrived via a search. Shows the matched keyword and provides
@@ -44,13 +51,6 @@ export default function SearchHighlightBanner({
     return () => clearTimeout(timer);
   }, [query]);
 
-  const scrollToHighlight = (el: HTMLElement) => {
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    // Briefly emphasize the current highlight
-    el.classList.add("search-highlight-active");
-    setTimeout(() => el.classList.remove("search-highlight-active"), 1500);
-  };
-
   const goToNextHighlight = () => {
     const marks = document.querySelectorAll("mark.search-highlight");
     if (marks.length === 0) return;
@@ -70,15 +70,17 @@ export default function SearchHighlightBanner({
   if (!query) return null;
 
   return (
-    <div className="sticky top-[64px] z-30 bg-primary/5 border-b border-primary/10 backdrop-blur-md">
+    <div className="sticky top-[64px] z-30 bg-paper/95 border-b border-ink/10 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm text-gray-700">
+        <div className="flex items-center gap-2 text-sm text-ink/70">
           <Search className="w-4 h-4 text-primary" />
           <span>
             Highlighting{" "}
-            <strong className="text-primary">&ldquo;{query}&rdquo;</strong>
+            <strong className="font-display text-base italic font-semibold text-primary">
+              &ldquo;{query}&rdquo;
+            </strong>
             {highlightCount > 0 && (
-              <span className="text-muted-foreground ml-1">
+              <span className="text-ink/50 ml-1 tabular-nums">
                 — {highlightCount} match{highlightCount !== 1 ? "es" : ""}{" "}
                 {currentIndex >= 0 && `(${currentIndex + 1}/${highlightCount})`}
               </span>
@@ -91,7 +93,7 @@ export default function SearchHighlightBanner({
             <>
               <button
                 onClick={goToPrevHighlight}
-                className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-full border border-ink/15 text-ink/70 hover:border-primary hover:text-primary transition-colors"
                 aria-label="Previous match"
                 title="Previous match"
               >
@@ -99,7 +101,7 @@ export default function SearchHighlightBanner({
               </button>
               <button
                 onClick={goToNextHighlight}
-                className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors rotate-180"
+                className="w-8 h-8 flex items-center justify-center rounded-full border border-ink/15 text-ink/70 hover:border-primary hover:text-primary transition-colors rotate-180"
                 aria-label="Next match"
                 title="Next match"
               >
@@ -110,14 +112,14 @@ export default function SearchHighlightBanner({
 
           <Link
             href={`${backHref}?q=${encodeURIComponent(query)}`}
-            className="ml-2 px-3 py-1.5 rounded-full text-xs font-bold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+            className="ml-2 h-8 px-4 inline-flex items-center rounded-full text-[10px] font-semibold uppercase tracking-[0.15em] bg-primary text-white hover:bg-ink transition-colors"
           >
             Back to {backLabel}
           </Link>
 
           <Link
             href={`${backHref.replace(/\?.*$/, "")}`}
-            className="p-1.5 rounded-lg hover:bg-gray-200 text-muted-foreground transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-full text-ink/50 hover:text-primary transition-colors"
             aria-label="Clear search"
             title="Clear search highlight"
           >

@@ -3,8 +3,14 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { requireAuthActor } from "@/lib/auth";
 import { recordAudit } from "@/lib/auditLog";
-import { issueRecoveryCode, buildRecoveryLink } from "@/lib/quizRecovery.server";
-import { RECOVERY_CODE_TTL_HOURS, formatRecoveryCode } from "@/lib/quizSecurity";
+import {
+  issueRecoveryCode,
+  buildRecoveryLink,
+} from "@/lib/quizRecovery.server";
+import {
+  RECOVERY_CODE_TTL_HOURS,
+  formatRecoveryCode,
+} from "@/lib/quizSecurity";
 
 export const runtime = "nodejs";
 
@@ -32,7 +38,10 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body" },
+      { status: 400 },
+    );
   }
 
   const sessionId = typeof body.session_id === "string" ? body.session_id : "";

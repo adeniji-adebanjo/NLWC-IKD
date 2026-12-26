@@ -1,11 +1,10 @@
 "use client";
 
 import React from "react";
-import SectionLabel from "@/components/shared/SectionLabel";
+import WayLabel from "./WayLabel";
 import { useQuery } from "@tanstack/react-query";
 import { latestImages, type DateColumns } from "@/lib/sheets";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { ArrowRight, Heart, ZoomIn } from "lucide-react";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,102 +53,115 @@ export default function GalleryPreview() {
   const previewImages = latestImages(data?.dates ?? [], 8);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-32 overflow-hidden">
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={headingVariants}
-        className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6"
-      >
-        <div className="space-y-4 max-w-2xl">
-          <SectionLabel>Our Gallery</SectionLabel>
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground">
-            Our Worship <span className="text-primary">Experience</span>
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Relive moments from our Church Services and Special Gatherings.
-          </p>
-        </div>
-
-        <Button
-          asChild
-          variant="outline"
-          size="lg"
-          className="rounded-full px-8 hidden md:flex"
-        >
-          <Link href="/gallery">
-            View Full Gallery <ArrowRight className="ml-2 w-4 h-4" />
-          </Link>
-        </Button>
-      </motion.div>
-
-      {isLoading ? (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <Skeleton key={i} className="aspect-square rounded-3xl" />
-          ))}
-        </div>
-      ) : (
+    <section className="bg-ink text-white">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-32 overflow-hidden">
         <motion.div
           initial="hidden"
           animate="visible"
-          variants={containerVariants}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+          variants={headingVariants}
+          className="grid lg:grid-cols-12 gap-8 items-end mb-12 sm:mb-16"
         >
-          {previewImages.map((src, i) => (
-            <motion.div
-              key={i}
-              variants={imageVariants}
-              whileHover={{ scale: 1.03, transition: { duration: 0.3 } }}
-              className="group relative aspect-square rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-shadow duration-500 cursor-pointer"
-            >
-              <Image
-                src={sizedGoogleImage(toGoogleImageURL(src), 600)}
-                alt={`Church Memory ${i}`}
-                fill
-                sizes="(max-width: 1024px) 50vw, 300px"
-                className="object-cover group-hover:scale-110 transition-transform duration-700"
-                unoptimized
-              />
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileHover={{ opacity: 1 }}
-                className="absolute inset-0 bg-black/40 flex items-center justify-center"
-              >
-                <motion.div
-                  initial={{ scale: 0.75 }}
-                  whileHover={{ scale: 1 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <ZoomIn className="text-white w-10 h-10" />
-                </motion.div>
-              </motion.div>
-            </motion.div>
-          ))}
-          {previewImages.length === 0 && (
-            <motion.div
-              variants={imageVariants}
-              className="col-span-full py-20 text-center bg-gray-50 rounded-3xl border border-dashed text-muted-foreground"
-            >
-              <Heart className="w-12 h-12 mx-auto mb-4 opacity-20" />
-              <p>No photos uploaded yet.</p>
-            </motion.div>
-          )}
-        </motion.div>
-      )}
+          <div className="lg:col-span-8 space-y-6">
+            <WayLabel inverted>Our Gallery</WayLabel>
+            <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-[-0.02em]">
+              Our Worship <em className="italic text-primary">Experience</em>
+            </h2>
+            <p className="text-lg text-white/60 max-w-xl leading-relaxed">
+              Relive moments from our Church Services and Special Gatherings.
+            </p>
+          </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-        className="mt-12 text-center md:hidden"
-      >
-        <Button asChild size="lg" className="rounded-full w-full">
-          <Link href="/gallery">
-            View Full Gallery <ArrowRight className="ml-2 w-4 h-4" />
+          <div className="lg:col-span-4 hidden md:flex lg:justify-end">
+            <Link
+              href="/gallery"
+              className="group inline-flex items-center gap-3 h-12 pl-6 pr-2 rounded-full border border-white/25 text-sm font-semibold hover:bg-white hover:text-ink transition-colors"
+            >
+              View Full Gallery
+              <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </Link>
+          </div>
+        </motion.div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <Skeleton
+                key={i}
+                className="aspect-square rounded-sm bg-white/10"
+              />
+            ))}
+          </div>
+        ) : (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={containerVariants}
+            className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6"
+          >
+            {previewImages.map((src, i) => (
+              <motion.figure
+                key={i}
+                variants={imageVariants}
+                className={`group cursor-pointer ${
+                  i === 0 ? "col-span-2 row-span-2" : ""
+                }`}
+              >
+                <div
+                  className={`relative overflow-hidden rounded-sm bg-white/5 ${
+                    i === 0
+                      ? "aspect-square md:aspect-auto md:h-full"
+                      : "aspect-square"
+                  }`}
+                >
+                  <Image
+                    src={sizedGoogleImage(
+                      toGoogleImageURL(src),
+                      i === 0 ? 1200 : 600,
+                    )}
+                    alt={`Church Memory ${i}`}
+                    fill
+                    sizes={
+                      i === 0
+                        ? "(max-width: 768px) 100vw, 640px"
+                        : "(max-width: 768px) 50vw, 300px"
+                    }
+                    className="object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                    unoptimized
+                  />
+                  <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/30 transition-colors duration-300 flex items-center justify-center">
+                    <ZoomIn className="text-white w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </div>
+                </div>
+              </motion.figure>
+            ))}
+            {previewImages.length === 0 && (
+              <motion.div
+                variants={imageVariants}
+                className="col-span-full py-20 text-center border border-dashed border-white/15 rounded-sm text-white/50"
+              >
+                <Heart className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                <p>No photos uploaded yet.</p>
+              </motion.div>
+            )}
+          </motion.div>
+        )}
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="mt-12 md:hidden"
+        >
+          <Link
+            href="/gallery"
+            className="flex items-center justify-center gap-2 h-12 w-full rounded-full bg-primary text-white font-semibold"
+          >
+            View Full Gallery <ArrowRight className="w-4 h-4" />
           </Link>
-        </Button>
-      </motion.div>
+        </motion.div>
+      </div>
     </section>
   );
 }

@@ -287,15 +287,28 @@ function normalizeCategory(raw: string): QuizCategory | null {
   // Fuzzy fallback for well-known categories
   const lower = trimmed.toLowerCase();
   if (lower.includes("sunday") && lower.includes("school"))
-    return VALID_CATEGORIES.find((c) => c.toLowerCase() === "sunday school") || null;
+    return (
+      VALID_CATEGORIES.find((c) => c.toLowerCase() === "sunday school") || null
+    );
   if (lower.includes("sunday"))
-    return VALID_CATEGORIES.find((c) => c.toLowerCase() === "sunday message") || null;
+    return (
+      VALID_CATEGORIES.find((c) => c.toLowerCase() === "sunday message") || null
+    );
   if (lower.includes("bible"))
-    return VALID_CATEGORIES.find((c) => c.toLowerCase() === "bible study") || null;
+    return (
+      VALID_CATEGORIES.find((c) => c.toLowerCase() === "bible study") || null
+    );
   if (lower.includes("special") || lower.includes("conference"))
-    return VALID_CATEGORIES.find((c) => c.toLowerCase() === "special meeting") || null;
+    return (
+      VALID_CATEGORIES.find((c) => c.toLowerCase() === "special meeting") ||
+      null
+    );
   if (lower.includes("season") && lower.includes("spirit"))
-    return VALID_CATEGORIES.find((c) => c.toLowerCase() === "season of the spirit") || null;
+    return (
+      VALID_CATEGORIES.find(
+        (c) => c.toLowerCase() === "season of the spirit",
+      ) || null
+    );
 
   return null;
 }

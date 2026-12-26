@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ImageIcon, Loader2, Check, X, RefreshCw } from "lucide-react";
 import { ModalShell } from "@/components/shared/ModalShell";
 import { SearchInput } from "@/components/shared/SearchInput";
+import { useHydrated } from "@/hooks/useHydrated";
 import { authFetch } from "@/lib/authClient";
 
 export interface MediaLibraryItem {
@@ -43,8 +44,7 @@ export function MediaLibraryPicker({
   // Portalled to <body>: the picker can open from inside the edit modal, whose
   // animated panel would otherwise become the containing block for this fixed
   // overlay (and clip it with overflow-hidden).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
 
   // Debounce the search box; a new query also resets to page 1.
   useEffect(() => {
@@ -105,8 +105,12 @@ export function MediaLibraryPicker({
 
   return createPortal(
     <ModalShell onClose={onClose} className="max-w-3xl">
-      <div className="sticky top-0 bg-white border-b border-gray-100 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 rounded-t-2xl">
-        <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+      <div className="sticky top-0 bg-white border-b border-gray-100 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10">
+        <span
+          aria-hidden
+          className="absolute left-0 top-0 h-0.5 w-20 bg-primary"
+        />
+        <h2 className="font-display text-xl sm:text-2xl text-gray-900 flex items-center gap-2">
           <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
           Media Library
         </h2>
@@ -114,7 +118,7 @@ export function MediaLibraryPicker({
           <button
             type="button"
             onClick={() => load(true)}
-            className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-primary hover:text-primary transition-colors cursor-pointer"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -122,19 +126,19 @@ export function MediaLibraryPicker({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-primary hover:text-primary transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 py-3 border-b border-gray-50">
+      <div className="px-4 sm:px-6 py-3 border-b border-gray-100">
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Search images by name…"
-          className="h-11 pl-11 pr-4 bg-gray-50 focus:ring-2 focus:ring-primary/30 focus:border-primary"
+          className="h-11 pl-11 pr-4 rounded-sm border-gray-200 bg-gray-50 focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
 
@@ -142,7 +146,9 @@ export function MediaLibraryPicker({
         {loading ? (
           <div className="flex flex-col items-center justify-center py-16 text-gray-400">
             <Loader2 className="w-8 h-8 animate-spin mb-3" />
-            <p className="text-sm">Loading images…</p>
+            <p className="font-display text-lg italic text-gray-500">
+              Loading images…
+            </p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -150,15 +156,18 @@ export function MediaLibraryPicker({
             <button
               type="button"
               onClick={() => load(true)}
-              className="text-xs mt-2 text-primary font-medium hover:underline cursor-pointer"
+              className="mt-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-primary hover:underline cursor-pointer"
             >
               Try again
             </button>
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-            <ImageIcon className="w-12 h-12 mb-3 opacity-30" />
-            <p className="text-sm font-medium">
+            <ImageIcon
+              className="w-10 h-10 mb-4 opacity-40"
+              strokeWidth={1.25}
+            />
+            <p className="font-display text-xl text-gray-700">
               {debouncedSearch
                 ? `No images match “${debouncedSearch}”`
                 : "No images in the library yet"}
@@ -167,7 +176,7 @@ export function MediaLibraryPicker({
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="text-xs mt-1 text-primary font-medium hover:underline cursor-pointer"
+                className="mt-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-primary hover:underline cursor-pointer"
               >
                 Clear search
               </button>
@@ -186,7 +195,7 @@ export function MediaLibraryPicker({
                     onSelect(item);
                     onClose();
                   }}
-                  className={`group relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                  className={`group relative aspect-square rounded-sm overflow-hidden border-2 transition-all cursor-pointer ${
                     isSelected
                       ? "border-primary ring-2 ring-primary/30"
                       : "border-gray-200 hover:border-primary/40"
@@ -202,7 +211,7 @@ export function MediaLibraryPicker({
                     className="w-full h-full object-cover"
                   />
                   {isSelected && (
-                    <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shadow-md">
+                    <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center">
                       <Check className="w-3.5 h-3.5" />
                     </span>
                   )}
@@ -221,18 +230,18 @@ export function MediaLibraryPicker({
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="h-9 px-4 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               Prev
             </button>
-            <span className="text-xs sm:text-sm text-gray-500 px-2">
+            <span className="font-display text-lg text-gray-900 tabular-nums lining-nums px-3">
               {page} / {totalPages}
             </span>
             <button
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="h-9 px-4 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               Next
             </button>
@@ -240,15 +249,17 @@ export function MediaLibraryPicker({
         )}
       </div>
 
-      <div className="sticky bottom-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-gray-100 bg-gray-50/80 backdrop-blur rounded-b-2xl">
+      <div className="sticky bottom-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-gray-100 bg-gray-50">
         <p className="text-xs text-gray-500 truncate">
-          {selected ? `Selected: ${selected.title}` : "Tap an image to select it"}
+          {selected
+            ? `Selected: ${selected.title}`
+            : "Tap an image to select it"}
         </p>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 cursor-pointer"
+            className="h-10 px-5 rounded-full border border-gray-300 text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-700 hover:border-primary hover:text-primary transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -256,7 +267,7 @@ export function MediaLibraryPicker({
             type="button"
             onClick={confirm}
             disabled={!selected}
-            className="px-5 py-2 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+            className="h-10 px-6 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             Use this image
           </button>

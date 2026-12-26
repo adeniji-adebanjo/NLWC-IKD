@@ -31,16 +31,14 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import {
-  saveMediaProgress,
-  clearMediaProgress,
-} from "@/lib/mediaProgress";
+import { saveMediaProgress, clearMediaProgress } from "@/lib/mediaProgress";
 import MobileFullPlayer from "@/components/media/MobileFullPlayer";
 import GlobalAudioBar from "@/components/media/GlobalAudioBar";
 
@@ -169,11 +167,12 @@ export default function GlobalAudioProvider({
   const [isMuted, setIsMuted] = useState(false);
   const [repeatMode, setRepeatMode] = useState<"off" | "one">("off");
   const [showFullPlayer, setShowFullPlayer] = useState(false);
-  const [endedTrackId, setEndedTrackId] = useState<number | string | null>(null);
+  const [endedTrackId, setEndedTrackId] = useState<number | string | null>(
+    null,
+  );
   const [isShuffled, setIsShuffled] = useState(false);
 
   const trackRef = useRef<GlobalAudioTrack | null>(null);
-  trackRef.current = track;
 
   // Queue state is held in refs: it's only ever read inside `onEnded`, and refs
   // keep that handler from needing to be rebuilt (and the <audio> re-rendered)
@@ -181,7 +180,12 @@ export default function GlobalAudioProvider({
   const queueRef = useRef<GlobalAudioTrack[]>([]);
   const resolverRef = useRef<SrcResolver | null>(null);
   const isShuffledRef = useRef(false);
-  isShuffledRef.current = isShuffled;
+
+  // Keep the refs in step with state as soon as each change is on screen.
+  useLayoutEffect(() => {
+    trackRef.current = track;
+    isShuffledRef.current = isShuffled;
+  }, [track, isShuffled]);
 
   // ── Actions ───────────────────────────────────────────────────────────────
   const play = useCallback((next: GlobalAudioTrack, startTime = 0) => {
@@ -273,9 +277,10 @@ export default function GlobalAudioProvider({
     setDuration(0);
   }, []);
 
+  // Read while components render, so it uses the state rather than the ref.
   const isCurrent = useCallback(
-    (id: number | string) => trackRef.current?.id === id,
-    [],
+    (id: number | string) => track?.id === id,
+    [track],
   );
 
   const setQueue = useCallback(
@@ -550,108 +555,110 @@ export default function GlobalAudioProvider({
   return (
     <GlobalAudioContext.Provider value={value}>
       <GlobalAudioProgressContext.Provider value={progressValue}>
-      {children}
+        {children}
 
-      {/*
+        {/*
         Rendered unconditionally and never keyed/remounted — see the CRITICAL
         INVARIANT note at the top of this file.
       */}
-      <audio
-        ref={audioRef}
-        preload="metadata"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => {
-          setIsPlaying(false);
-          const el = audioRef.current;
-          if (el && trackRef.current && el.currentTime > 0) {
-            saveMediaProgress(
-              trackRef.current.id,
-              el.currentTime,
-              el.duration || 0,
-              trackRef.current.title,
-              "audio",
-            );
-          }
-        }}
-        onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime || 0)}
-        onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
-        onEnded={() => {
-          const el = audioRef.current;
-          const finishedId = trackRef.current?.id ?? null;
-          if (finishedId != null) clearMediaProgress(finishedId);
-
-          // Repeat-one wins and never reports "ended", so it can't collide with
-          // the queue or with end-of-message suggestions.
-          if (repeatMode === "one" && el) {
-            el.currentTime = 0;
-            void el.play();
-            return;
-          }
-          setIsPlaying(false);
-
-          // Auto-advance through the queue if this track belongs to one;
-          // otherwise report it as finished so surfaces can react.
-          void playNextInQueue(finishedId).then((advanced) => {
-            if (!advanced) setEndedTrackId(finishedId);
-          });
-        }}
-      />
-
-      {showBar && track && (
-        <GlobalAudioBar
-          title={track.title}
-          speaker={track.speaker}
-          thumbnailUrl={track.thumbnailUrl}
-          isPlaying={isPlaying}
-          currentTime={currentTime}
-          duration={duration}
-          onToggle={toggle}
-          onExpand={handleExpand}
-          onClose={close}
-          expandable={isMobile || !!track.href}
-          playbackRate={playbackRate}
-          isMuted={isMuted}
-          repeatMode={repeatMode}
-          isShuffled={isShuffled}
-          onSeekBy={seekBy}
-          onSeekTo={seekTo}
-          onCycleSpeed={cycleSpeed}
-          onToggleMute={toggleMute}
-          onToggleRepeat={toggleRepeat}
-          onToggleShuffle={toggleShuffle}
-        />
-      )}
-
-      {track && (
-        <MobileFullPlayer
-          show={showFullPlayer && isMobile}
-          onClose={() => setShowFullPlayer(false)}
-          onClosePlayer={close}
-          title={track.title}
-          speaker={track.speaker}
-          series={track.series}
-          thumbnailUrl={track.thumbnailUrl}
-          downloadUrl={track.downloadUrl}
-          isPlaying={isPlaying}
-          currentTime={currentTime}
-          duration={duration}
-          playbackRate={playbackRate}
-          isMuted={isMuted}
-          onTogglePlay={toggle}
-          onSeek={seekBy}
-          onToggleMute={toggleMute}
-          onCycleSpeed={cycleSpeed}
-          onProgressClick={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const pct = (e.clientX - rect.left) / rect.width;
-            if (duration) seekTo(pct * duration);
+        <audio
+          ref={audioRef}
+          preload="metadata"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => {
+            setIsPlaying(false);
+            const el = audioRef.current;
+            if (el && trackRef.current && el.currentTime > 0) {
+              saveMediaProgress(
+                trackRef.current.id,
+                el.currentTime,
+                el.duration || 0,
+                trackRef.current.title,
+                "audio",
+              );
+            }
           }}
-          repeatMode={repeatMode}
-          onToggleRepeat={toggleRepeat}
-          isShuffled={isShuffled}
-          onToggleShuffle={toggleShuffle}
+          onTimeUpdate={() =>
+            setCurrentTime(audioRef.current?.currentTime || 0)
+          }
+          onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
+          onEnded={() => {
+            const el = audioRef.current;
+            const finishedId = trackRef.current?.id ?? null;
+            if (finishedId != null) clearMediaProgress(finishedId);
+
+            // Repeat-one wins and never reports "ended", so it can't collide with
+            // the queue or with end-of-message suggestions.
+            if (repeatMode === "one" && el) {
+              el.currentTime = 0;
+              void el.play();
+              return;
+            }
+            setIsPlaying(false);
+
+            // Auto-advance through the queue if this track belongs to one;
+            // otherwise report it as finished so surfaces can react.
+            void playNextInQueue(finishedId).then((advanced) => {
+              if (!advanced) setEndedTrackId(finishedId);
+            });
+          }}
         />
-      )}
+
+        {showBar && track && (
+          <GlobalAudioBar
+            title={track.title}
+            speaker={track.speaker}
+            thumbnailUrl={track.thumbnailUrl}
+            isPlaying={isPlaying}
+            currentTime={currentTime}
+            duration={duration}
+            onToggle={toggle}
+            onExpand={handleExpand}
+            onClose={close}
+            expandable={isMobile || !!track.href}
+            playbackRate={playbackRate}
+            isMuted={isMuted}
+            repeatMode={repeatMode}
+            isShuffled={isShuffled}
+            onSeekBy={seekBy}
+            onSeekTo={seekTo}
+            onCycleSpeed={cycleSpeed}
+            onToggleMute={toggleMute}
+            onToggleRepeat={toggleRepeat}
+            onToggleShuffle={toggleShuffle}
+          />
+        )}
+
+        {track && (
+          <MobileFullPlayer
+            show={showFullPlayer && isMobile}
+            onClose={() => setShowFullPlayer(false)}
+            onClosePlayer={close}
+            title={track.title}
+            speaker={track.speaker}
+            series={track.series}
+            thumbnailUrl={track.thumbnailUrl}
+            downloadUrl={track.downloadUrl}
+            isPlaying={isPlaying}
+            currentTime={currentTime}
+            duration={duration}
+            playbackRate={playbackRate}
+            isMuted={isMuted}
+            onTogglePlay={toggle}
+            onSeek={seekBy}
+            onToggleMute={toggleMute}
+            onCycleSpeed={cycleSpeed}
+            onProgressClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const pct = (e.clientX - rect.left) / rect.width;
+              if (duration) seekTo(pct * duration);
+            }}
+            repeatMode={repeatMode}
+            onToggleRepeat={toggleRepeat}
+            isShuffled={isShuffled}
+            onToggleShuffle={toggleShuffle}
+          />
+        )}
       </GlobalAudioProgressContext.Provider>
     </GlobalAudioContext.Provider>
   );

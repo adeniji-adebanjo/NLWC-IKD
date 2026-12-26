@@ -69,23 +69,23 @@ export default function MasteryReviewScreen({
       exit={{ opacity: 0, y: -20 }}
       className="max-w-2xl mx-auto"
     >
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-100/50">
+      <div className="relative p-6 sm:p-10 rounded-sm bg-white border border-ink/10 before:absolute before:top-0 before:left-0 before:z-10 before:h-0.5 before:w-24 before:bg-primary">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto mb-4">
-            <Trophy className="w-8 h-8 text-emerald-500" />
+          <div className="w-14 h-14 rounded-full border border-ink/10 bg-paper flex items-center justify-center mx-auto mb-4">
+            <Trophy className="w-6 h-6 text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">
+          <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink leading-snug mb-2">
             You nailed {correctQuestions.length}/{batchSize}. Lock in your wins?
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-ink/60">
             Tap any question to review the explanation and deepen your
             understanding.
           </p>
         </div>
 
         {/* Question List */}
-        <div className="space-y-3 mb-8">
+        <div className="divide-y divide-ink/10 border-y border-ink/10 mb-8">
           {correctQuestions.map((item, idx) => {
             const isExpanded = expandedId === item.question.id;
             const isReviewed = reviewedIds.has(item.question.id);
@@ -96,27 +96,25 @@ export default function MasteryReviewScreen({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.05 }}
-                className={`rounded-2xl border overflow-hidden transition-colors ${
-                  isReviewed
-                    ? "border-emerald-200 bg-emerald-50/50"
-                    : "border-gray-200 bg-gray-50"
+                className={`overflow-hidden transition-colors ${
+                  isReviewed ? "bg-paper" : "bg-white"
                 }`}
               >
                 {/* Expandable Header */}
                 <button
                   onClick={() => toggleExpand(item.question.id)}
-                  className="w-full flex items-center gap-3 p-4 text-left cursor-pointer hover:bg-gray-100/50 transition-colors"
+                  className="w-full flex items-center gap-3 p-4 text-left cursor-pointer hover:bg-paper transition-colors"
                 >
-                  <span className="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center text-xs font-bold text-emerald-600 shrink-0">
+                  <span className="w-7 h-7 rounded-full border border-ink/15 flex items-center justify-center font-display text-sm text-ink/70 tabular-nums lining-nums shrink-0">
                     {idx + 1}
                   </span>
-                  <span className="text-sm font-medium text-gray-900 flex-1 line-clamp-2">
+                  <span className="text-[15px] text-ink flex-1 line-clamp-2">
                     {item.question.question}
                   </span>
                   {isExpanded ? (
-                    <ChevronUp className="w-4 h-4 text-gray-400 shrink-0" />
+                    <ChevronUp className="w-4 h-4 text-ink/40 shrink-0" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-ink/40 shrink-0" />
                   )}
                 </button>
 
@@ -132,22 +130,22 @@ export default function MasteryReviewScreen({
                     >
                       <div className="px-4 pb-4 space-y-4">
                         {/* Correct Answer */}
-                        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                          <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-1">
+                        <div className="p-3 rounded-sm bg-white border-l-2 border-ink">
+                          <p className="text-[11px] font-semibold text-ink uppercase tracking-[0.25em] mb-1">
                             Correct Answer
                           </p>
-                          <p className="text-sm text-gray-900">
+                          <p className="text-sm text-ink">
                             {item.question.options[item.correctAnswer]}
                           </p>
                         </div>
 
                         {/* Explanation */}
                         {item.explanation && (
-                          <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
-                            <p className="text-xs font-bold text-blue-600 uppercase tracking-widest mb-1">
+                          <div className="p-3 rounded-sm bg-white border-l-2 border-primary">
+                            <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.25em] mb-1">
                               Why
                             </p>
-                            <p className="text-sm text-gray-800 leading-relaxed">
+                            <p className="text-sm text-ink/80 leading-relaxed">
                               {item.explanation}
                             </p>
                           </div>
@@ -167,12 +165,12 @@ export default function MasteryReviewScreen({
                               return (
                                 <div
                                   key={rIdx}
-                                  className="p-3 rounded-xl border border-emerald-200 bg-white"
+                                  className="p-3 rounded-sm border border-ink/10 bg-white"
                                 >
-                                  <p className="font-semibold text-gray-900 text-xs mb-2">
+                                  <p className="font-display text-base font-medium text-ink leading-snug mb-2">
                                     {title}
                                   </p>
-                                    <div className="flex gap-2">
+                                  <div className="flex gap-2">
                                     {hasAudio && (
                                       <ResourceLink
                                         href={rec.listen_url || "#"}
@@ -181,7 +179,7 @@ export default function MasteryReviewScreen({
                                         onClick={() =>
                                           handleAudioClick(item.question.id)
                                         }
-                                        className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors active:scale-[0.97]"
+                                        className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-full bg-primary text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink transition-colors active:scale-[0.97]"
                                       >
                                         <Headphones className="w-3 h-3" />
                                         Listen
@@ -195,7 +193,7 @@ export default function MasteryReviewScreen({
                                         onClick={() =>
                                           handleAudioClick(item.question.id)
                                         }
-                                        className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition-colors active:scale-[0.97]"
+                                        className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-full bg-ink text-white text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-primary transition-colors active:scale-[0.97]"
                                       >
                                         <FileText className="w-3 h-3" />
                                         Read
@@ -221,7 +219,7 @@ export default function MasteryReviewScreen({
           <Button
             onClick={handleSkip}
             variant="outline"
-            className="flex-1 h-12 rounded-full font-bold cursor-pointer"
+            className="flex-1 h-12 rounded-full border-ink/15 bg-transparent text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink hover:bg-transparent cursor-pointer"
           >
             <SkipForward className="w-4 h-4 mr-2" />
             Skip
@@ -229,14 +227,14 @@ export default function MasteryReviewScreen({
           {reviewedIds.size > 0 ? (
             <Button
               onClick={handleContinue}
-              className="flex-1 h-12 rounded-full font-bold cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex-1 h-12 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink cursor-pointer"
             >
               Continue <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           ) : (
             <Button
               onClick={handleReviewAll}
-              className="flex-1 h-12 rounded-full font-bold cursor-pointer"
+              className="flex-1 h-12 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-ink cursor-pointer"
             >
               Review All <ArrowRight className="w-4 h-4 ml-2" />
             </Button>

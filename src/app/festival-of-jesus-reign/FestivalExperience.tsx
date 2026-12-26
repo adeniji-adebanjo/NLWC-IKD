@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image, { type ImageLoader } from "next/image";
 import { m as motion } from "framer-motion";
 import {
+  Bus,
   CalendarPlus,
   MapPin,
   Loader2,
@@ -17,6 +18,7 @@ import { toast } from "sonner";
 import styles from "./festival.module.css";
 import { FESTIVAL, MAPS_QUERY } from "./eventInfo";
 import { useOverture } from "./useOverture";
+import RegistrationForm from "./RegistrationForm";
 
 /**
  * Cloudinary resizes and converts these images itself (WebP/AVIF with
@@ -24,7 +26,10 @@ import { useOverture } from "./useOverture";
  * for Next's own optimizer to fetch in time.
  */
 const cloudinaryLoader: ImageLoader = ({ src, width, quality }) =>
-  src.replace("/upload/", `/upload/f_auto,q_${quality ?? "auto"},w_${width},c_limit/`);
+  src.replace(
+    "/upload/",
+    `/upload/f_auto,q_${quality ?? "auto"},w_${width},c_limit/`,
+  );
 
 /** The animated flag at a width; still = its first frame only. */
 const flagUrl = (width: number, still = false) =>
@@ -53,7 +58,10 @@ function skyline(i: number): number {
 /** iCalendar file for "Add to calendar" (works with Google, Apple, Outlook). */
 function downloadIcs(venueLine: string) {
   const stamp = (ms: number) =>
-    new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    new Date(ms)
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
   const esc = (s: string) => s.replace(/([,;\\])/g, "\\$1");
   const ics = [
     "BEGIN:VCALENDAR",
@@ -108,10 +116,19 @@ function useCountdown() {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function FestivalExperience({ venueLine }: { venueLine: string }) {
-  const { playing, loading, toggle, analyserRef } = useOverture(FESTIVAL.soundtrack);
+export default function FestivalExperience({
+  venueLine,
+}: {
+  venueLine: string;
+}) {
+  const { playing, loading, toggle, analyserRef } = useOverture(
+    FESTIVAL.soundtrack,
+  );
   const countdown = useCountdown();
-  const bars = useMemo(() => Array.from({ length: BARS }, (_, i) => skyline(i)), []);
+  const bars = useMemo(
+    () => Array.from({ length: BARS }, (_, i) => skyline(i)),
+    [],
+  );
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   // While the music plays, the skyline follows it.
@@ -142,12 +159,16 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
 
   // Always the public address, so shared links work wherever they're opened.
   const pageUrl = `https://ikorodu.nlwc.church${FESTIVAL.path}`;
-  const inviteText = `Join me at the ${FESTIVAL.name}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free.`;
+  const inviteText = `Join me at the ${FESTIVAL.name}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free, but please register: there is free transportation too.`;
 
   const share = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: FESTIVAL.name, text: inviteText, url: pageUrl });
+        await navigator.share({
+          title: FESTIVAL.name,
+          text: inviteText,
+          url: pageUrl,
+        });
       } catch {
         // Closed the share sheet: nothing to do.
       }
@@ -163,10 +184,22 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
     <div className={styles.root}>
       {/* ── The stage ─────────────────────────────────────────────────── */}
       <section className={styles.stage} aria-labelledby="fjr-title">
-        <div className={`${styles.letterbox} ${styles.letterboxTop}`} aria-hidden="true" />
-        <div className={`${styles.letterbox} ${styles.letterboxBottom}`} aria-hidden="true" />
-        <div className={`${styles.beam} ${styles.beamLeft}`} aria-hidden="true" />
-        <div className={`${styles.beam} ${styles.beamRight}`} aria-hidden="true" />
+        <div
+          className={`${styles.letterbox} ${styles.letterboxTop}`}
+          aria-hidden="true"
+        />
+        <div
+          className={`${styles.letterbox} ${styles.letterboxBottom}`}
+          aria-hidden="true"
+        />
+        <div
+          className={`${styles.beam} ${styles.beamLeft}`}
+          aria-hidden="true"
+        />
+        <div
+          className={`${styles.beam} ${styles.beamRight}`}
+          aria-hidden="true"
+        />
         <div className={styles.haze} aria-hidden="true" />
         <div className={styles.grain} aria-hidden="true" />
 
@@ -175,16 +208,24 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.2, duration: 0.8 }}
-            className={`${styles.label} text-(--lace-dim)`}
+            className={`${styles.label} flex items-center justify-center gap-3 text-(--lace-dim)`}
           >
+            <span
+              aria-hidden
+              className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block"
+            />
             {FESTIVAL.hosts[0]} &nbsp;×&nbsp; {FESTIVAL.hosts[1]} present
+            <span
+              aria-hidden
+              className="hidden h-px w-8 shrink-0 bg-(--crimson) sm:block"
+            />
           </motion.p>
 
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.5, duration: 0.8 }}
-            className="mt-6 text-lg sm:text-xl text-(--gold) font-semibold"
+            className={`${styles.display} mt-6 text-xl sm:text-2xl italic text-(--lace-dim)`}
           >
             {FESTIVAL.tagline}
           </motion.p>
@@ -193,15 +234,23 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
             <motion.span
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.7, duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
-              className="block text-3xl sm:text-5xl md:text-6xl"
+              transition={{
+                delay: 1.7,
+                duration: 0.9,
+                ease: [0.2, 0.7, 0.2, 1],
+              }}
+              className="block text-4xl sm:text-6xl md:text-7xl"
             >
               Festival of
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: 40, letterSpacing: "0.12em" }}
               animate={{ opacity: 1, y: 0, letterSpacing: "-0.01em" }}
-              transition={{ delay: 1.95, duration: 1.2, ease: [0.2, 0.7, 0.2, 1] }}
+              transition={{
+                delay: 1.95,
+                duration: 1.2,
+                ease: [0.2, 0.7, 0.2, 1],
+              }}
               className={`${styles.titleGlow} block text-[3.6rem] sm:text-[7rem] md:text-[9.5rem] mt-1`}
             >
               Jesus&rsquo; Reign
@@ -213,19 +262,37 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
             animate={{ opacity: 1 }}
             transition={{ delay: 2.6, duration: 0.8 }}
           >
-            <p className={`${styles.mono} mt-8 text-sm sm:text-base text-(--lace-dim)`}>
-              WED 23 DEC 2026 &nbsp;·&nbsp; 5PM &nbsp;·&nbsp; {FESTIVAL.venue.name.toUpperCase()}, IKORODU
+            <p className={`${styles.label} mt-8 text-(--lace-dim)`}>
+              WED 23 DEC 2026 &nbsp;·&nbsp; 5PM &nbsp;·&nbsp;{" "}
+              {FESTIVAL.venue.name.toUpperCase()}, IKORODU
             </p>
-            <p className="mt-3 inline-block rounded-full border border-(--gold)/50 px-4 py-1 text-sm font-semibold text-(--gold)">
+            <p
+              className={`${styles.label} mt-4 inline-block rounded-full border border-(--crimson)/60 px-4 py-1.5 text-(--crimson)`}
+            >
               Attendance is free
             </p>
+            {countdown?.phase !== "after" && (
+              <p className="mx-auto mt-5 max-w-lg text-[1.05rem] leading-relaxed text-(--lace-dim)">
+                Please register, as there will also be free transportation. Fill
+                in the form to see the location or landmark closest to you.
+              </p>
+            )}
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              {countdown?.phase !== "after" && (
+                <a
+                  href="#register"
+                  className={`${styles.btn} ${styles.btnGold}`}
+                >
+                  <Bus className="w-5 h-5" />
+                  Register free
+                </a>
+              )}
               <button
                 type="button"
                 onClick={toggle}
                 aria-pressed={playing}
-                className={`${styles.btn} ${styles.btnGold}`}
+                className={`${styles.btn} ${styles.btnGhost}`}
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -239,7 +306,7 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
               <button
                 type="button"
                 onClick={() => downloadIcs(venueLine)}
-                className={`${styles.btn} ${styles.btnGhost}`}
+                className={`${styles.btn} ${styles.btnGhost} max-sm:hidden!`}
               >
                 <CalendarPlus className="w-5 h-5" />
                 Add to calendar
@@ -249,7 +316,10 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
         </div>
 
         {/* Equalizer skyline: idles like a city at night, dances to the sound. */}
-        <div className={`${styles.eq} ${playing ? "" : styles.eqIdle}`} aria-hidden="true">
+        <div
+          className={`${styles.eq} ${playing ? "" : styles.eqIdle}`}
+          aria-hidden="true"
+        >
           {bars.map((h, i) => (
             <span
               key={i}
@@ -268,9 +338,15 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
       </section>
 
       {/* ── Countdown as a film timecode ─────────────────────────────── */}
-      <section id="countdown" className={styles.timecodeStrip} aria-label="Countdown">
+      <section
+        id="countdown"
+        className={styles.timecodeStrip}
+        aria-label="Countdown"
+      >
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 py-8 sm:flex-row sm:justify-between sm:px-8">
-          <p className={`${styles.label} flex items-center gap-3 text-(--lace-dim)`}>
+          <p
+            className={`${styles.label} flex items-center gap-3 text-(--lace-dim)`}
+          >
             <span className={styles.rec} aria-hidden="true" />
             {countdown?.phase === "live"
               ? "Happening now"
@@ -293,12 +369,18 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
                 ] as const
               ).map(([label, value], i) => (
                 <div key={label} className="flex items-end gap-2 sm:gap-4">
-                  {i > 0 && <span className="pb-6 text-2xl text-(--crimson)">:</span>}
+                  {i > 0 && (
+                    <span className="pb-6 text-3xl italic text-(--crimson)">
+                      :
+                    </span>
+                  )}
                   <div className="text-center">
-                    <div className="text-4xl sm:text-6xl font-semibold text-(--lace)">
+                    <div className="text-5xl sm:text-7xl leading-none text-(--lace)">
                       {value === undefined ? "--" : pad(value)}
                     </div>
-                    <div className={`${styles.label} mt-1 text-(--lace-dim)`}>{label}</div>
+                    <div className={`${styles.label} mt-1 text-(--lace-dim)`}>
+                      {label}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -308,35 +390,68 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
       </section>
 
       {/* ── Ticket + map ─────────────────────────────────────────────── */}
-      <section id="details" className="bg-(--night) px-5 py-20 sm:px-8 sm:py-28">
+      <section
+        id="details"
+        className="bg-(--night) px-5 py-20 sm:px-8 sm:py-28"
+      >
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-stretch">
           <div className={styles.ticket}>
             <div className={styles.stub}>
               <p className={styles.label}>Admit all</p>
               <p className={`${styles.display} text-5xl leading-none`}>Free</p>
-              <p className="text-sm text-(--lace)/85">No ticket or registration needed. Just come.</p>
-              <span className={`${styles.notch} -bottom-3 -left-3 md:-left-3 md:-top-3 md:bottom-auto md:left-auto md:-right-3`} aria-hidden="true" />
-              <span className={`${styles.notch} -bottom-3 -right-3`} aria-hidden="true" />
+              <p className="text-sm text-(--lace)/85">
+                {countdown?.phase === "after" ? (
+                  "No ticket needed."
+                ) : (
+                  <>
+                    No ticket needed, but please{" "}
+                    <a
+                      href="#register"
+                      className="font-semibold underline underline-offset-4"
+                    >
+                      register
+                    </a>
+                    . There is free transportation too.
+                  </>
+                )}
+              </p>
+              <span
+                className={`${styles.notch} -bottom-3 -left-3 md:-left-3 md:-top-3 md:bottom-auto md:left-auto md:-right-3`}
+                aria-hidden="true"
+              />
+              <span
+                className={`${styles.notch} -bottom-3 -right-3`}
+                aria-hidden="true"
+              />
             </div>
             <dl className="grid gap-6 p-7 sm:p-9">
               <div>
                 <dt className={`${styles.label} text-(--crimson)`}>When</dt>
-                <dd className={`${styles.display} mt-1 text-2xl sm:text-3xl`}>{FESTIVAL.dateLabel}</dd>
-                <dd className="mt-1 font-semibold">Starts {FESTIVAL.timeLabel}</dd>
-              </div>
-              <div>
-                <dt className={`${styles.label} text-(--crimson)`}>Where</dt>
-                <dd className={`${styles.display} mt-1 text-2xl sm:text-3xl`}>{FESTIVAL.venue.name}</dd>
-                <dd className="mt-1 text-[0.95rem] leading-relaxed text-(--night)/80">
-                  {FESTIVAL.venue.street}, {FESTIVAL.venue.area}, {FESTIVAL.venue.city}, {FESTIVAL.venue.region}
+                <dd className={`${styles.display} mt-1 text-2xl sm:text-3xl`}>
+                  {FESTIVAL.dateLabel}
+                </dd>
+                <dd className="mt-1 font-semibold">
+                  Starts {FESTIVAL.timeLabel}
                 </dd>
               </div>
               <div>
-                <dt className={`${styles.label} text-(--crimson)`}>Enquiries</dt>
+                <dt className={`${styles.label} text-(--crimson)`}>Where</dt>
+                <dd className={`${styles.display} mt-1 text-2xl sm:text-3xl`}>
+                  {FESTIVAL.venue.name}
+                </dd>
+                <dd className="mt-1 text-[0.95rem] leading-relaxed text-(--night)/80">
+                  {FESTIVAL.venue.street}, {FESTIVAL.venue.area},{" "}
+                  {FESTIVAL.venue.city}, {FESTIVAL.venue.region}
+                </dd>
+              </div>
+              <div>
+                <dt className={`${styles.label} text-(--crimson)`}>
+                  Enquiries
+                </dt>
                 <dd className="mt-1">
                   <a
                     href={`tel:${FESTIVAL.phoneTel}`}
-                    className="inline-flex items-center gap-2 font-semibold underline decoration-(--crimson) decoration-2 underline-offset-4"
+                    className="inline-flex items-center gap-2 font-semibold tabular-nums underline decoration-(--crimson) decoration-2 underline-offset-4"
                   >
                     <Phone className="w-4 h-4" />
                     {FESTIVAL.phoneDisplay}
@@ -348,7 +463,7 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
                   href={directions}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${styles.btn} bg-(--night) text-(--lace) hover:bg-(--night-deep)`}
+                  className={`${styles.btn} bg-(--night) text-(--lace) hover:bg-(--crimson)`}
                 >
                   <MapPin className="w-5 h-5" />
                   Get directions
@@ -356,7 +471,7 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
                 <button
                   type="button"
                   onClick={() => downloadIcs(venueLine)}
-                  className={`${styles.btn} border border-(--night)/25 hover:bg-(--night)/5`}
+                  className={`${styles.btn} border border-(--night)/25 hover:border-(--crimson) hover:text-(--crimson)`}
                 >
                   <CalendarPlus className="w-5 h-5" />
                   Add to calendar
@@ -365,7 +480,7 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
             </dl>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-(--hairline) min-h-80">
+          <div className="overflow-hidden rounded-sm border border-(--hairline) min-h-80">
             <iframe
               title={`Map: ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu`}
               src={`https://www.google.com/maps?q=${MAPS_QUERY}&output=embed`}
@@ -377,8 +492,14 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
         </div>
       </section>
 
+      {/* ── Attendance & free bus registration ───────────────────────── */}
+      {countdown?.phase !== "after" && <RegistrationForm />}
+
       {/* ── The banner on its own stage ──────────────────────────────── */}
-      <section id="banner" className={`${styles.spotlightFloor} overflow-hidden py-20 sm:py-28`}>
+      <section
+        id="banner"
+        className={`${styles.spotlightFloor} overflow-hidden py-20 sm:py-28`}
+      >
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
@@ -393,13 +514,16 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
             <picture>
               <source
                 media="(prefers-reduced-motion: reduce)"
-                srcSet={[480, 720, 960].map((w) => `${flagUrl(w, true)} ${w}w`).join(", ")}
+                srcSet={[480, 720, 960]
+                  .map((w) => `${flagUrl(w, true)} ${w}w`)
+                  .join(", ")}
                 sizes="(max-width: 1024px) 92vw, 960px"
               />
-              { }
               <img
                 src={flagUrl(720)}
-                srcSet={[480, 720, 960].map((w) => `${flagUrl(w)} ${w}w`).join(", ")}
+                srcSet={[480, 720, 960]
+                  .map((w) => `${flagUrl(w)} ${w}w`)
+                  .join(", ")}
                 sizes="(max-width: 1024px) 92vw, 960px"
                 width={1536}
                 height={1024}
@@ -411,14 +535,31 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
             </picture>
           </motion.div>
         </div>
-        <div className="mt-14 border-y border-(--hairline) py-4" aria-hidden="true">
+        <div
+          className="mt-14 border-y border-(--hairline) py-4"
+          aria-hidden="true"
+        >
           <div className={styles.marquee}>
             {Array.from({ length: 2 }, (_, k) => (
-              <span key={k} className={`${styles.display} flex shrink-0 items-center gap-10 pr-10 text-3xl sm:text-5xl`}>
-                {["Jesus reigns", "Ikorodu celebrates", "23 · 12 · 2026", "Jesus reigns", "Come as you are", "5PM"].map((w, i) => (
+              <span
+                key={k}
+                className={`${styles.display} flex shrink-0 items-center gap-10 pr-10 text-3xl sm:text-5xl`}
+              >
+                {[
+                  "Jesus reigns",
+                  "Ikorodu celebrates",
+                  "23 · 12 · 2026",
+                  "Jesus reigns",
+                  "Come as you are",
+                  "5PM",
+                ].map((w, i) => (
                   <span key={i} className="flex items-center gap-10">
-                    <span className={i % 2 ? "text-(--lace)/80" : styles.titleGlow}>{w}</span>
-                    <span className="text-(--gold)">✦</span>
+                    <span
+                      className={i % 2 ? "text-(--lace)/80" : styles.titleGlow}
+                    >
+                      {w}
+                    </span>
+                    <span className="text-(--crimson)">✦</span>
                   </span>
                 ))}
               </span>
@@ -428,11 +569,22 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
       </section>
 
       {/* ── Invite ───────────────────────────────────────────────────── */}
-      <section id="invite" className="bg-(--night-deep) px-5 py-20 text-center sm:px-8 sm:py-28">
+      <section
+        id="invite"
+        className="bg-(--night-deep) px-5 py-20 text-center sm:px-8 sm:py-28"
+      >
         <div className="mx-auto max-w-2xl">
-          <p className={`${styles.label} text-(--gold)`}>Bring someone along</p>
-          <h2 className={`${styles.display} mt-4 text-4xl sm:text-6xl leading-[0.95]`}>
-            A whole city, one celebration.
+          <p
+            className={`${styles.label} flex items-center justify-center gap-3 text-(--lace-dim)`}
+          >
+            <span aria-hidden className="h-px w-8 bg-(--crimson)" />
+            Bring someone along
+            <span aria-hidden className="h-px w-8 bg-(--crimson)" />
+          </p>
+          <h2
+            className={`${styles.display} mt-4 text-4xl sm:text-6xl leading-[0.95]`}
+          >
+            A whole city, one <em className={styles.titleGlow}>celebration</em>.
           </h2>
           <p className="mt-5 text-lg text-(--lace-dim)">
             Send the invitation to family, friends and neighbours in Ikorodu.
@@ -447,7 +599,11 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
               <MessageCircle className="w-5 h-5" />
               Invite on WhatsApp
             </a>
-            <button type="button" onClick={share} className={`${styles.btn} ${styles.btnGhost}`}>
+            <button
+              type="button"
+              onClick={share}
+              className={`${styles.btn} ${styles.btnGhost}`}
+            >
               <Share2 className="w-5 h-5" />
               Share the invitation
             </button>
@@ -455,17 +611,26 @@ export default function FestivalExperience({ venueLine }: { venueLine: string })
         </div>
 
         {/* The city on its way: three festival-goers step onto the stage. */}
-        <div className={`${styles.crowdFloor} mx-auto mt-16 flex max-w-4xl items-end justify-center`}>
+        <div
+          className={`${styles.crowdFloor} mx-auto mt-16 flex max-w-4xl items-end justify-center`}
+        >
           {FESTIVAL.crowd.map((person, i) => (
             <motion.figure
               key={person.src}
               initial={{ opacity: 0, y: 60 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-10%" }}
-              transition={{ delay: 0.15 + i * 0.18, duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
+              transition={{
+                delay: 0.15 + i * 0.18,
+                duration: 0.8,
+                ease: [0.2, 0.7, 0.2, 1],
+              }}
               className={`${styles.person} ${i === 1 ? "z-10" : "z-0"}`}
             >
-              <div className={styles.personBob} style={{ animationDelay: `${i * -1.1}s` }}>
+              <div
+                className={styles.personBob}
+                style={{ animationDelay: `${i * -1.1}s` }}
+              >
                 <Image
                   src={person.src}
                   loader={cloudinaryLoader}

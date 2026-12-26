@@ -47,9 +47,9 @@ export default function PostAnswerChip({
               setVisible(false);
               onTap();
             }}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-3 sm:px-5 rounded-2xl sm:rounded-full bg-emerald-600 text-white text-[13px] sm:text-sm font-bold shadow-lg shadow-emerald-200/50 hover:bg-emerald-700 active:scale-[0.97] transition-all cursor-pointer"
+            className="group flex items-center justify-center gap-2.5 w-full sm:w-auto px-5 py-3.5 sm:px-6 rounded-full bg-ink text-white text-xs font-semibold uppercase tracking-[0.15em] shadow-lg shadow-ink/20 hover:bg-primary active:scale-[0.97] transition-all cursor-pointer"
           >
-            <Play className="w-4 h-4" />
+            <Play className="w-4 h-4 text-primary group-hover:text-white transition-colors" />
             {chipText}
           </button>
         </motion.div>

@@ -21,17 +21,17 @@ export default function DevotionalsLayout({
   return (
     <div className="flex flex-col min-h-full">
       {/* Devotional sub-header */}
-      <div className="bg-white/80 backdrop-blur-xl border-b border-gray-100">
+      <div className="bg-white/80 backdrop-blur-xl border-b border-gray-200">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-10 flex items-center justify-between h-12">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-primary" />
-            <span className="text-sm font-bold text-gray-900">
-              Devotional Manager
+            <span className="font-display text-lg text-gray-900">
+              Devotional <em className="italic text-primary">Manager</em>
             </span>
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
               Administrator Access
             </span>
           </div>

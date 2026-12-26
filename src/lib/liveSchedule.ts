@@ -88,7 +88,6 @@ export function applySchedule(data: {
   recurring?: (ScheduledService & { active?: boolean })[];
   special?: (SpecialServiceEntry & { active?: boolean })[];
 }): void {
-
   // Only override if we got valid data
   const recurring: ScheduledService[] = (data.recurring || [])
     .filter((r: { active?: boolean }) => r.active !== false)
@@ -443,11 +442,6 @@ let streamCheckedAt = 0;
 /** When streamState was last answered (staleness), vs. last asked (throttle). */
 let streamAnsweredAt = 0;
 let streamPromise: Promise<void> | null = null;
-
-/** The stream state last fetched (tests can set it with setStreamState). */
-export function getStreamState(): StreamState {
-  return streamState;
-}
 
 export function setStreamState(state: StreamState): void {
   streamState = state;

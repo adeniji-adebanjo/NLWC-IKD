@@ -21,11 +21,11 @@ export default function ManualsPage() {
         backgroundImage="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=2073&auto=format&fit=crop"
       />
 
-      <SectionContainer>
+      <SectionContainer className="bg-paper pt-10 sm:pt-16">
         <Suspense
           fallback={
             <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 className="w-10 h-10 text-amber-500 animate-spin mb-4" />
+              <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
               <p className="text-muted-foreground font-medium text-lg">
                 Loading manuals...
               </p>

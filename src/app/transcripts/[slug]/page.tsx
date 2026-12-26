@@ -1,9 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  getTranscriptBySlug,
-  getAdjacentTranscripts,
-} from "@/lib/wordpress";
+import { getTranscriptBySlug, getAdjacentTranscripts } from "@/lib/wordpress";
 import SectionContainer from "@/components/shared/SectionContainer";
 import ShareButton from "@/components/shared/ShareButton";
 import TranscriptContent from "@/components/shared/TranscriptContent";
@@ -138,7 +135,7 @@ export default async function TranscriptPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-paper">
       <JsonLd data={[articleLd, breadcrumbLd]} />
 
       {/* Search Highlight Banner */}
@@ -147,49 +144,49 @@ export default async function TranscriptPage({ params }: Props) {
       <SearchHighlightBanner backHref="/transcripts" backLabel="transcripts" />
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-100">
-        <SectionContainer className="py-8 md:py-12">
+      <div className="bg-paper border-b border-ink/10">
+        <SectionContainer className="py-10 md:py-16">
           <div className="max-w-4xl mx-auto">
             {/* Back Button */}
             <BackToListLink
               fallbackHref="/transcripts"
               storageKey="transcripts"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-6"
+              className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/50 hover:text-primary transition-colors mb-10"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Transcripts
             </BackToListLink>
 
             {/* Type Badge */}
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-5">
               {(() => {
                 const typeConfig: Record<
                   string,
                   { bg: string; text: string; label: string }
                 > = {
                   "sunday-message": {
-                    bg: "bg-primary/10",
+                    bg: "",
                     text: "text-primary",
                     label: "Sunday Message Transcript",
                   },
                   "sunday-school": {
-                    bg: "bg-amber-500/10",
-                    text: "text-amber-600",
+                    bg: "",
+                    text: "text-primary",
                     label: "Sunday School Transcript",
                   },
                   "bible-study": {
-                    bg: "bg-green-500/10",
-                    text: "text-green-600",
+                    bg: "",
+                    text: "text-primary",
                     label: "Bible Study Transcript",
                   },
                   "other-meetings": {
-                    bg: "bg-violet-500/10",
-                    text: "text-violet-600",
+                    bg: "",
+                    text: "text-primary",
                     label: "Other Meetings",
                   },
                   "season-of-the-spirit": {
-                    bg: "bg-orange-500/10",
-                    text: "text-orange-600",
+                    bg: "",
+                    text: "text-primary",
                     label: "Season of the Spirit",
                   },
                 };
@@ -199,9 +196,10 @@ export default async function TranscriptPage({ params }: Props) {
                 const displayLabel = transcript.categories?.[0] || config.label;
                 return (
                   <div
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-2 ${config.bg} ${config.text}`}
+                    className={`text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] flex items-center gap-3 ${config.bg} ${config.text}`}
                   >
-                    <BookOpen className="w-3.5 h-3.5" />
+                    <span aria-hidden className="h-px w-8 bg-primary" />
+                    <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
                     {displayLabel}
                   </div>
                 );
@@ -209,25 +207,23 @@ export default async function TranscriptPage({ params }: Props) {
             </div>
 
             {/* Title */}
-            <h1
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-6 leading-tight"
-            >
+            <h1 className="font-display font-medium text-4xl sm:text-5xl lg:text-6xl text-ink mb-8 leading-[1.05] tracking-[-0.015em] wrap-break-word">
               {transcript.title}
             </h1>
 
             {/* Meta Info */}
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-muted-foreground bg-gray-50/50 p-4 rounded-2xl sm:bg-transparent sm:p-0">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-ink/60 pt-6 border-t border-ink/10">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-primary" />
+                <Calendar className="w-4 h-4 text-primary" strokeWidth={1.5} />
                 {transcript.formattedDate}
               </div>
               {transcript.speaker && (
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-primary" />
+                  <User className="w-4 h-4 text-primary" strokeWidth={1.5} />
                   {transcript.speaker}
                 </div>
               )}
-              <div className="w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 flex sm:block justify-end">
+              <div className="w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-ink/10 flex sm:block justify-end sm:ml-auto">
                 <ShareButton title={transcript.title} url={transcript.link} />
               </div>
             </div>
@@ -236,8 +232,8 @@ export default async function TranscriptPage({ params }: Props) {
       </div>
 
       {/* Content */}
-      <SectionContainer className="py-8 sm:py-12">
-        <article className="max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 p-5 sm:p-8 md:p-12 overflow-hidden">
+      <SectionContainer className="py-10 sm:py-16">
+        <article className="max-w-4xl mx-auto bg-white rounded-sm border border-ink/10 p-5 sm:p-8 md:p-14 overflow-hidden">
           <TranscriptContent content={transcript.content} />
         </article>
       </SectionContainer>
@@ -250,16 +246,16 @@ export default async function TranscriptPage({ params }: Props) {
             {adjacent.previous ? (
               <Link
                 href={`/transcripts/${adjacent.previous.slug}`}
-                className="group flex items-center gap-4 p-5 rounded-2xl bg-white border border-gray-100 hover:border-primary/30 hover:shadow-lg transition-all"
+                className="group flex items-center gap-4 py-5 border-t-2 border-ink/10 hover:border-primary transition-colors"
               >
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                <div className="w-10 h-10 rounded-full border border-ink/15 flex items-center justify-center shrink-0 group-hover:border-primary transition-colors">
                   <ArrowLeft className="w-5 h-5 text-primary group-hover:-translate-x-0.5 transition-transform" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mb-1">
+                  <p className="text-[11px] text-ink/45 font-semibold uppercase tracking-[0.2em] mb-1">
                     Previous
                   </p>
-                  <p className="text-sm font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-1">
+                  <p className="font-display text-xl text-ink group-hover:text-primary transition-colors line-clamp-1">
                     {adjacent.previous.title}
                   </p>
                 </div>
@@ -272,16 +268,16 @@ export default async function TranscriptPage({ params }: Props) {
             {adjacent.next ? (
               <Link
                 href={`/transcripts/${adjacent.next.slug}`}
-                className="group flex items-center gap-4 p-5 rounded-2xl bg-white border border-gray-100 hover:border-primary/30 hover:shadow-lg transition-all sm:flex-row-reverse sm:text-right"
+                className="group flex items-center gap-4 py-5 border-t-2 border-ink/10 hover:border-primary transition-colors sm:flex-row-reverse sm:text-right"
               >
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                <div className="w-10 h-10 rounded-full border border-ink/15 flex items-center justify-center shrink-0 group-hover:border-primary transition-colors">
                   <ArrowRight className="w-5 h-5 text-primary group-hover:translate-x-0.5 transition-transform" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mb-1">
+                  <p className="text-[11px] text-ink/45 font-semibold uppercase tracking-[0.2em] mb-1">
                     Next
                   </p>
-                  <p className="text-sm font-bold text-gray-900 group-hover:text-primary transition-colors line-clamp-1">
+                  <p className="font-display text-xl text-ink group-hover:text-primary transition-colors line-clamp-1">
                     {adjacent.next.title}
                   </p>
                 </div>
@@ -292,11 +288,11 @@ export default async function TranscriptPage({ params }: Props) {
           </div>
 
           {/* Back to All Transcripts */}
-          <div className="flex justify-center mt-8">
+          <div className="flex justify-center mt-10">
             <BackToListLink
               fallbackHref="/transcripts"
               storageKey="transcripts"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-gray-100 text-gray-700 font-bold hover:bg-gray-200 transition-all active:scale-95"
+              className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full border border-ink/15 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-ink transition-colors active:scale-95"
             >
               <ArrowLeft className="w-4 h-4" />
               All Transcripts

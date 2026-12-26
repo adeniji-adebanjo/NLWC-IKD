@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { perQueryCache } from "@/lib/cacheHeaders";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
-import { normalizeApiBibleResults } from "@/lib/bibleApi";
+import { normalizeApiBibleResults } from "@/lib/bibleSearchResults";
 
 // API.Bible config (server-side only — BIBLE_API_KEY is never sent to the client).
 const BASE = process.env.BIBLE_API_BASE ?? "https://rest.api.bible";
@@ -60,8 +60,7 @@ export async function GET(req: NextRequest) {
     { results: normalizeApiBibleResults(data, MAX_RESULTS) },
     {
       headers: {
-        "Cache-Control":
-          perQueryCache(3600),
+        "Cache-Control": perQueryCache(3600),
       },
     },
   );

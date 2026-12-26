@@ -36,17 +36,14 @@ export function useSermonTaxonomy() {
    * on every call), so those go through authFetch; the ordinary cached read
    * stays a plain fetch and can be served from the CDN.
    */
-  const fetchList = useCallback(
-    async (kind: TaxonomyKind, fresh: boolean) => {
-      const params = new URLSearchParams();
-      if (kind === "series") params.set("type", "series");
-      if (fresh) params.set("fresh", "1");
-      const url = `/api/wp/speakers${params.size ? `?${params}` : ""}`;
-      const init: RequestInit = fresh ? { cache: "no-store" } : {};
-      return fresh ? authFetch(url, init) : fetch(url, init);
-    },
-    [],
-  );
+  const fetchList = useCallback(async (kind: TaxonomyKind, fresh: boolean) => {
+    const params = new URLSearchParams();
+    if (kind === "series") params.set("type", "series");
+    if (fresh) params.set("fresh", "1");
+    const url = `/api/wp/speakers${params.size ? `?${params}` : ""}`;
+    const init: RequestInit = fresh ? { cache: "no-store" } : {};
+    return fresh ? authFetch(url, init) : fetch(url, init);
+  }, []);
 
   const fetchSpeakers = useCallback(
     async (fresh = false) => {

@@ -56,10 +56,7 @@ export async function GET(request: NextRequest) {
 
       // Add cache headers for successful responses
       const response = NextResponse.json(sermon);
-      response.headers.set(
-        "Cache-Control",
-        perQueryCache(600),
-      );
+      response.headers.set("Cache-Control", perQueryCache(600));
       return response;
     }
 

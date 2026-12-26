@@ -35,6 +35,18 @@ export function useQuizSession() {
   const [loading, setLoading] = useState(true);
   const [needsUsername, setNeedsUsername] = useState(false);
 
+  /** Load the stored session (the API also bumps last_active). */
+  const syncSession = useCallback(async (sessionId: string) => {
+    const data = await fetchSession(sessionId);
+    if (!data) {
+      setNeedsUsername(true);
+      setLoading(false);
+      return;
+    }
+    setSession(data);
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
     const stored = localStorage.getItem(SESSION_KEY);
     if (stored) {
@@ -49,19 +61,7 @@ export function useQuizSession() {
       setNeedsUsername(true);
       setLoading(false);
     }
-  }, []);
-
-  /** Load the stored session (the API also bumps last_active). */
-  async function syncSession(sessionId: string) {
-    const data = await fetchSession(sessionId);
-    if (!data) {
-      setNeedsUsername(true);
-      setLoading(false);
-      return;
-    }
-    setSession(data);
-    setLoading(false);
-  }
+  }, [syncSession]);
 
   const createSession = useCallback(
     async (

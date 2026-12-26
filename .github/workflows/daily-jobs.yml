@@ -1,5 +1,5 @@
 # Scheduled maintenance jobs. These used to be Vercel Cron entries in
-# vercel.json, which Netlify (where the site is hosted) ignores, so they never
+# vercel.json, which Netlify (one of the site's two hosts) ignores, so they never
 # ran there: live chat was never purged, scheduled manuals/transcripts waited
 # for a visitor, and next month's special services were never added.
 #

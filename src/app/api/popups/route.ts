@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { listPopups } from "@/lib/popupStore.server";
-import { BUILT_IN_POPUPS, isWithinDates, type SitePopup } from "@/lib/sitePopups";
+import {
+  BUILT_IN_POPUPS,
+  isWithinDates,
+  type SitePopup,
+} from "@/lib/sitePopups";
 
 export const dynamic = "force-dynamic";
 
@@ -30,17 +34,24 @@ export async function GET(req: NextRequest) {
   try {
     popups = await listPopups();
   } catch (err) {
-    console.error("[popups] Firestore read failed, using built-in defaults:", err);
+    console.error(
+      "[popups] Firestore read failed, using built-in defaults:",
+      err,
+    );
     popups = BUILT_IN_POPUPS;
     fallback = true;
   }
   const now = new Date();
-  const live = popups.filter((p) => p.active && isWithinDates(p, now)).map(publicFields);
+  const live = popups
+    .filter((p) => p.active && isWithinDates(p, now))
+    .map(publicFields);
   return NextResponse.json(
     { popups: live },
     {
       headers: {
-        "Cache-Control": fallback ? "no-store" : "public, s-maxage=60, stale-while-revalidate=300",
+        "Cache-Control": fallback
+          ? "no-store"
+          : "public, s-maxage=60, stale-while-revalidate=300",
       },
     },
   );

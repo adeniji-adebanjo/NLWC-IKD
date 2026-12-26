@@ -1,29 +1,10 @@
 import type { Metadata } from "next";
-import { Abril_Fatface, Figtree, IBM_Plex_Mono } from "next/font/google";
 import JsonLd from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/utils/seo";
 import FestivalExperience from "./FestivalExperience";
 import { FESTIVAL, VENUE_ONE_LINE } from "./eventInfo";
 
-const display = Abril_Fatface({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--fjr-display",
-  display: "swap",
-});
-const body = Figtree({
-  subsets: ["latin"],
-  variable: "--fjr-body",
-  display: "swap",
-});
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--fjr-mono",
-  display: "swap",
-});
-
-const description = `${FESTIVAL.tagline}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free.`;
+const description = `${FESTIVAL.tagline}: ${FESTIVAL.dateLabel}, ${FESTIVAL.timeLabel} at ${FESTIVAL.venue.name}, ${FESTIVAL.venue.area}, Ikorodu. Attendance is free. Register for free transportation too.`;
 
 export const metadata: Metadata = {
   title: FESTIVAL.name,
@@ -78,8 +59,8 @@ const eventLd = {
 
 export default function FestivalPage() {
   return (
-    // -mb-12 cancels the footer's top margin, so the dark page meets it.
-    <div className={`${display.variable} ${body.variable} ${mono.variable} -mb-12`}>
+    // Uses the site's own fonts (Cormorant + Jost from the root layout).
+    <div>
       <JsonLd data={eventLd} />
       <FestivalExperience venueLine={VENUE_ONE_LINE} />
     </div>

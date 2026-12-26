@@ -37,7 +37,10 @@ export async function POST(request: NextRequest) {
   }
   if (typeof url !== "string" || !isGoogleMapsUrl(url.trim())) {
     return NextResponse.json(
-      { error: "Paste a Google Maps link (maps.app.goo.gl/… or google.com/maps/…)." },
+      {
+        error:
+          "Paste a Google Maps link (maps.app.goo.gl/… or google.com/maps/…).",
+      },
       { status: 400 },
     );
   }
@@ -75,7 +78,10 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.warn("[resolve-map] failed:", err);
     return NextResponse.json(
-      { error: "Couldn't reach Google Maps. Try again, or enter the coordinates by hand." },
+      {
+        error:
+          "Couldn't reach Google Maps. Try again, or enter the coordinates by hand.",
+      },
       { status: 502 },
     );
   }

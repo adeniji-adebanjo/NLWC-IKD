@@ -10,10 +10,23 @@ import { auth as googleAuth, sheets, type sheets_v4 } from "@googleapis/sheets";
  * extra Google round-trip each time, on top of the Sheets read itself.
  */
 let cachedClient: sheets_v4.Sheets | null = null;
+let cachedWriter: sheets_v4.Sheets | null = null;
 
+/** Read-only access: everything except saving festival registrations. */
 export async function getGoogleSheetsClient() {
-  if (cachedClient) return cachedClient;
+  return (cachedClient ??= createClient(
+    "https://www.googleapis.com/auth/spreadsheets.readonly",
+  ));
+}
 
+/** Can also write, to sheets shared with the service account as Editor. */
+export function getGoogleSheetsWriter() {
+  return (cachedWriter ??= createClient(
+    "https://www.googleapis.com/auth/spreadsheets",
+  ));
+}
+
+function createClient(scope: string): sheets_v4.Sheets {
   const GOOGLE_CLIENT_EMAIL = process.env.GOOGLE_CLIENT_EMAIL;
   const GOOGLE_PRIVATE_KEY_RAW = process.env.GOOGLE_PRIVATE_KEY;
 
@@ -33,9 +46,8 @@ export async function getGoogleSheetsClient() {
       private_key: privateKey,
       client_email: GOOGLE_CLIENT_EMAIL,
     },
-    scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+    scopes: [scope],
   });
 
-  cachedClient = sheets({ version: "v4", auth });
-  return cachedClient;
+  return sheets({ version: "v4", auth });
 }

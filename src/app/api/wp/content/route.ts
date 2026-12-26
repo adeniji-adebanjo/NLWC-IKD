@@ -10,19 +10,12 @@ import {
   extractSpeaker,
 } from "@/lib/wordpress";
 import { getAudioSermons } from "@/lib/audioSermons";
+import { wpAuthHeader } from "@/lib/wpConfig";
 
 // Always run fresh (never serve a cached response) and on the Node runtime
 // (Buffer is used to build the WP Basic-auth header).
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-/** Basic-auth header so the admin list can read drafts/scheduled posts. */
-function getAdminAuth(): string | undefined {
-  const user = process.env.WP_APPLICATION_USER || "admin";
-  const pass = process.env.WP_APPLICATION_PASSWORD || "";
-  if (!pass) return undefined;
-  return `Basic ${Buffer.from(`${user}:${pass}`).toString("base64")}`;
-}
 
 /**
  * GET /api/wp/content?type=sermon|transcript|manual&page=1&per_page=6
@@ -60,7 +53,7 @@ async function handleGet(request: NextRequest): Promise<NextResponse> {
   // When credentials exist, include unpublished statuses so newly created
   // drafts/scheduled posts appear in the admin list. Without creds we fall
   // back to published-only (the public behaviour).
-  const authHeader = getAdminAuth();
+  const authHeader = wpAuthHeader();
   const adminStatus = authHeader ? "publish,future,draft,pending" : undefined;
 
   // Set when WordPress refused the admin login and the list fell back to
@@ -91,7 +84,7 @@ async function handleGet(request: NextRequest): Promise<NextResponse> {
         message,
       );
       warning =
-        "WordPress rejected the site's admin login, so drafts and scheduled posts are hidden and publishing/editing may fail. Check WP_APPLICATION_USER and WP_APPLICATION_PASSWORD in Vercel.";
+        "WordPress rejected the site's admin login, so drafts and scheduled posts are hidden and publishing/editing may fail. Check WP_APPLICATION_USER and WP_APPLICATION_PASSWORD on the host.";
       return await fetchWPPosts(opts);
     }
   };

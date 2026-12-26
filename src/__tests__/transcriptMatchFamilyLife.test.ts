@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { findTranscriptSlug, type TranscriptStub } from "@/utils/transcriptSlug";
+import {
+  findTranscriptSlug,
+  type TranscriptStub,
+} from "@/utils/transcriptSlug";
 
 // Real titles from 26–27 Sep 2026. The transcripts are filed under "Family
 // Life Festival", a category created from the admin; they went unmatched

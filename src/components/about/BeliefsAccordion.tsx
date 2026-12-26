@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import SectionContainer from "@/components/shared/SectionContainer";
+import WayLabel from "@/components/landing/WayLabel";
 import { ScriptureProvider } from "@/components/providers/ScriptureProvider";
 import { m as motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, BookOpen, Sparkles } from "lucide-react";
+import { Plus, BookOpen } from "lucide-react";
 
 const beliefs = [
   {
@@ -92,66 +92,62 @@ export default function BeliefsAccordion() {
   const rightColumn = beliefs.slice(halfway);
 
   return (
-    <SectionContainer className="relative overflow-hidden bg-gray-50/50">
-      {/* Premium Background Accents */}
-      <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-
-      {/* Header Section */}
-      <div className="text-center max-w-3xl mx-auto mb-16 relative">
+    <section className="bg-white border-t border-ink/10">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-32">
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
+          className="grid lg:grid-cols-12 gap-8 items-end mb-14 sm:mb-20"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary/10 text-primary text-[10px] font-bold tracking-[0.2em] rounded-full mb-6 uppercase">
-            <Sparkles className="w-3.5 h-3.5" />
-            Pillars of Faith
+          <div className="lg:col-span-7">
+            <WayLabel>Pillars of Faith</WayLabel>
+            <h2 className="mt-6 font-display font-medium text-4xl sm:text-5xl lg:text-6xl leading-[1.02] tracking-[-0.015em] text-ink">
+              Our Foundation &amp;{" "}
+              <em className="italic text-primary">Beliefs</em>
+            </h2>
           </div>
-          <h2 className="text-3xl md:text-5xl font-extrabold text-gray-900 leading-tight mb-6">
-            Our Foundation &{" "}
-            <span className="text-primary italic">Beliefs</span>
-          </h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
+          <p className="lg:col-span-5 text-lg text-ink/65 leading-relaxed">
             Rooted in the Holy Scriptures, our beliefs guide our journey of
             faith and our commitment to living out the Gospel in its fullness.
           </p>
         </motion.div>
-      </div>
 
-      {/* Two-Column Independent Layout */}
-      <div className="grid lg:grid-cols-2 gap-x-8 items-start relative z-10">
-        {/* Left Column */}
-        <div className="flex flex-col gap-4">
-          {leftColumn.map((belief, idx) => (
-            <AccordionItem
-              key={idx}
-              belief={belief}
-              isOpen={openIndex === idx}
-              onToggle={() => setOpenIndex(openIndex === idx ? null : idx)}
-            />
-          ))}
-        </div>
-
-        {/* Right Column */}
-        <div className="flex flex-col gap-4">
-          {rightColumn.map((belief, idx) => {
-            const globalIdx = idx + halfway;
-            return (
+        {/* Two-Column Independent Layout */}
+        <div className="grid lg:grid-cols-2 gap-x-12 items-start">
+          {/* Left Column */}
+          <div className="flex flex-col border-t border-ink/15">
+            {leftColumn.map((belief, idx) => (
               <AccordionItem
-                key={globalIdx}
+                key={idx}
                 belief={belief}
-                isOpen={openIndex === globalIdx}
-                onToggle={() =>
-                  setOpenIndex(openIndex === globalIdx ? null : globalIdx)
-                }
+                isOpen={openIndex === idx}
+                onToggle={() => setOpenIndex(openIndex === idx ? null : idx)}
               />
-            );
-          })}
+            ))}
+          </div>
+
+          {/* Right Column */}
+          <div className="flex flex-col border-t border-ink/15">
+            {rightColumn.map((belief, idx) => {
+              const globalIdx = idx + halfway;
+              return (
+                <AccordionItem
+                  key={globalIdx}
+                  belief={belief}
+                  isOpen={openIndex === globalIdx}
+                  onToggle={() =>
+                    setOpenIndex(openIndex === globalIdx ? null : globalIdx)
+                  }
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
-    </SectionContainer>
+    </section>
   );
 }
 
@@ -167,7 +163,7 @@ function ScriptureReferences({ scripture }: { scripture: string }) {
     <ScriptureProvider scopeRef={scopeRef}>
       <span
         ref={scopeRef}
-        className="no-reftagger text-xs font-bold text-primary tracking-widest uppercase"
+        className="no-reftagger text-[11px] font-semibold text-ink/55 tracking-[0.2em] uppercase"
         data-scripture-content
       >
         {scripture}
@@ -191,42 +187,29 @@ function AccordionItem({
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className={`group border rounded-3xl overflow-hidden transition-all duration-500 ease-in-out ${
-        isOpen
-          ? "border-primary/30 shadow-2xl shadow-primary/10 bg-white"
-          : "border-gray-100 bg-white hover:border-primary/20 hover:shadow-xl"
-      }`}
+      className="group border-b border-ink/15"
     >
       <button
         onClick={onToggle}
-        className="w-full flex items-start justify-between p-6 md:p-8 text-left transition-all duration-300"
+        className="w-full flex items-start justify-between gap-6 py-6 sm:py-7 text-left"
         aria-expanded={isOpen}
       >
-        <div className="flex gap-4 md:gap-6">
-          <div
-            className={`mt-1.5 w-1.5 h-6 rounded-full transition-all duration-500 ${
-              isOpen
-                ? "bg-primary scale-y-125"
-                : "bg-gray-100 group-hover:bg-primary/30 scale-y-75"
-            }`}
-          />
-          <span
-            className={`text-lg md:text-xl font-bold transition-colors duration-300 leading-tight ${
-              isOpen ? "text-primary" : "text-gray-900"
-            }`}
-          >
-            {belief.title}
-          </span>
-        </div>
-        <div
-          className={`mt-1.5 shrink-0 w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-500 ${
-            isOpen
-              ? "bg-primary text-white rotate-180"
-              : "bg-gray-50 text-gray-400 group-hover:text-primary group-hover:bg-primary/5"
+        <span
+          className={`font-display text-2xl sm:text-[1.7rem] leading-tight transition-colors duration-300 ${
+            isOpen ? "italic text-primary" : "text-ink group-hover:text-primary"
           }`}
         >
-          <ChevronDown className="w-5 h-5" />
-        </div>
+          {belief.title}
+        </span>
+        <span
+          className={`mt-1 shrink-0 w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-500 ${
+            isOpen
+              ? "bg-primary border-primary text-white rotate-45"
+              : "border-ink/15 text-ink/50 group-hover:border-primary group-hover:text-primary"
+          }`}
+        >
+          <Plus className="w-4 h-4" />
+        </span>
       </button>
 
       <AnimatePresence initial={false}>
@@ -237,16 +220,16 @@ function AccordionItem({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.04, 0.62, 0.23, 0.98] }}
           >
-            <div className="px-6 md:px-8 pb-8 pt-0 ml-6 md:ml-8">
-              <div className="space-y-6">
-                <div className="h-px w-full bg-linear-to-r from-gray-100 to-transparent" />
-                <p className="text-muted-foreground leading-relaxed text-base md:text-lg max-w-2xl">
+            <div className="pb-8 pr-12">
+              <div className="space-y-5 border-l-2 border-primary pl-5">
+                <p className="text-ink/70 leading-relaxed text-base md:text-lg max-w-2xl">
                   {belief.content}
                 </p>
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary/5 rounded-xl border border-primary/10">
-                    <BookOpen className="w-4 h-4 text-primary" />
-                  </div>
+                  <BookOpen
+                    className="w-4 h-4 text-primary shrink-0"
+                    strokeWidth={1.5}
+                  />
                   <ScriptureReferences scripture={belief.scripture} />
                 </div>
               </div>

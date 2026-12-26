@@ -13,7 +13,8 @@
  * an hour), or straight away if they sign out and back in.
  */
 import { readFileSync } from "node:fs";
-import * as admin from "firebase-admin";
+import { cert, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 
 function loadEnv(file: string) {
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
@@ -26,14 +27,16 @@ function loadEnv(file: string) {
 
 async function main() {
   loadEnv(process.env.ENV_FILE || ".env.local");
-  admin.initializeApp({
-    credential: admin.credential.cert({
-      projectId: process.env.FIREBASE_ADMIN_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  initializeApp({
+    credential: cert({
+      projectId:
+        process.env.FIREBASE_ADMIN_PROJECT_ID ||
+        process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
       clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
       privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n"),
     }),
   });
-  const auth = admin.auth();
+  const auth = getAuth();
   const [mode, ...emails] = process.argv.slice(2);
 
   if (mode === "--list") {

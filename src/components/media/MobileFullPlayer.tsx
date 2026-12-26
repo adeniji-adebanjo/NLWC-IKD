@@ -105,26 +105,28 @@ export default function MobileFullPlayer({
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 30, stiffness: 300 }}
-          className="fixed inset-0 z-60 bg-linear-to-b from-gray-900 via-gray-800 to-black flex flex-col"
+          className="fixed inset-0 z-60 bg-ink flex flex-col"
         >
           {/* Top Bar */}
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
             <button
               onClick={onClose}
-              className="w-10 h-10 flex items-center justify-center rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-all"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 text-white/70 hover:border-primary hover:text-primary transition-colors"
               aria-label="Minimize player"
             >
               <ChevronDown className="w-6 h-6" />
             </button>
-            <p className="text-white/50 text-xs font-bold uppercase tracking-widest">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/55">
+              <span aria-hidden className="h-px w-6 bg-primary" />
               Now Playing
+              <span aria-hidden className="h-px w-6 bg-primary" />
             </p>
             <button
               onClick={() => {
                 onClose();
                 onClosePlayer();
               }}
-              className="w-10 h-10 flex items-center justify-center rounded-full text-white/60 hover:text-red-400 hover:bg-white/10 transition-all"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 text-white/70 hover:border-red-400 hover:text-red-400 transition-colors"
               aria-label="Close player"
             >
               <X className="w-5 h-5" />
@@ -133,7 +135,7 @@ export default function MobileFullPlayer({
 
           {/* Album Art */}
           <div className="flex-1 flex items-center justify-center px-10 py-6">
-            <div className="relative w-full max-w-[300px] aspect-square rounded-3xl overflow-hidden shadow-2xl shadow-black/40">
+            <div className="relative w-full max-w-[300px] aspect-square rounded-sm overflow-hidden border border-white/10">
               {thumbnailUrl ? (
                 <Image
                   src={thumbnailUrl}
@@ -143,17 +145,20 @@ export default function MobileFullPlayer({
                   sizes="300px"
                 />
               ) : (
-                <div className="w-full h-full bg-linear-to-br from-primary/30 to-amber-500/20 flex items-center justify-center">
-                  <Headphones className="w-24 h-24 text-white/30" />
+                <div className="w-full h-full bg-white/5 flex items-center justify-center">
+                  <Headphones
+                    className="w-20 h-20 text-primary/70"
+                    strokeWidth={1}
+                  />
                 </div>
               )}
               {/* Playing animation overlay */}
               {isPlaying && (
-                <div className="absolute bottom-4 right-4 flex items-end gap-1 h-6">
+                <div className="absolute bottom-0 left-0 right-0 flex items-end gap-1 h-6 px-4 pb-4 justify-end">
                   {[0, 1, 2, 3].map((i) => (
                     <motion.div
                       key={i}
-                      className="w-1 bg-primary rounded-full"
+                      className="w-1 bg-primary"
                       animate={{
                         height: ["30%", "100%", "50%", "80%", "30%"],
                       }}
@@ -175,9 +180,9 @@ export default function MobileFullPlayer({
             <MarqueeText
               text={title}
               active={isPlaying}
-              className="text-white text-xl font-bold"
+              className="font-display text-3xl leading-tight text-white"
             />
-            <p className="text-white/50 text-sm mt-1 truncate">
+            <p className="mt-2 truncate text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
               {speaker}
               {series && ` • ${series}`}
             </p>
@@ -186,19 +191,19 @@ export default function MobileFullPlayer({
           {/* Progress Bar */}
           <div className="px-8 mb-6">
             <div
-              className="h-2 bg-white/10 rounded-full cursor-pointer group relative"
+              className="h-1 bg-white/15 cursor-pointer group relative"
               onClick={onProgressClick}
             >
               <div
-                className="h-full bg-linear-to-r from-primary to-amber-500 rounded-full relative transition-all duration-100"
+                className="h-full bg-primary relative transition-all duration-100"
                 style={{
                   width: `${duration ? (currentTime / duration) * 100 : 0}%`,
                 }}
               >
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg" />
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 bg-white rounded-full ring-4 ring-primary/30" />
               </div>
             </div>
-            <div className="flex justify-between mt-2 text-[11px] text-white/40 font-mono">
+            <div className="flex justify-between mt-3 font-display text-sm text-white/55 tabular-nums lining-nums">
               <span>{formatTime(currentTime)}</span>
               <span>-{formatTime(duration - currentTime)}</span>
             </div>
@@ -208,7 +213,7 @@ export default function MobileFullPlayer({
           <div className="flex items-center justify-center gap-6 mb-6">
             <button
               onClick={() => onSeek(-15)}
-              className="text-white/60 hover:text-white transition-colors p-2"
+              className="text-white/60 hover:text-primary transition-colors p-2"
               aria-label="Rewind 15 seconds"
             >
               <SkipBack className="w-7 h-7" />
@@ -216,7 +221,7 @@ export default function MobileFullPlayer({
 
             <button
               onClick={onTogglePlay}
-              className="w-16 h-16 rounded-full bg-linear-to-r from-primary to-amber-500 flex items-center justify-center text-white shadow-xl shadow-primary/30 hover:scale-105 active:scale-95 transition-transform"
+              className="w-18 h-18 rounded-full bg-primary ring-8 ring-primary/15 flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-transform"
               aria-label={isPlaying ? "Pause" : "Play"}
             >
               {isPlaying ? (
@@ -228,7 +233,7 @@ export default function MobileFullPlayer({
 
             <button
               onClick={() => onSeek(15)}
-              className="text-white/60 hover:text-white transition-colors p-2"
+              className="text-white/60 hover:text-primary transition-colors p-2"
               aria-label="Forward 15 seconds"
             >
               <SkipForward className="w-7 h-7" />
@@ -240,10 +245,10 @@ export default function MobileFullPlayer({
             {onToggleShuffle && (
               <button
                 onClick={onToggleShuffle}
-                className={`w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 ${
+                className={`w-10 h-10 flex items-center justify-center rounded-full border transition-colors active:scale-95 ${
                   isShuffled
-                    ? "bg-primary/20 text-primary"
-                    : "bg-white/10 text-white/60 hover:text-white"
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-white/15 text-white/60 hover:border-primary hover:text-primary"
                 }`}
                 aria-label={isShuffled ? "Disable shuffle" : "Enable shuffle"}
               >
@@ -254,23 +259,27 @@ export default function MobileFullPlayer({
             {onToggleRepeat && (
               <button
                 onClick={onToggleRepeat}
-                className={`w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-95 relative ${
+                className={`w-10 h-10 flex items-center justify-center rounded-full border transition-colors active:scale-95 relative ${
                   repeatMode === "one"
-                    ? "bg-primary/20 text-primary"
-                    : "bg-white/10 text-white/60 hover:text-white"
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-white/15 text-white/60 hover:border-primary hover:text-primary"
                 }`}
-                aria-label={repeatMode === "one" ? "Disable repeat" : "Repeat current"}
+                aria-label={
+                  repeatMode === "one" ? "Disable repeat" : "Repeat current"
+                }
               >
                 <Repeat2 className="w-5 h-5" />
                 {repeatMode === "one" && (
-                  <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary text-white text-[8px] font-black flex items-center justify-center">1</span>
+                  <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary text-white text-[8px] font-bold lining-nums flex items-center justify-center">
+                    1
+                  </span>
                 )}
               </button>
             )}
 
             <button
               onClick={onCycleSpeed}
-              className="flex items-center justify-center px-4 py-2 rounded-full bg-white/10 text-white/70 text-sm font-bold transition-all active:scale-95 min-w-[52px]"
+              className="flex h-10 items-center justify-center px-4 rounded-full border border-white/15 font-display text-base italic text-white/80 tabular-nums lining-nums hover:border-primary hover:text-primary transition-colors active:scale-95 min-w-[56px]"
               aria-label={`Playback speed ${playbackRate}x`}
             >
               {playbackRate}x
@@ -278,7 +287,7 @@ export default function MobileFullPlayer({
 
             <button
               onClick={onToggleMute}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white/60 hover:text-white transition-all active:scale-95"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 text-white/60 hover:border-primary hover:text-primary transition-colors active:scale-95"
               aria-label={isMuted ? "Unmute" : "Mute"}
             >
               {isMuted ? (
@@ -293,7 +302,7 @@ export default function MobileFullPlayer({
                 href={downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white/60 hover:text-white transition-all active:scale-95"
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 text-white/60 hover:border-primary hover:text-primary transition-colors active:scale-95"
                 aria-label="Download"
               >
                 <Download className="w-5 h-5" />

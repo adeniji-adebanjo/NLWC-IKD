@@ -5,36 +5,8 @@ import { toStreamableAudioUrl, validAudioUrl } from "@/utils/audioUrl";
 import { rateLimitMiddleware } from "@/lib/rateLimit";
 import { htmlToGutenbergBlocks } from "@/lib/gutenberg";
 import { getTranscriptCategoryIds } from "@/lib/wordpress";
-
-const WP_URL =
-  process.env.NEXT_PUBLIC_WORDPRESS_URL || "https://ikdadmin.nlwc.church";
-const WP_USER = process.env.WP_APPLICATION_USER || "admin";
-const WP_APP_PASSWORD = process.env.WP_APPLICATION_PASSWORD || "";
-
-/**
- * Safely bust Next.js route cache without crashing under Turbopack / dev.
- *
- * Dynamic detail routes (e.g. "/transcripts/[slug]") must be revalidated with
- * the "page" kind so every cached instance is refreshed — otherwise an edit
- * updates the listing but the individual page keeps serving stale content.
- */
-async function safeRevalidate(
-  targets: Array<{ path: string; kind?: "page" | "layout" }>,
-) {
-  try {
-    const { revalidatePath } = await import("next/cache");
-    for (const t of targets) {
-      try {
-        if (t.kind) revalidatePath(t.path, t.kind);
-        else revalidatePath(t.path);
-      } catch {
-        /* non-fatal */
-      }
-    }
-  } catch {
-    /* next/cache unavailable in this runtime context */
-  }
-}
+import { WP_URL, wpAuthHeader } from "@/lib/wpConfig";
+import { revalidateTargets } from "@/lib/revalidateTargets";
 
 /**
  * Update a standard WordPress post (transcripts / manuals).
@@ -49,15 +21,13 @@ async function updateWPPost(
   data?: { id: number; link: string };
   error?: string;
 }> {
-  const token = Buffer.from(`${WP_USER}:${WP_APP_PASSWORD}`).toString("base64");
-
   let res: Response;
   try {
     res = await fetch(`${WP_URL}/wp-json/wp/v2/posts/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Basic ${token}`,
+        Authorization: wpAuthHeader() ?? "",
       },
       body: JSON.stringify(updateBody),
     });
@@ -98,8 +68,6 @@ async function updateSESermon(
   data?: { id: number; link: string };
   error?: string;
 }> {
-  const token = Buffer.from(`${WP_USER}:${WP_APP_PASSWORD}`).toString("base64");
-
   let res: Response;
   try {
     res = await fetch(`${WP_URL}/wp-json/nlwc/v1/sermons/${id}`, {
@@ -107,7 +75,7 @@ async function updateSESermon(
       headers: {
         "Content-Type": "application/json",
         // WP Application Password auth — same credentials used for wp/v2 routes
-        Authorization: `Basic ${token}`,
+        Authorization: wpAuthHeader() ?? "",
       },
       body: JSON.stringify(updateBody),
     });
@@ -158,7 +126,7 @@ export async function PUT(request: NextRequest) {
   const rateLimitError = await rateLimitMiddleware(request, "authenticated");
   if (rateLimitError) return rateLimitError;
 
-  if (!WP_APP_PASSWORD) {
+  if (!wpAuthHeader()) {
     return NextResponse.json(
       { error: "WP_APPLICATION_PASSWORD is not configured" },
       { status: 500 },
@@ -241,7 +209,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    await safeRevalidate([
+    revalidateTargets([
       { path: "/sermons" },
       { path: "/sermons/audio/[id]", kind: "page" },
       { path: "/admin/content" },
@@ -307,7 +275,7 @@ export async function PUT(request: NextRequest) {
     );
   }
 
-  await safeRevalidate([
+  revalidateTargets([
     { path: "/transcripts" },
     { path: "/transcripts/[slug]", kind: "page" },
     { path: "/manuals" },
