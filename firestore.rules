@@ -157,6 +157,133 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ── Follow-up team chat ─────────────────────────────────────────────────
+    // Kept in follow_up-nlwc_ikd/firestore/chat.rules, where it is tested. Change it there, then copy it here.
+    //
+    // Being signed in is not enough: the website signs every visitor in
+    // anonymously. The follow-up app's server writes followUpMembers/{uid} for
+    // each active team member, renews it while they use the chat, and deletes it
+    // when their access is turned off. Clients can never touch that record.
+
+    function followUpMemberPath() {
+      return /databases/$(database)/documents/followUpMembers/$(request.auth.uid);
+    }
+    function followUpMember() {
+      return get(followUpMemberPath()).data;
+    }
+    function onFollowUpTeam() {
+      return request.auth != null
+          && exists(followUpMemberPath())
+          && followUpMember().until > request.time;
+    }
+    function isFollowUpLead() {
+      return onFollowUpTeam() && followUpMember().lead == true;
+    }
+    // Leads see every topic. Others see those for everyone, or for them.
+    function canSeeFollowUpTopic(topic) {
+      return onFollowUpTeam()
+          && (followUpMember().lead == true
+              || topic.memberIds.hasAny(['everyone', request.auth.uid]));
+    }
+    function followUpChangedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /followUpMembers/{uid} {
+      allow read, write: if false;
+    }
+    match /followUpInbox/{uid} {
+      allow read, write: if false;
+    }
+
+    match /followUpTopics/{topicId} {
+      allow read: if canSeeFollowUpTopic(resource.data);
+
+      // Anyone on the team may start a topic, as themselves.
+      allow create: if onFollowUpTeam() && isValidFollowUpTopic(request.resource.data);
+
+      allow update: if (
+          // Only leads say where a topic stands. "General" stays open.
+          topicId != 'general'
+          && isFollowUpLead()
+          && followUpChangedOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['open', 'in_progress', 'resolved', 'completed']
+          && request.resource.data.updatedAt == request.time
+        ) || (
+          // Who a private topic is for: its creator or a lead. It can never be opened to everyone.
+          canSeeFollowUpTopic(resource.data)
+          && (resource.data.createdById == request.auth.uid || followUpMember().lead == true)
+          && followUpChangedOnly(['memberIds'])
+          && !('everyone' in resource.data.memberIds)
+          && request.resource.data.memberIds is list
+          && request.resource.data.memberIds.size() <= 200
+          && !('everyone' in request.resource.data.memberIds)
+          && resource.data.createdById in request.resource.data.memberIds
+        ) || (
+          // A new message moves its topic up the list.
+          canSeeFollowUpTopic(resource.data)
+          && followUpChangedOnly(['updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && resource.data.status != 'completed'
+        );
+
+      // Leads delete topics through the app's server, which removes the messages too.
+      allow delete: if false;
+
+      function isValidFollowUpTopic(d) {
+        return d.keys().hasOnly(['name', 'description', 'status', 'memberIds', 'createdById', 'createdByName', 'createdAt', 'updatedAt'])
+            && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+            && d.description is string && d.description.size() <= 280
+            && d.status == 'open'
+            && d.memberIds is list && d.memberIds.size() <= 200
+            && (d.memberIds == ['everyone']
+                || (request.auth.uid in d.memberIds && !('everyone' in d.memberIds)))
+            && d.createdById == request.auth.uid
+            && d.createdByName == followUpMember().name
+            && d.createdAt == request.time
+            && d.updatedAt == request.time;
+      }
+
+      match /messages/{messageId} {
+        function topic() {
+          return get(/databases/$(database)/documents/followUpTopics/$(topicId)).data;
+        }
+        function isValidContent(content) {
+          return content is string && content.size() > 0 && content.size() <= 4000;
+        }
+
+        allow read: if canSeeFollowUpTopic(topic());
+
+        // Post as yourself, while the topic is not completed.
+        allow create: if canSeeFollowUpTopic(topic())
+            && topic().status != 'completed'
+            && request.resource.data.keys().hasOnly(['content', 'userId', 'userName', 'userIsLead', 'reactions', 'isEdited', 'createdAt'])
+            && isValidContent(request.resource.data.content)
+            && request.resource.data.userId == request.auth.uid
+            && request.resource.data.userName == followUpMember().name
+            && request.resource.data.userIsLead == followUpMember().lead
+            && request.resource.data.reactions == {}
+            && request.resource.data.isEdited == false
+            && request.resource.data.createdAt == request.time;
+
+        allow update: if canSeeFollowUpTopic(topic())
+            && topic().status != 'completed'
+            && (
+              // Only its author rewords a message, leads included.
+              (resource.data.userId == request.auth.uid
+                && followUpChangedOnly(['content', 'isEdited'])
+                && isValidContent(request.resource.data.content)
+                && request.resource.data.isEdited == true)
+              || (followUpChangedOnly(['reactions'])
+                && request.resource.data.reactions is map
+                && request.resource.data.reactions.size() <= 20)
+            );
+
+        allow delete: if isFollowUpLead();
+      }
+    }
+    // ── End of follow-up team chat ──────────────────────────────────────────
+
     // ── Default deny ────────────────────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;
