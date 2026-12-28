@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
-import Image from "next/image";
+import { FallbackImage } from "@/components/ui/fallback-image";
 import Link from "next/link";
 import { m as motion, AnimatePresence } from "framer-motion";
 import {
@@ -464,23 +464,22 @@ export default function AudioPlayerClient({
             transition={{ duration: 0.5, type: "spring" }}
             className="relative w-full max-w-[360px] lg:max-w-none aspect-square rounded-sm overflow-hidden ring-1 ring-white/10 shadow-2xl shadow-black/60"
           >
-            {sermon.thumbnailUrl ? (
-              <Image
-                src={sermon.thumbnailUrl}
-                alt={sermon.title}
-                fill
-                className="object-cover"
-                sizes="360px"
-                priority
-              />
-            ) : (
-              <div className="w-full h-full bg-white/[0.03] flex items-center justify-center">
-                <Headphones
-                  className="w-24 h-24 text-primary/60"
-                  strokeWidth={1}
-                />
-              </div>
-            )}
+            <FallbackImage
+              src={sermon.thumbnailUrl}
+              alt={sermon.title}
+              fill
+              className="object-cover"
+              sizes="360px"
+              priority
+              fallback={
+                <div className="w-full h-full bg-white/[0.03] flex items-center justify-center">
+                  <Headphones
+                    className="w-24 h-24 text-primary/60"
+                    strokeWidth={1}
+                  />
+                </div>
+              }
+            />
 
             {/* Playing animation overlay */}
             <AnimatePresence>
