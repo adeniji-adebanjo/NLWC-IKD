@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Image from "next/image";
+import { FallbackImage } from "@/components/ui/fallback-image";
 import { MarqueeText } from "./MarqueeText";
 import {
   Play,
@@ -136,22 +136,21 @@ export default function MobileFullPlayer({
           {/* Album Art */}
           <div className="flex-1 flex items-center justify-center px-10 py-6">
             <div className="relative w-full max-w-[300px] aspect-square rounded-sm overflow-hidden border border-white/10">
-              {thumbnailUrl ? (
-                <Image
-                  src={thumbnailUrl}
-                  alt={title}
-                  fill
-                  className="object-cover"
-                  sizes="300px"
-                />
-              ) : (
-                <div className="w-full h-full bg-white/5 flex items-center justify-center">
-                  <Headphones
-                    className="w-20 h-20 text-primary/70"
-                    strokeWidth={1}
-                  />
-                </div>
-              )}
+              <FallbackImage
+                src={thumbnailUrl}
+                alt={title}
+                fill
+                className="object-cover"
+                sizes="300px"
+                fallback={
+                  <div className="w-full h-full bg-white/5 flex items-center justify-center">
+                    <Headphones
+                      className="w-20 h-20 text-primary/70"
+                      strokeWidth={1}
+                    />
+                  </div>
+                }
+              />
               {/* Playing animation overlay */}
               {isPlaying && (
                 <div className="absolute bottom-0 left-0 right-0 flex items-end gap-1 h-6 px-4 pb-4 justify-end">

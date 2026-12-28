@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+import { FallbackImage } from "@/components/ui/fallback-image";
 import { m as motion } from "framer-motion";
 import { MarqueeText } from "./MarqueeText";
 import {
@@ -111,22 +111,21 @@ export default function GlobalAudioBar({
           aria-label="Open full player"
         >
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-sm border border-white/10 bg-white/5">
-            {thumbnailUrl ? (
-              <Image
-                src={thumbnailUrl}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="44px"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center">
-                <Headphones
-                  className="h-5 w-5 text-primary/70"
-                  strokeWidth={1.5}
-                />
-              </div>
-            )}
+            <FallbackImage
+              src={thumbnailUrl}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="44px"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Headphones
+                    className="h-5 w-5 text-primary/70"
+                    strokeWidth={1.5}
+                  />
+                </div>
+              }
+            />
           </div>
 
           <div className="min-w-0 flex-1">

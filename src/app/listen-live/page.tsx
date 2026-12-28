@@ -7,7 +7,7 @@ import AudioLivePlayer, {
   AUDIO_EMBED_ID,
 } from "@/components/live/AudioLivePlayer";
 import ServiceCountdown from "@/components/live/ServiceCountdown";
-import Image from "next/image";
+import { FallbackImage } from "@/components/ui/fallback-image";
 import {
   ArrowRight,
   Headset,
@@ -408,22 +408,21 @@ export default function ListenLivePage() {
                   className="group cursor-pointer"
                 >
                   <div className="relative aspect-video rounded-sm overflow-hidden mb-4 bg-ink">
-                    {sermon.thumbnailUrl ? (
-                      <Image
-                        src={sermon.thumbnailUrl}
-                        alt={sermon.title}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                        className="object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-ink flex items-center justify-center">
-                        <Headphones
-                          className="w-12 h-12 text-primary"
-                          strokeWidth={1}
-                        />
-                      </div>
-                    )}
+                    <FallbackImage
+                      src={sermon.thumbnailUrl}
+                      alt={sermon.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                      className="object-cover group-hover:scale-105 transition-transform duration-700"
+                      fallback={
+                        <div className="w-full h-full bg-ink flex items-center justify-center">
+                          <Headphones
+                            className="w-12 h-12 text-primary"
+                            strokeWidth={1}
+                          />
+                        </div>
+                      }
+                    />
                     <div className="absolute inset-0 bg-ink/15 group-hover:bg-ink/45 transition-colors duration-300" />
 
                     {/* Series badge */}
@@ -526,22 +525,21 @@ export default function ListenLivePage() {
               <div className="flex items-center gap-3 sm:gap-5">
                 {/* Thumbnail */}
                 <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-sm overflow-hidden shrink-0 ring-1 ring-white/10">
-                  {activeSermon.thumbnailUrl ? (
-                    <Image
-                      src={activeSermon.thumbnailUrl}
-                      alt={activeSermon.title}
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-white/5 flex items-center justify-center">
-                      <Headphones
-                        className="w-6 h-6 text-primary"
-                        strokeWidth={1.5}
-                      />
-                    </div>
-                  )}
+                  <FallbackImage
+                    src={activeSermon.thumbnailUrl}
+                    alt={activeSermon.title}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                    fallback={
+                      <div className="w-full h-full bg-white/5 flex items-center justify-center">
+                        <Headphones
+                          className="w-6 h-6 text-primary"
+                          strokeWidth={1.5}
+                        />
+                      </div>
+                    }
+                  />
                 </div>
 
                 {/* Song Info — clickable on mobile */}

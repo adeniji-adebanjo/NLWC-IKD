@@ -17,6 +17,7 @@ import {
   Clock,
 } from "lucide-react";
 import Image from "next/image";
+import { FallbackImage } from "@/components/ui/fallback-image";
 import { AnimatePresence, m as motion, Variants } from "framer-motion";
 import { useAudioSermons } from "@/hooks/useAudioSermons";
 import { useTranscripts, useManuals } from "@/hooks/useWordPress";
@@ -372,19 +373,18 @@ export default function MediaHub() {
                         className="group cursor-pointer"
                       >
                         <div className="relative aspect-video rounded-sm overflow-hidden mb-4 bg-ink transition-all duration-500">
-                          {sermon.thumbnailUrl ? (
-                            <Image
-                              src={sermon.thumbnailUrl}
-                              alt={sermon.title}
-                              fill
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                              className="object-cover group-hover:scale-105 transition-transform duration-700"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-paper flex items-center justify-center">
-                              <Headphones className="w-12 h-12 text-primary/50" />
-                            </div>
-                          )}
+                          <FallbackImage
+                            src={sermon.thumbnailUrl}
+                            alt={sermon.title}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                            className="object-cover group-hover:scale-105 transition-transform duration-700"
+                            fallback={
+                              <div className="w-full h-full bg-paper flex items-center justify-center">
+                                <Headphones className="w-12 h-12 text-primary/50" />
+                              </div>
+                            }
+                          />
                           <div className="absolute inset-0 bg-ink/20 group-hover:bg-ink/45 transition-colors duration-300" />
 
                           {sermon.series && (

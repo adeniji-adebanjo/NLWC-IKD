@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+import { FallbackImage } from "@/components/ui/fallback-image";
 import Link from "next/link";
 import { m as motion, AnimatePresence } from "framer-motion";
 import { X, Headphones, Play, ArrowLeft, Layers } from "lucide-react";
@@ -35,19 +35,18 @@ function PartRow({
       }`}
     >
       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-sm bg-ink/5">
-        {sermon.thumbnailUrl ? (
-          <Image
-            src={sermon.thumbnailUrl}
-            alt=""
-            fill
-            className="object-cover"
-            sizes="48px"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Headphones className="h-5 w-5 text-primary/60" />
-          </div>
-        )}
+        <FallbackImage
+          src={sermon.thumbnailUrl}
+          alt=""
+          fill
+          className="object-cover"
+          sizes="48px"
+          fallback={
+            <div className="flex h-full w-full items-center justify-center">
+              <Headphones className="h-5 w-5 text-primary/60" />
+            </div>
+          }
+        />
       </div>
 
       <div className="min-w-0 flex-1">

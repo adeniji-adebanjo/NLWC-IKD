@@ -11,7 +11,7 @@ import {
   SkipForward,
   Headphones,
 } from "lucide-react";
-import Image from "next/image";
+import { FallbackImage } from "@/components/ui/fallback-image";
 import TranscriptContent from "@/components/shared/TranscriptContent";
 import { formatProgressTime } from "@/lib/mediaProgress";
 
@@ -249,19 +249,18 @@ export function InlineResourceDrawer({
 
                       {/* Thumbnail */}
                       <div className="relative w-36 h-36 rounded-sm overflow-hidden shadow-2xl shadow-black/50 mb-5">
-                        {sermon.thumbnailUrl ? (
-                          <Image
-                            src={sermon.thumbnailUrl}
-                            alt={sermon.title}
-                            fill
-                            className="object-cover"
-                            sizes="144px"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-white/5 border border-white/10 flex items-center justify-center">
-                            <Headphones className="w-16 h-16 text-white/20" />
-                          </div>
-                        )}
+                        <FallbackImage
+                          src={sermon.thumbnailUrl}
+                          alt={sermon.title}
+                          fill
+                          className="object-cover"
+                          sizes="144px"
+                          fallback={
+                            <div className="w-full h-full bg-white/5 border border-white/10 flex items-center justify-center">
+                              <Headphones className="w-16 h-16 text-white/20" />
+                            </div>
+                          }
+                        />
 
                         {/* Playing animation overlay */}
                         <AnimatePresence>
